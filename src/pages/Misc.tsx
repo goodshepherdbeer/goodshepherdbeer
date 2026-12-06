@@ -6,7 +6,7 @@ import { searchApp } from "../searchIndex";
 import { UserAvatar } from "../components/UserAvatar";
 import { loginAs } from "../impersonate";
 import { Tabs } from "../components/Layout";
-import { CapColorsSettings } from "../components/CapColor";
+import { CapColorsSettings, CapsToggle, useCapsEnabled } from "../components/CapColor";
 import { CapGallery, CapDot } from "../components/CapColor";
 import { lastStep } from "../components/PreviousBatches";
 import { getThemePref, setThemePref, sunTimes, type ThemePref, ACCENT_KEYS, ACCENT_LABELS, ACCENT_DEFAULTS, getAccents, setAccent, resetAccents, type AccentKey } from "../theme";
@@ -256,6 +256,7 @@ function AccentPicker() {
 
 export function Settings() {
   const { isAdmin, profiles, profile } = useAuth();
+  const capsOn = useCapsEnabled();
   const [settingsTab, setSettingsTab] = useState(() => {
     const h = window.location.hash;
     const m = h.match(/[?&]tab=(\w+)/);
@@ -370,7 +371,7 @@ export function Settings() {
           </>
         );
       })()}
-      {tab === "tappi" && <CapColorsSettings canEdit={isAdmin} />}
+      {tab === "tappi" && <><CapsToggle canEdit={isAdmin} />{capsOn && <CapColorsSettings canEdit={isAdmin} />}</>}
       {tab === "utenti" && (
         <div className="panel">
           <h2>Soci</h2>

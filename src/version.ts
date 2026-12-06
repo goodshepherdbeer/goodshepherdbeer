@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.350", date: "06/12/2026 13:42", text: "Impostazioni → Tappi: un amministratore può spegnere o riaccendere la gestione dei tappi per tutto il gruppo; da spenta, tappi e colori spariscono da tutta l'app (i colori scelti restano salvati)." },
   { version: "0.349", date: "06/12/2026 11:54", text: "L'app ora si chiama GoodShepherdBeer: nuovo nome in alto, nelle notifiche e sulla schermata Home (per vederlo sull'iPhone togli l'app e aggiungila di nuovo)." },
   { version: "0.348", date: "06/12/2026 11:51", text: "Nuovo indirizzo dell'app: goodshepherdbeer.github.io/goodshepherdbeer (togli l'app dalla schermata Home e aggiungila di nuovo dal nuovo indirizzo)." },
   { version: "0.347", date: "06/12/2026 09:36", text: "Chat: scrivi @ per chiamare un socio o @tutti per tutto il gruppo; chi viene chiamato riceve una notifica «ti ha menzionato» e vede il messaggio evidenziato." },

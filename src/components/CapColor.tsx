@@ -46,6 +46,54 @@ export function useCapColors(): CapColor[] {
 }
 export const capInfo = (k?: string | null) => (cache ?? []).find((c) => c.key === k) ?? CAP_COLORS.find((c) => c.key === k) ?? DEFAULT_CAPS.find((c) => c.key === k) ?? null;
 
+// gestione dei tappi accesa o spenta per tutto il gruppo (settings.caps_enabled); ricordata sul telefono per non far lampeggiare i tappi
+const LS = "bp-tappi";
+let capsOn: boolean | null = null;
+const onListeners = new Set<(v: boolean) => void>();
+const storedOn = () => { try { return localStorage.getItem(LS) !== "0"; } catch { return true; } };
+const setCapsOn = (v: boolean) => { capsOn = v; try { localStorage.setItem(LS, v ? "1" : "0"); } catch { /* niente */ } onListeners.forEach((f) => f(v)); };
+let onLoading: Promise<boolean> | null = null;
+export function loadCapsEnabled(): Promise<boolean> {
+  onLoading ??= Promise.resolve(supabase.from("settings").select("value").eq("key", "caps_enabled").maybeSingle()).then(({ data, error }) => {
+    const v = error || !data ? true : Number(data.value) !== 0;
+    setCapsOn(v); return v;
+  });
+  return onLoading;
+}
+export function useCapsEnabled(): boolean {
+  const [v, setV] = useState<boolean>(capsOn ?? storedOn());
+  useEffect(() => { onListeners.add(setV); loadCapsEnabled().then(setV); return () => { onListeners.delete(setV); }; }, []);
+  return v;
+}
+/** Impostazioni → Tappi: accende o spegne la gestione dei tappi per tutti (solo l'admin). */
+export function CapsToggle({ canEdit }: { canEdit: boolean }) {
+  const on = useCapsEnabled();
+  const [err, setErr] = useState("");
+  const toggle = async () => {
+    setErr("");
+    const next = !on;
+    const { data, error } = await supabase.from("settings").update({ value: next ? 1 : 0 }).eq("key", "caps_enabled").select();
+    if (error) return setErr(errMsg(error));
+    if (!data?.length) return setErr("Manca un aggiornamento del database: esegui su Supabase il file 0035_tappi_si_no.sql.");
+    setCapsOn(next);
+  };
+  return (
+    <div className="panel">
+      <h2>Gestione dei tappi</h2>
+      <label className="check caps-toggle">
+        <input type="checkbox" checked={on} disabled={!canEdit} onChange={toggle} />
+        <span>{on ? "Attiva per tutti" : "Spenta per tutti"}</span>
+      </label>
+      <p className="muted small">
+        {on ? "Colore del tappo nell'imbottigliamento, tappi accanto alle birre, «Riconosci le birre dal tappo» in Home e riconoscimento dalla foto in Cantina."
+          : "Tappi e colori sono nascosti in tutta l'app per tutti i soci. I colori già scelti restano salvati: riaccendendola ricompaiono."}
+        {!canEdit && " Solo un amministratore può cambiarla."}
+      </p>
+      {err && <p className="error">{err}</p>}
+    </div>
+  );
+}
+
 /** Ultime 5 birre imbottigliate (la più recente per ricetta, non esaurite): servono a riconoscerle dal tappo. */
 async function latestBottled(limit = 5): Promise<Row[]> {
   const { data } = await supabase.from("batches").select("*, recipes(name, style)");
@@ -122,8 +170,9 @@ const isLight = (hex: string) => {
 export function CapDot({ color, size = 18, batchId, recipeId }: { color?: string | null; size?: number; batchId?: string | null; recipeId?: string | null }) {
   useCapColors();
   const lt = useCapLetters();
+  const on = useCapsEnabled();
   const c = capInfo(color);
-  if (!c) return null;
+  if (!c || !on) return null;
   const letter = (batchId && lt?.get(batchId)) || (recipeId && lt?.get("r:" + recipeId)) || undefined;
   return <CapIcon hex={c.hex} size={size} letter={letter} title={`Tappo ${c.label.toLowerCase()}${letter ? ` (${letter})` : ""}`} />;
 }
@@ -132,6 +181,7 @@ export function CapDot({ color, size = 18, batchId, recipeId }: { color?: string
 export function CapPicker({ batch, canEdit, onSaved }: { batch: Row; canEdit: boolean; onSaved: (b: Row) => void }) {
   const [err, setErr] = useState("");
   const colors = useCapColors();
+  const on = useCapsEnabled();
   const pick = async (k: string | null) => {
     if (!canEdit) return;
     setErr("");
@@ -140,6 +190,7 @@ export function CapPicker({ batch, canEdit, onSaved }: { batch: Row; canEdit: bo
     onSaved(data);
     resetCapLetters();
   };
+  if (!on) return null;
   return (
     <div className="cap-picker">
       <span className="nb-label">Colore del tappo {batch.cap_color && <strong>· {capInfo(batch.cap_color)?.label}</strong>}</span>
@@ -161,10 +212,11 @@ export function CapPicker({ batch, canEdit, onSaved }: { batch: Row; canEdit: bo
 export function CapGallery({ limit = 5 }: { limit?: number }) {
   const [rows, setRows] = useState<Row[] | null>(null);
   useCapColors();
+  const on = useCapsEnabled();
   useEffect(() => {
     latestBottled(limit).then(setRows);
   }, [limit]);
-  if (rows === null || !rows.length) return null;
+  if (!on || rows === null || !rows.length) return null;
   return (
     <>
       <h2>Riconosci le birre dal tappo</h2>

@@ -4,13 +4,14 @@ import { Beer, Camera, Check, Minus, Plus, RotateCcw, Trash2, User, Users, X } f
 import { detectCaps, type CapResult } from "../capDetect";
 import { supabase, errMsg, type Row } from "../lib";
 import { useAuth } from "../auth";
-import { CapDot, capInfo, useCapColors } from "../components/CapColor";
+import { CapDot, capInfo, useCapColors, useCapsEnabled } from "../components/CapColor";
 import { UserAvatar } from "../components/UserAvatar";
 import { loadCellar, loadProduced, NEED_0018 } from "../cellar";
 
 /** Cantina: quante bottiglie di ogni birra ha ciascuno di noi. */
 export function Cellar() {
   useCapColors();
+  const capsOn = useCapsEnabled();
   const { session, profiles, nameOf } = useAuth();
   const me = session?.user.id;
   const [beers, setBeers] = useState<Row[]>([]);
@@ -158,7 +159,7 @@ export function Cellar() {
 
           {beers.length > 0 && !scan && (
             <div className="cel-tools">
-              <button className="btn" disabled={scanning} onClick={() => photoRef.current?.click()}><Camera size={17} /> {scanning ? "Guardo i tappi…" : "Riconosci dalla foto"}</button>
+              {capsOn && <button className="btn" disabled={scanning} onClick={() => photoRef.current?.click()}><Camera size={17} /> {scanning ? "Guardo i tappi…" : "Riconosci dalla foto"}</button>}
               <button className="btn" disabled={!mine.some((c) => c.bottles > 0)} onClick={zeroAll}><RotateCcw size={16} /> Azzera tutte</button>
               <input ref={photoRef} type="file" accept="image/*" hidden onChange={(e) => readPhoto(e.target.files?.[0])} />
             </div>
