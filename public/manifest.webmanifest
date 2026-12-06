@@ -1,6 +1,6 @@
 {
-  "name": "Pastorizia",
-  "short_name": "Pastorizia",
+  "name": "GoodShepherdBeer",
+  "short_name": "GoodShepherdBeer",
   "description": "Gestione produzione birra",
   "start_url": "./",
   "scope": "./",

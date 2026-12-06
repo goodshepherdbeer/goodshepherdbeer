@@ -37,7 +37,7 @@ export async function pushState(): Promise<"attive" | "spente" | "bloccate" | "n
 
 export async function enablePush(): Promise<void> {
   if (!pushSupported()) throw new Error(isIOS() && !isStandalone()
-    ? "Su iPhone prima aggiungi Pastorizia alla schermata Home (Condividi → Aggiungi alla schermata Home) e aprila da lì."
+    ? "Su iPhone prima aggiungi GoodShepherdBeer alla schermata Home (Condividi → Aggiungi alla schermata Home) e aprila da lì."
     : "Questo browser non supporta le notifiche.");
   const perm = await Notification.requestPermission();
   if (perm !== "granted") throw new Error("Notifiche non consentite: puoi riattivarle dalle impostazioni del telefono.");

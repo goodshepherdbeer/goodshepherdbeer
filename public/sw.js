@@ -1,11 +1,11 @@
-// Service worker di Pastorizia: riceve le notifiche anche ad app chiusa e, toccandole, apre la pagina giusta.
+// Service worker di GoodShepherdBeer: riceve le notifiche anche ad app chiusa e, toccandole, apre la pagina giusta.
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
 self.addEventListener("push", (event) => {
   let d = {};
-  try { d = event.data ? event.data.json() : {}; } catch { d = { title: "Pastorizia", body: event.data ? event.data.text() : "" }; }
-  event.waitUntil(self.registration.showNotification(d.title || "Pastorizia", {
+  try { d = event.data ? event.data.json() : {}; } catch { d = { title: "GoodShepherdBeer", body: event.data ? event.data.text() : "" }; }
+  event.waitUntil(self.registration.showNotification(d.title || "GoodShepherdBeer", {
     body: d.body || "",
     icon: "icon-192.png",
     badge: "favicon-64.png",

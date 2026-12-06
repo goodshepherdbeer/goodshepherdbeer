@@ -27,11 +27,11 @@ export function PushSettings() {
       <h3><Bell size={18} /> Notifiche</h3>
       <p className="muted small">Task, bottiglie richieste, chat, batch, eventi, spese, vendite e degustazioni.</p>
       {iosHome || (!pushSupported() && isIOS()) ? (
-        <p className="push-hint">📱 Su iPhone le notifiche funzionano solo dall'app sulla schermata Home: in Safari tocca <b>Condividi</b> → <b>Aggiungi alla schermata Home</b>, poi apri Pastorizia da lì e torna qui.</p>
+        <p className="push-hint">📱 Su iPhone le notifiche funzionano solo dall'app sulla schermata Home: in Safari tocca <b>Condividi</b> → <b>Aggiungi alla schermata Home</b>, poi apri GoodShepherdBeer da lì e torna qui.</p>
       ) : state === "no" ? (
         <p className="push-hint">Questo browser non supporta le notifiche.</p>
       ) : state === "bloccate" ? (
-        <p className="push-hint">Le notifiche sono bloccate: riattivale dalle impostazioni del telefono (Notifiche → Pastorizia).</p>
+        <p className="push-hint">Le notifiche sono bloccate: riattivale dalle impostazioni del telefono (Notifiche → GoodShepherdBeer).</p>
       ) : state === "attive" ? (
         <button type="button" className="btn" disabled={busy} onClick={off}><BellOff size={16} /> Spegni le notifiche su questo telefono</button>
       ) : (

@@ -131,7 +131,7 @@ export function Layout() {
         <NavLink to="/" className="brand">
           <img className="brand-logo" src={FACE_IMG} alt="" />
           <span className="brand-text">
-            <span className="brand-name">Pastorizia</span>
+            <span className="brand-name">GoodShepherdBeer</span>
             <span className="brand-tag">birre da pascolo</span>
           </span>
         </NavLink>
@@ -166,7 +166,7 @@ export function Layout() {
         <div className="sidebar-foot">
           <NavLink to="/impostazioni" className="sidebar-logout"><Settings size={17} /> Impostazioni</NavLink>
           <button className="sidebar-logout" onClick={() => supabase.auth.signOut()}><LogOut size={17} /> Esci</button>
-          <NavLink to="/impostazioni#versioni" className="sidebar-ver">Pastorizia {VERSION_LABEL}</NavLink>
+          <NavLink to="/impostazioni#versioni" className="sidebar-ver">GoodShepherdBeer {VERSION_LABEL}</NavLink>
         </div>
       </nav>
 

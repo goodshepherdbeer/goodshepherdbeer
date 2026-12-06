@@ -33,7 +33,7 @@ export function UpdateBanner() {
   if (!available) return null;
   return (
     <div className="update-banner" role="status">
-      <span>🍺 È disponibile una nuova versione di Pastorizia</span>
+      <span>🍺 È disponibile una nuova versione di GoodShepherdBeer</span>
       <button className="btn small primary" onClick={() => window.location.reload()}>Aggiorna</button>
     </div>
   );
