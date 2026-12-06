@@ -2844,7 +2844,7 @@ details > summary { color: var(--teal); }
 
 /* ---------- ricetta → icona «Mostra in vetrina» ---------- */
 .head-icons button.showcase-toggle { color: var(--muted); }
-.head-icons button.showcase-toggle.on { color: #fff; border-color: transparent; background: linear-gradient(45deg, var(--gold), var(--magenta) 55%, var(--violet)); }
+.head-icons button.showcase-toggle.on { color: var(--teal); }
 /* assaggi dei clienti (Degustazioni → Clienti) */
 .ct-avg { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
 .ct-avg-item { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--surface); border: 1.5px dashed var(--line-strong); border-radius: var(--r); }
