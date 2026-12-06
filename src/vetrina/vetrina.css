@@ -1,0 +1,118 @@
+/* ---------- Vetrina per i clienti: tema «pascolo», molto visiva e con poco testo ---------- */
+body { margin: 0; }
+.vt { min-height: 100vh; display: flex; flex-direction: column; color: var(--text); font-family: Barlow, system-ui, sans-serif; }
+.vt-main { width: 100%; max-width: 720px; margin: 0 auto; padding: 18px 16px 28px; box-sizing: border-box; flex: 1; }
+.vt-muted { color: var(--muted); }
+.vt-script { font-family: var(--script); font-size: 1.6rem; color: var(--teal); margin: 0; line-height: 1.1; }
+.vt-rope { height: 9px; background: repeating-linear-gradient(135deg, #6f8f2a 0 6px, #95b13c 6px 10px, #4f6d1d 10px 14px); box-shadow: 0 2px 6px rgba(40, 50, 10, .18); }
+.vt-h2 { font-family: var(--title); font-weight: 400; font-size: 1.7rem; margin: 6px 0 14px; text-align: center; }
+.vt-h3 { font-family: var(--title); font-weight: 400; font-size: 1.3rem; margin: 26px 0 10px; }
+
+/* testata con la scena del pascolo */
+.vt-hero { position: relative; overflow: hidden; min-height: 340px; display: grid; place-items: end center; text-align: center; }
+.vt-hero-scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; filter: saturate(1.05); }
+.vt-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(244, 236, 216, 0) 30%, rgba(244, 236, 216, .92) 88%); }
+.vt-hero-in { position: relative; z-index: 1; padding: 0 16px 18px; }
+.vt-badge { width: 104px; height: 104px; border-radius: 50%; border: 4px solid var(--surface); outline: 2px dashed var(--stitch); outline-offset: 3px; box-shadow: 0 8px 22px rgba(40, 40, 10, .28); object-fit: cover; background: var(--surface); }
+.vt-hero h1 { font-family: var(--title); font-weight: 400; font-size: clamp(2rem, 9vw, 3rem); margin: 10px 0 2px; color: var(--text); letter-spacing: .01em; }
+
+/* griglia delle birre */
+.vt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.vt-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px;
+  padding: 14px 10px 12px; text-decoration: none; color: var(--text); background: var(--surface);
+  border: 2px solid color-mix(in srgb, var(--c) 70%, var(--line-strong)); border-radius: var(--r-lg);
+  outline: 1.6px dashed color-mix(in srgb, var(--c) 75%, transparent); outline-offset: -7px;
+  box-shadow: 0 6px 18px rgba(60, 50, 10, .1); transition: transform .15s;
+}
+.vt-card:active { transform: scale(.97); }
+.vt-card .vt-art { margin: -4px 0 6px; }
+.vt-card strong { font-family: var(--title); font-weight: 400; font-size: 1.15rem; line-height: 1.15; }
+.vt-style { font-family: var(--script); font-size: 1.15rem; color: var(--c); }
+.vt-card-foot { display: flex; gap: 6px; margin-top: 6px; }
+.vt-abv, .vt-mini-stars { font-size: .78rem; font-weight: 700; padding: 2px 8px; border-radius: var(--r); border: 1.5px dashed var(--line-strong); background: color-mix(in srgb, var(--c) 12%, var(--surface)); }
+.vt-mini-stars { color: var(--gold); }
+
+/* immagine della birra */
+.vt-art { display: grid; place-items: center; position: relative; }
+.vt-art::before { content: ""; position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c, var(--gold)) 26%, transparent) 0 55%, transparent 70%); }
+.vt-glass { position: relative; width: 82%; height: 82%; }
+.vt-photo img { position: relative; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 4px solid var(--surface); outline: 2px dashed color-mix(in srgb, var(--c, var(--stitch)) 80%, transparent); outline-offset: 3px; box-shadow: 0 8px 22px rgba(40, 40, 10, .22); }
+.vt-photo::before { display: none; }
+
+/* pagina della birra */
+.vt-beer-hero { position: relative; overflow: hidden; text-align: center; padding: 54px 16px 20px; background: color-mix(in srgb, var(--c) 10%, var(--bg)); }
+.vt-sun { position: absolute; left: 50%; top: 150px; width: 560px; height: 560px; transform: translate(-50%, -50%); border-radius: 50%;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--c) 18%, transparent) 0 7deg, transparent 7deg 15deg);
+  mask: radial-gradient(circle, #000 25%, transparent 68%); -webkit-mask: radial-gradient(circle, #000 25%, transparent 68%); animation: vt-spin 90s linear infinite; }
+@keyframes vt-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.vt-beer-hero .vt-art { margin: 0 auto; }
+.vt-beer-hero h1 { position: relative; font-family: var(--title); font-weight: 400; font-size: clamp(2rem, 10vw, 3rem); margin: 6px 0 0; line-height: 1.05; }
+.vt-beer-hero .vt-script { position: relative; color: var(--c); }
+.vt-back { position: absolute; top: 12px; left: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 4px; padding: 7px 12px; border-radius: var(--r);
+  background: var(--surface); border: 1.5px solid var(--line-strong); color: var(--text); text-decoration: none; font-weight: 600; font-size: .9rem; }
+.vt-hero-stars { position: relative; display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 0; font-weight: 600; font-size: .9rem; }
+.vt-hero-stars .stars, .vt-review .stars { color: var(--gold); }
+
+/* le tre sezioni */
+.vt-tabs { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px 12px;
+  background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.vt-tabs button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 4px; border-radius: var(--r); border: 1.5px solid transparent;
+  background: none; color: var(--muted); font: inherit; font-weight: 600; font-size: .88rem; cursor: pointer; }
+.vt-tabs button span { font-size: 1.3rem; }
+.vt-tabs button.on { color: var(--text); background: var(--surface); border-color: color-mix(in srgb, var(--c) 70%, var(--line-strong)); outline: 1.4px dashed color-mix(in srgb, var(--c) 70%, transparent); outline-offset: -5px; }
+
+/* la birra: numeri grandi, una frase, le note */
+.vt-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; }
+.vt-facts > div { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px; background: var(--surface); border: 1.5px dashed var(--line-strong); border-radius: var(--r); }
+.vt-facts b { font-family: var(--title); font-weight: 400; font-size: 1.7rem; line-height: 1; color: var(--text); }
+.vt-facts .vt-hops { display: flex; gap: 4px; align-items: center; height: 1.7rem; }
+.vt-hops i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--hop); }
+.vt-hops i.on { background: var(--hop); }
+.vt-facts small { font-size: .82rem; color: var(--muted); text-align: center; }
+.vt-swatch { display: block; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--surface); outline: 1.5px dashed var(--line-strong); outline-offset: 2px; }
+.vt-tagline { font-family: var(--script); font-size: 1.45rem; line-height: 1.25; text-align: center; color: var(--text); margin: 20px 4px; }
+.vt-notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.vt-note { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--r);
+  outline: 1.2px dashed color-mix(in srgb, var(--stitch) 45%, transparent); outline-offset: -5px; font-weight: 600; font-size: .95rem; }
+.vt-note small { display: block; font-weight: 500; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.vt-note-i { font-size: 1.5rem; }
+.vt-story { margin: 16px 0 0; background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--r); padding: 12px 14px; }
+.vt-story summary { cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 6px; color: var(--teal); }
+.vt-story p { margin: 10px 0 0; line-height: 1.5; }
+
+/* a tavola */
+.vt-course { margin: 18px 0 0; }
+.vt-course h3 { font-family: var(--title); font-weight: 400; font-size: 1.25rem; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.vt-course h3::before { content: ""; width: 22px; height: 4px; border-radius: 2px; background: var(--k); }
+.vt-dishes { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 10px; margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+.vt-dish { flex: 0 0 168px; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 14px 10px 10px;
+  background: var(--surface); border: 2px solid color-mix(in srgb, var(--k) 60%, var(--line-strong)); border-radius: var(--r-lg); color: var(--text); text-decoration: none;
+  outline: 1.4px dashed color-mix(in srgb, var(--k) 65%, transparent); outline-offset: -6px; }
+.vt-dish-em { width: 76px; height: 76px; display: grid; place-items: center; font-size: 2.6rem; border-radius: 50%; background: color-mix(in srgb, var(--k) 16%, var(--surface));
+  outline: 1.6px dashed color-mix(in srgb, var(--k) 70%, transparent); outline-offset: 3px; margin-bottom: 6px; }
+.vt-dish strong { font-size: .98rem; line-height: 1.2; }
+.vt-dish small { font-size: .78rem; color: var(--muted); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.vt-dish-go { margin-top: auto; padding-top: 6px; font-weight: 700; font-size: .82rem; color: var(--k); }
+
+/* assaggia */
+.vt-cta { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin: 22px 0 0; padding: 14px 16px; border-radius: var(--r);
+  background: var(--teal); color: #fffaf0; border: 2px solid color-mix(in srgb, var(--teal) 70%, #000); outline: 1.4px dashed rgba(255, 250, 240, .6); outline-offset: -6px;
+  font: inherit; font-weight: 700; font-size: 1.02rem; cursor: pointer; }
+.vt-cta.big { font-size: 1.12rem; padding: 18px; margin-top: 4px; background: var(--gold); border-color: color-mix(in srgb, var(--gold) 70%, #000); color: #2c2205; }
+.vt-cta:disabled { opacity: .6; }
+.vt-link { background: none; border: 0; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; padding: 10px; }
+.vt-form { margin-top: 4px; background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--r-lg); padding: 16px; display: flex; flex-direction: column; gap: 12px;
+  outline: 1.2px dashed color-mix(in srgb, var(--stitch) 45%, transparent); outline-offset: -6px; }
+.vt-form .vt-cta { margin-top: 0; }
+.vt-form-actions { display: flex; flex-direction: column; align-items: center; }
+.vt-name input { width: 100%; box-sizing: border-box; font-size: 1.1rem; }
+.vt-thanks { display: flex; align-items: center; gap: 10px; padding: 16px; border-radius: var(--r); background: color-mix(in srgb, var(--hop) 18%, var(--surface)); border: 1.5px dashed var(--hop); font-weight: 600; }
+.vt-reviews { display: flex; flex-direction: column; gap: 8px; }
+.vt-review { background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--r); padding: 10px 12px; }
+.vt-review-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.vt-review p { margin: 6px 0 0; font-family: var(--script); font-size: 1.25rem; line-height: 1.2; }
+
+.vt-foot { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 22px 16px 30px; text-align: center; color: var(--muted); font-size: .88rem; border-top: 1px dashed var(--line-strong); }
+.vt-foot img { width: 44px; height: 44px; border-radius: 50%; }
+.vt-foot em { font-family: var(--script); font-style: normal; font-size: 1.1rem; color: var(--teal); }

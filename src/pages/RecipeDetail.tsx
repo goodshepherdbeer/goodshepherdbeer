@@ -17,6 +17,7 @@ import { ShareBeer } from "../components/ShareBeer";
 import { DeleteDialog } from "../components/DeleteDialog";
 import { BrewDay } from "./BrewDay";
 import { RecipeOverview } from "./RecipeOverview";
+import { ShowcaseBox } from "../components/ShowcaseBox";
 import { createBatchFromRecipe } from "../newBatch";
 import { RecipeWater } from "./Water";
 import { buildProcedure } from "../procedure";
@@ -148,6 +149,7 @@ export function RecipeDetail() {
         ) : (
           <>
             <RecipeOverview recipe={recipe} />
+            <ShowcaseBox recipe={recipe} canEdit={isAdmin} onSaved={setRecipe} />
             {isAdmin && (
               <div style={{ marginTop: 16 }}>
                 <button className="btn full-w" onClick={async () => {

@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.351", date: "06/12/2026 14:11", text: "Nuova vetrina per i clienti (pagina /birre): nella scheda della ricetta accendi «In vetrina», metti una foto e scarica il QR da stampare sull'etichetta. I clienti vedono la birra, cosa mangiarci e lasciano il loro assaggio col nome; li trovate in Degustazioni → Clienti." },
   { version: "0.350", date: "06/12/2026 13:42", text: "Impostazioni → Tappi: un amministratore può spegnere o riaccendere la gestione dei tappi per tutto il gruppo; da spenta, tappi e colori spariscono da tutta l'app (i colori scelti restano salvati)." },
   { version: "0.349", date: "06/12/2026 11:54", text: "L'app ora si chiama GoodShepherdBeer: nuovo nome in alto, nelle notifiche e sulla schermata Home (per vederlo sull'iPhone togli l'app e aggiungila di nuovo)." },
   { version: "0.348", date: "06/12/2026 11:51", text: "Nuovo indirizzo dell'app: goodshepherdbeer.github.io/goodshepherdbeer (togli l'app dalla schermata Home e aggiungila di nuovo dal nuovo indirizzo)." },
