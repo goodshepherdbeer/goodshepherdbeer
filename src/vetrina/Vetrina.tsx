@@ -77,18 +77,15 @@ function Home({ beers }: { beers: Row[] | null }) {
         <a href="#birre" className="vt-patch" aria-label="Le nostre birre">
           <img src={IMG("btn-birre.webp")} alt="Le nostre birre" />
         </a>
-        <nav className="vt-duo">
-          {SECTIONS.slice(1).map(([k, l, sub], i) => (
-            <a key={k} href={`#${k}`} className={"vt-tile vt-tile-" + k} style={{ ["--c" as string]: ACC[i + 1] }}>
-              {k === "degustazioni"
-                ? <span className="vt-tile-art vt-stars-art" aria-hidden="true"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span>
-                : <span className="vt-tile-art vt-food-art" aria-hidden="true"><i>🧀</i><i>🍝</i><i>🥩</i></span>}
-              <strong>{l}</strong>
-              <small>{sub}</small>
-              <ArrowRight className="vt-tile-go" size={18} />
-            </a>
-          ))}
-        </nav>
+        <a href="#degustazioni" className="vt-patch" aria-label="Degustazioni">
+          <img src={IMG("btn-degustazioni.webp")} alt="Degustazioni" />
+        </a>
+        <a href="#abbinamenti" className="vt-tile vt-tile-abbinamenti vt-tile-wide" style={{ ["--c" as string]: ACC[2] }}>
+          <span className="vt-tile-art vt-food-art" aria-hidden="true"><i>🧀</i><i>🍝</i><i>🥩</i></span>
+          <strong>{SECTIONS[2][1]}</strong>
+          <small>{SECTIONS[2][2]}</small>
+          <ArrowRight className="vt-tile-go" size={18} />
+        </a>
       </main>
     </>
   );

@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.378", date: "06/12/2026 17:11", text: "Vetrina: anche il pulsante «Degustazioni» della pagina iniziale è una toppa ricamata." },
   { version: "0.377", date: "06/12/2026 17:09", text: "Vetrina: il pulsante «Le nostre birre» della pagina iniziale è ora una toppa ricamata." },
   { version: "0.376", date: "06/12/2026 17:07", text: "Vetrina: nuova intestazione ricamata con la pecora in cima a tutte le pagine, con sotto il titolo della sezione." },
   { version: "0.375", date: "06/12/2026 17:04", text: "Vetrina: in cima a ogni pagina la nuova insegna ricamata Good Shepherd Beer; toccandola si torna alla pagina iniziale." },
