@@ -44,6 +44,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
   E("💡", "Costi fissi (energia, acqua)", "Impostazioni → Costi fissi", "/impostazioni?tab=costi", "kwh energia acqua costi fissi"),
   E("⚙️", "Impianto (acqua/grani, evaporazione)", "Impostazioni → Impianto", "/impostazioni?tab=impianto", "rapporto evaporazione assorbimento perdite"),
   E("🔴", "Colori dei tappi", "Impostazioni → Tappi", "/impostazioni?tab=tappi", "tappi colori"),
+  E("🛍️", "Vetrina per i clienti (QR, birre, assaggi)", "Impostazioni → Vetrina", "/impostazioni?tab=vetrina", "vetrina clienti qr etichetta pubblica assaggi"),
   E("👥", "Soci", "Impostazioni → Soci", "/impostazioni?tab=utenti", "utenti soci ruoli"),
   E("📦", "Versioni dell'app e storico", "Impostazioni → App e storico", "/impostazioni?tab=app", "versione novità changelog storico modifiche"),
 ];

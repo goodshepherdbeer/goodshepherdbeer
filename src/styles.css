@@ -2864,3 +2864,5 @@ details > summary { color: var(--teal); }
 .ct-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ct-head .icon { margin-left: auto; }
 .ct-notes { margin: 6px 0 0; }
+.showcase-list { display: flex; flex-direction: column; gap: 10px; }
+.showcase-list .showcase-box { margin-top: 0; }

@@ -21,7 +21,7 @@ async function shrink(file: File): Promise<Blob> {
 }
 
 /** Scheda della ricetta → «In vetrina»: la birra visibile ai clienti, con foto e QR da stampare sull'etichetta. */
-export function ShowcaseBox({ recipe, canEdit, onSaved }: { recipe: Row; canEdit: boolean; onSaved: (r: Row) => void }) {
+export function ShowcaseBox({ recipe, canEdit, onSaved, title }: { recipe: Row; canEdit: boolean; onSaved: (r: Row) => void; title?: string }) {
   const [qr, setQr] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -62,13 +62,13 @@ export function ShowcaseBox({ recipe, canEdit, onSaved }: { recipe: Row; canEdit
     <div className="showcase-box">
       <div className="showcase-head">
         <Store size={20} />
-        <strong>In vetrina</strong>
+        <strong>{title ?? "In vetrina"}</strong>
         <label className="switch">
           <input type="checkbox" checked={on} disabled={!canEdit} onChange={() => save({ showcase: !on })} />
           <span>{on ? "Visibile ai clienti" : "Solo per i soci"}</span>
         </label>
       </div>
-      {!on && <p className="muted small">Accendila per mostrarla ai clienti nella vetrina, con abbinamenti e assaggi, e per avere il QR da stampare sull'etichetta.</p>}
+      {!on && !title && <p className="muted small">Accendila per mostrarla ai clienti nella vetrina, con abbinamenti e assaggi, e per avere il QR da stampare sull'etichetta.</p>}
       {on && (
         <div className="showcase-body">
           {qr && <img className="showcase-qr" src={qr} alt={`QR per ${recipe.name}`} />}
@@ -85,5 +85,72 @@ export function ShowcaseBox({ recipe, canEdit, onSaved }: { recipe: Row; canEdit
       )}
       {err && <p className="error">{err}</p>}
     </div>
+  );
+}
+
+/** Indirizzo della vetrina (pagina iniziale con tutte le birre). */
+export const showcaseHome = () => new URL("birre/", location.href.split("#")[0]).href;
+
+/** Impostazioni → Vetrina: accesso alla vetrina, QR generale, assaggi dei clienti sì/no e tutte le birre da mettere in vetrina. */
+export function VetrinaSettings({ canEdit }: { canEdit: boolean }) {
+  const [recipes, setRecipes] = useState<Row[] | null>(null);
+  const [tastingsOn, setTastingsOn] = useState<boolean | null>(null);
+  const [count, setCount] = useState<number | null>(null);
+  const [qr, setQr] = useState("");
+  const [err, setErr] = useState("");
+  const home = showcaseHome();
+  useEffect(() => {
+    supabase.from("recipes").select("*").eq("archived", false).order("name").then(({ data }) => setRecipes(data ?? []));
+    supabase.from("settings").select("value").eq("key", "showcase_tastings").maybeSingle().then(({ data }) => setTastingsOn(data ? Number(data.value) !== 0 : true));
+    supabase.from("customer_tastings").select("id", { count: "exact", head: true }).then(({ count: c }) => setCount(c ?? 0));
+    QRCode.toDataURL(home, { margin: 2, width: 1024, errorCorrectionLevel: "M", color: { dark: "#2c3414", light: "#ffffff" } }).then(setQr).catch(() => setQr(""));
+  }, [home]);
+  const toggleTastings = async () => {
+    setErr("");
+    const next = !tastingsOn;
+    const { data, error } = await supabase.from("settings").update({ value: next ? 1 : 0 }).eq("key", "showcase_tastings").select();
+    if (error) return setErr(errMsg(error));
+    if (!data?.length) return setErr("Manca un aggiornamento del database: esegui su Supabase il file 0037_vetrina_impostazioni.sql.");
+    setTastingsOn(next);
+  };
+  const shown = recipes?.filter((r) => r.showcase).length ?? 0;
+  return (
+    <>
+      <div className="panel">
+        <h2>La vetrina per i clienti</h2>
+        <p className="muted small">La pagina pubblica, senza accesso, dove i clienti trovano le birre, cosa mangiarci e lasciano il loro assaggio.</p>
+        <div className="showcase-body">
+          {qr && <img className="showcase-qr" src={qr} alt="QR della vetrina" />}
+          <div className="showcase-actions">
+            <a className="btn primary" href={home} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} /> Apri la vetrina</a>
+            {qr && <a className="btn" href={qr} download="qr-vetrina.png"><Download size={16} /> Scarica il QR di tutte le birre</a>}
+            <span className="muted small">{shown} {shown === 1 ? "birra in vetrina" : "birre in vetrina"}</span>
+          </div>
+          <p className="muted small showcase-url">{home}</p>
+        </div>
+      </div>
+
+      <div className="panel">
+        <h2>Assaggi dei clienti</h2>
+        <label className="check caps-toggle">
+          <input type="checkbox" checked={tastingsOn ?? true} disabled={!canEdit || tastingsOn == null} onChange={toggleTastings} />
+          <span>{tastingsOn === false ? "Chiusi: i clienti non possono lasciarne" : "Aperti: i clienti possono lasciare il loro assaggio"}</span>
+        </label>
+        <p className="muted small">{tastingsOn === false ? "Gli assaggi già lasciati restano visibili." : "Il nome è obbligatorio; un amministratore può togliere quelli fuori luogo."}{!canEdit && " Solo un amministratore può cambiarla."}</p>
+        <a className="btn" href="#/degustazioni?vista=clienti">⭐ Vedi gli assaggi dei clienti{count != null ? ` (${count})` : ""}</a>
+        {err && <p className="error">{err}</p>}
+      </div>
+
+      <div className="panel">
+        <h2>Le birre</h2>
+        <p className="muted small">Accendi quelle da mostrare. Per ognuna: QR da stampare sull'etichetta e foto della bottiglia (finché non c'è, si vede il bicchiere disegnato).</p>
+        {recipes == null ? <p className="muted">Carico…</p> : !recipes.length ? <p className="muted">Nessuna ricetta.</p> : (
+          <div className="showcase-list">
+            {recipes.map((r) => <ShowcaseBox key={r.id} recipe={r} canEdit={canEdit} title={r.name}
+              onSaved={(x) => setRecipes((all) => all?.map((y) => (y.id === x.id ? x : y)) ?? null)} />)}
+          </div>
+        )}
+      </div>
+    </>
   );
 }

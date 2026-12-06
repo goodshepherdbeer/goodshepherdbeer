@@ -214,10 +214,12 @@ function Taste({ beer, onRated }: { beer: Row; onRated: () => void }) {
   const [done, setDone] = useState(false);
   const load = () => supabase.from("customer_tastings").select("id, name, rating, aroma, flavor, notes, created_at").eq("recipe_id", beer.id)
     .order("created_at", { ascending: false }).limit(30).then(({ data }) => setList(data ?? []));
-  useEffect(() => { load(); }, [beer.id]);
+  const [canRate, setCanRate] = useState(true);
+  useEffect(() => { load(); supabase.rpc("showcase_tastings_on").then(({ data, error }) => setCanRate(error ? true : data !== false)); }, [beer.id]);
   return (
     <>
       {done ? <div className="vt-thanks"><Sparkles size={22} /> Grazie! Il tuo assaggio è arrivato al pastore. 🐑</div>
+        : !canRate ? <p className="vt-muted">Gli assaggi sono chiusi, per ora. 🐑</p>
         : !open && <button className="vt-cta big" onClick={() => setOpen(true)}>⭐ Dai il tuo voto a {beer.name}</button>}
       {open && !done && <TasteForm beer={beer} onClose={() => setOpen(false)} onSaved={() => { setDone(true); setOpen(false); load(); onRated(); }} />}
       <h3 className="vt-h3">Gli assaggi</h3>

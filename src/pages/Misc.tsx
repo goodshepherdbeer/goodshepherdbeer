@@ -6,6 +6,7 @@ import { searchApp } from "../searchIndex";
 import { UserAvatar } from "../components/UserAvatar";
 import { loginAs } from "../impersonate";
 import { Tabs } from "../components/Layout";
+import { VetrinaSettings } from "../components/ShowcaseBox";
 import { CapColorsSettings, CapsToggle, useCapsEnabled } from "../components/CapColor";
 import { CapGallery, CapDot } from "../components/CapColor";
 import { lastStep } from "../components/PreviousBatches";
@@ -289,7 +290,7 @@ export function Settings() {
       <AppSearch onSettingsTab={setSettingsTab} />
       <Tabs grid active={tab} onChange={(k) => setSettingsTab(k)} tabs={[
         ["utente", "Utente"], ["aspetto", "Aspetto"], ["costi", "Costi fissi"],
-        ["impianto", "Impianto"], ["tappi", "Tappi"], ["utenti", "Soci"], ["app", "App e storico"],
+        ["impianto", "Impianto"], ["tappi", "Tappi"], ["vetrina", "Vetrina"], ["utenti", "Soci"], ["app", "App e storico"],
       ]} />
       {msg && <p className="ok">{msg}</p>}
       {tab === "utente" && (
@@ -371,6 +372,7 @@ export function Settings() {
           </>
         );
       })()}
+      {tab === "vetrina" && <VetrinaSettings canEdit={isAdmin} />}
       {tab === "tappi" && <><CapsToggle canEdit={isAdmin} />{capsOn && <CapColorsSettings canEdit={isAdmin} />}</>}
       {tab === "utenti" && (
         <div className="panel">
