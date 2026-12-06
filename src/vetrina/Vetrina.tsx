@@ -111,11 +111,13 @@ function SectionHead({ k }: { k: string }) {
   const [, l, sub] = SECTIONS[i];
   return (
     <>
-      <header className="vt-sec-head" style={{ ["--c" as string]: ACC[i] }}>
-        <a className="vt-back" href="#" aria-label="Pagina iniziale"><ArrowLeft size={20} /></a>
-        <small className="vt-kicker">0{i + 1} · Good Shepherd Beer</small>
-        <h1>{l}</h1>
-        <p className="vt-sub">{sub}</p>
+      <header className="vt-hero vt-hero-sec" style={{ ["--c" as string]: ACC[i] }}>
+        <img className="vt-hero-scene" src={IMG("pascolo-scena.webp")} alt="" />
+        <a className="vt-back" href="#" aria-label="Pagina iniziale"><ArrowLeft size={18} /> Home</a>
+        <div className="vt-hero-in">
+          <h1>{l}</h1>
+          <p className="vt-sub">{sub}</p>
+        </div>
       </header>
     </>
   );
