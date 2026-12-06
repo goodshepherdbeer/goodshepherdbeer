@@ -155,3 +155,10 @@ body { margin: 0; background: #f6f2e9; }
 .vt-foot em { font-style: normal; }
 
 @media (min-width: 600px) { .vt-feature { min-height: 280px; } .vt-feature-bottles img { height: 245px; } .vt-feature-txt strong { font-size: 2.4rem; } }
+
+/* la scena è tagliata in alto: la sfumo nel colore della barra del telefono, così il bordo non si vede */
+.vt-hero::before { content: ""; position: absolute; inset: 0 0 auto; height: 30%; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, #f4ecd8 0%, rgba(244, 236, 216, .85) 30%, rgba(244, 236, 216, 0) 100%); }
+.vt-hero .vt-back { z-index: 3; }
+.vt-feature-txt strong { color: #fff; }
+.vt-hero .vt-hero-scene { inset: auto 0 0 0; height: 109%; object-position: 50% 100%; }

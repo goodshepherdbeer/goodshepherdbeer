@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.366", date: "06/12/2026 15:57", text: "Vetrina: in alto la scena della pecora non mostra più la scritta tagliata, ma sfuma nel colore della pagina; il titolo del riquadro delle birre è di nuovo bianco." },
   { version: "0.365", date: "06/12/2026 15:53", text: "Vetrina: anche le sezioni Le nostre birre, Degustazioni e Abbinamenti hanno in testa la scena della pecora ricamata, con il titolo sotto." },
   { version: "0.364", date: "06/12/2026 15:50", text: "Vetrina: bottiglia ritagliata per bene, senza la base chiara sotto; nella pagina iniziale ne resta una sola." },
   { version: "0.363", date: "06/12/2026 15:47", text: "Vetrina in stile essenziale e professionale: niente icone né scritte a mano, solo tipografia pulita; nella scheda della birra l'ordine è La birra, Assaggia, A tavola." },
