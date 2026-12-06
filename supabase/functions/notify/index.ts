@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
         q = q.in("user_id", to);
       }
       const { data: subs } = await q;
-      webpush.setVapidDetails("https://github.com/buonpastore/brewpastore", cfg.public_key, cfg.private_key);
+      webpush.setVapidDetails("https://github.com/Goodshepherdbeer/goodshepherdbeer", cfg.public_key, cfg.private_key);
       // «{chi}» nel testo diventa il nome di chi manda la notifica
       const { data: prof } = await db.from("profiles").select("display_name").eq("id", me.user.id).maybeSingle();
       const chi = prof?.display_name ?? "Qualcuno";
