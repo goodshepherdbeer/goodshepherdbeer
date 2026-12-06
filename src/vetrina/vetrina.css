@@ -399,3 +399,22 @@ body { background: #efe5cc; }
 .vt-thanks { font-family: Barlow, system-ui, sans-serif; font-size: 1rem; }
 .vt-sec-title { padding-top: 6px; }
 .vt-sec-patch { margin-top: 4px !important; }
+
+/* =====================  RICAMINO  =====================
+   una piccola corda intrecciata (3px) con la cucitura: via di mezzo tra la corda grossa e il bordo sottile */
+.vt-card, .vt-dish, .vt-meters, .vt-facts, .vt-form, .vt-story, .vt-thanks, .vt-pick.on {
+  border: 3px solid transparent !important;
+  background:
+    linear-gradient(var(--canvas), var(--canvas)) padding-box,
+    repeating-linear-gradient(135deg, var(--rope) 0 2px, color-mix(in srgb, var(--rope) 55%, #fff) 2px 4px, color-mix(in srgb, var(--rope) 75%, #000) 4px 6px) border-box !important;
+  outline: 1px dashed color-mix(in srgb, var(--rope) 45%, transparent); outline-offset: -7px;
+}
+.vt-card { --rope: var(--c); border-top: 3px solid transparent !important; }
+.vt-dish { --rope: var(--k); border-top: 3px solid transparent !important; }
+.vt-pick.on { --rope: var(--c); background:
+    linear-gradient(color-mix(in srgb, var(--c) 10%, var(--canvas)), color-mix(in srgb, var(--c) 10%, var(--canvas))) padding-box,
+    repeating-linear-gradient(135deg, var(--rope) 0 2px, color-mix(in srgb, var(--rope) 55%, #fff) 2px 4px, color-mix(in srgb, var(--rope) 75%, #000) 4px 6px) border-box !important; }
+.vt-beer-hero { border: 3px solid transparent;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--c) 26%, var(--canvas)) 0, var(--canvas) 90%) padding-box,
+    repeating-linear-gradient(135deg, var(--c) 0 2px, color-mix(in srgb, var(--c) 55%, #fff) 2px 4px, color-mix(in srgb, var(--c) 75%, #000) 4px 6px) border-box; }
