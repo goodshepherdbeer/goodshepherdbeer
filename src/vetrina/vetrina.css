@@ -445,3 +445,15 @@ body { background: #efe5cc; }
 
 /* «Contattaci per assaggiarla» (WhatsApp): verde prato, sopra il tasto dell'assaggio */
 .vt-cta.vt-wa { display: flex; justify-content: center; align-items: center; text-decoration: none; color: #fffbea; background: #5f8a24; margin-bottom: 10px; }
+
+/* La nostra storia e Contattaci */
+.vt-prose { --rope: var(--c); padding: 20px 20px 10px; font-family: Barlow, system-ui, sans-serif; font-size: 1.04rem; line-height: 1.6; color: #3f4422; margin-bottom: 14px; }
+.vt-prose p { margin: 0 0 14px; }
+.vt-prose em { font-family: var(--script); font-style: normal; font-size: 1.4rem; line-height: 1.25; color: color-mix(in srgb, var(--c) 70%, #2b3215); }
+.vt-phone { font-family: var(--title); font-size: 1.35rem; text-align: center; color: #2b3215; letter-spacing: .02em; }
+.vt-prose { margin: 6px 0 16px; border: 3px solid transparent; border-radius: 18px;
+  background:
+    linear-gradient(var(--canvas), var(--canvas)) padding-box,
+    repeating-linear-gradient(135deg, var(--c) 0 2px, color-mix(in srgb, var(--c) 55%, #fff) 2px 4px, color-mix(in srgb, var(--c) 75%, #000) 4px 6px) border-box;
+  outline: 1px dashed color-mix(in srgb, var(--c) 45%, transparent); outline-offset: -7px; box-shadow: 0 6px 14px -10px rgba(50, 35, 10, .35); }
+.vt-sec-title + .vt-main { padding-top: 0; }

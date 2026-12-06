@@ -59,6 +59,8 @@ export function Vetrina() {
         : slug === "birre" ? <BeersList beers={beers} err={err} />
         : slug === "degustazioni" ? <TastingsSection beers={beers ?? []} pick={tab} onRated={reload} />
         : slug === "abbinamenti" ? <PairingsSection beers={beers ?? []} pick={tab} />
+        : slug === "storia" ? <StorySection />
+        : slug === "contatti" ? <ContactSection />
         : <Home beers={beers} />}
       <footer className="vt-foot">
         <img src={IMG("mascotte-faccia.webp")} alt="" />
@@ -73,6 +75,8 @@ const SECTIONS: [string, string, string][] = [
   ["birre", "Le nostre birre", "Scoprile una per una"],
   ["degustazioni", "Degustazioni", "Dicci com'è"],
   ["abbinamenti", "Abbinamenti", "Cosa mangiarci"],
+  ["storia", "La nostra storia", "Come è nato il pastore"],
+  ["contatti", "Contattaci", "Scrivici, ti rispondiamo noi"],
 ];
 
 function Home({ beers }: { beers: Row[] | null }) {
@@ -89,6 +93,12 @@ function Home({ beers }: { beers: Row[] | null }) {
         <a href="#abbinamenti" className="vt-patch" aria-label="Abbinamenti">
           <img src={IMG("btn-abbinamenti.webp")} alt="Abbinamenti" />
         </a>
+        <a href="#storia" className="vt-patch" aria-label="La nostra storia">
+          <img src={IMG("btn-storia.webp")} alt="La nostra storia" />
+        </a>
+        <a href="#contatti" className="vt-patch" aria-label="Contattaci">
+          <img src={IMG("btn-contatti.webp")} alt="Contattaci" />
+        </a>
       </main>
     </>
   );
@@ -96,7 +106,51 @@ function Home({ beers }: { beers: Row[] | null }) {
 
 /** Testata delle sezioni: torna alla pagina iniziale. */
 /** Colori dei bordi a corda delle tre toppe. */
-const PATCH_C: Record<string, string> = { birre: "#6f9a2a", degustazioni: "#8a2236", abbinamenti: "#2f5c94" };
+const PATCH_C: Record<string, string> = { birre: "#6f9a2a", degustazioni: "#8a2236", abbinamenti: "#2f5c94", storia: "#8a4f2a", contatti: "#d9a21b" };
+
+/** Link WhatsApp con un messaggio già pronto. */
+const waLink = (text: string) => `https://wa.me/393295398982?text=${encodeURIComponent(text)}`;
+
+/** La nostra storia. */
+function StorySection() {
+  return (
+    <>
+      <SectionHead k="storia" />
+      <main className="vt-main" style={{ ["--c" as string]: PATCH_C.storia }}>
+        <div className="vt-prose">
+          <p><em>Tutto è cominciato con un pentolone e un gruppo di amici.</em></p>
+          <p>Good Shepherd Beer nasce in casa, attorno a un fornello, tra chi la birra non si accontentava più di comprarla e voleva capire
+            come nasce: il malto che profuma di pane, il luppolo che si sente già nell'aria, il lievito che lavora piano nel silenzio della cantina.</p>
+          <p>Le prime cotte erano più entusiasmo che tecnica. Poi, una birra dopo l'altra, abbiamo imparato ad ascoltare: a misurare, assaggiare,
+            sbagliare e riprovare. Ogni ricetta che trovi qui è passata per tante mani e tanti bicchieri, sempre in compagnia.</p>
+          <p>Il pastore buono del nostro nome è proprio questo: prendersi cura di ogni cotta come di un gregge, con pazienza, senza fretta,
+            lasciando che sia il tempo a fare la sua parte. Le nostre sono birre da pascolo: semplici, sincere, da bere all'aria aperta con chi vuoi bene.</p>
+          <p>Non siamo un birrificio: siamo amici che fanno birra. E ogni volta che qualcuno la assaggia e ci racconta cosa ne pensa,
+            la nostra storia va avanti di un capitolo.</p>
+        </div>
+        <a className="vt-cta vt-wa" href="#birre">Scopri le nostre birre</a>
+      </main>
+    </>
+  );
+}
+
+/** Contattaci: WhatsApp con un messaggio già pronto. */
+function ContactSection() {
+  return (
+    <>
+      <SectionHead k="contatti" />
+      <main className="vt-main" style={{ ["--c" as string]: PATCH_C.contatti }}>
+        <div className="vt-prose">
+          <p><em>Vuoi assaggiare una nostra birra, organizzare una serata o solo farci una domanda?</em></p>
+          <p>Scrivici su WhatsApp: ti risponde direttamente uno di noi. Raccontaci cosa ti incuriosisce e troviamo insieme il modo
+            per farti arrivare un bicchiere giusto.</p>
+          <p className="vt-phone">+39 329 539 8982</p>
+        </div>
+        <a className="vt-cta vt-wa" target="_blank" rel="noopener" href={waLink("Ciao GoodShepherdBeer, ti contatto per ")}>Scrivici su WhatsApp</a>
+      </main>
+    </>
+  );
+}
 
 function SectionHead({ k }: { k: string }) {
   const i = SECTIONS.findIndex((x) => x[0] === k);
@@ -260,7 +314,7 @@ function BeerPage({ beer, accent, tab, onRated }: { beer: Row; accent: string; t
             <Describe beer={beer} />
             <Notes desc={beer.description} />
             <a className="vt-cta vt-wa" target="_blank" rel="noopener"
-              href={`https://wa.me/393295398982?text=${encodeURIComponent(`Ciao GoodShepherdBeer, ti contatto per assaggiare la ${beer.name}. Come posso fare?`)}`}>
+              href={waLink(`Ciao GoodShepherdBeer, ti contatto per assaggiare la ${beer.name}. Come posso fare?`)}>
               Contattaci per assaggiarla</a>
             <button className="vt-cta" onClick={() => go("degusta")}>Raccontaci la tua esperienza <ArrowRight size={18} /></button>
           </>
