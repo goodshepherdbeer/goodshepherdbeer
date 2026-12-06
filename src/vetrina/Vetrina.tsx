@@ -43,14 +43,17 @@ export function Vetrina() {
   }, []);
   const reload = () => supabase.rpc("showcase_beers").then(({ data }) => data && setBeers(data as Row[]));
 
-  const [slug, tab] = hash.split("/") as [string, Tab | undefined];
+  const [slug, tab] = hash.split("/") as [string, string | undefined];
   const idx = beers?.findIndex((b) => slugOf(b.name) === slug) ?? -1;
   const beer = idx >= 0 ? beers![idx] : null;
 
   return (
     <div className="vt">
-      {beer ? <BeerPage beer={beer} accent={ACC[idx % ACC.length]} tab={tab ?? "birra"} onRated={reload} />
-        : <Home beers={beers} err={err} />}
+      {beer ? <BeerPage beer={beer} accent={ACC[idx % ACC.length]} tab={(tab as Tab) ?? "birra"} onRated={reload} />
+        : slug === "birre" ? <BeersList beers={beers} err={err} />
+        : slug === "degustazioni" ? <TastingsSection beers={beers ?? []} pick={tab} onRated={reload} />
+        : slug === "abbinamenti" ? <PairingsSection beers={beers ?? []} pick={tab} />
+        : <Home />}
       <footer className="vt-foot">
         <img src={IMG("mascotte-faccia.webp")} alt="" />
         <span>Good Shepherd Beer · <em>birre da pascolo</em></span>
@@ -60,7 +63,13 @@ export function Vetrina() {
   );
 }
 
-function Home({ beers, err }: { beers: Row[] | null; err: boolean }) {
+const SECTIONS: [string, string, string, string][] = [
+  ["birre", "🍺", "Le nostre birre", "scoprile una per una"],
+  ["degustazioni", "⭐", "Degustazioni", "dacci il tuo voto"],
+  ["abbinamenti", "🍽️", "Abbinamenti", "cosa mangiarci"],
+];
+
+function Home() {
   return (
     <>
       <header className="vt-hero">
@@ -72,7 +81,41 @@ function Home({ beers, err }: { beers: Row[] | null; err: boolean }) {
       </header>
       <div className="vt-rope" />
       <main className="vt-main">
-        <h2 className="vt-h2">Le nostre birre</h2>
+        <nav className="vt-big">
+          {SECTIONS.map(([k, e, l, sub], i) => (
+            <a key={k} href={`#${k}`} className="vt-big-btn" style={{ ["--c" as string]: ACC[i] }}>
+              <span className="vt-big-em">{e}</span>
+              <span className="vt-big-txt"><strong>{l}</strong><small>{sub}</small></span>
+              <ChevronRight size={22} />
+            </a>
+          ))}
+        </nav>
+      </main>
+    </>
+  );
+}
+
+/** Testata delle sezioni: torna alla pagina iniziale. */
+function SectionHead({ k }: { k: string }) {
+  const i = SECTIONS.findIndex((x) => x[0] === k);
+  const [, e, l] = SECTIONS[i];
+  return (
+    <>
+      <header className="vt-sec-head" style={{ ["--c" as string]: ACC[i] }}>
+        <a className="vt-back" href="#" aria-label="Pagina iniziale"><ArrowLeft size={20} /></a>
+        <span className="vt-sec-em">{e}</span>
+        <h1>{l}</h1>
+      </header>
+      <div className="vt-rope" />
+    </>
+  );
+}
+
+function BeersList({ beers, err }: { beers: Row[] | null; err: boolean }) {
+  return (
+    <>
+      <SectionHead k="birre" />
+      <main className="vt-main">
         {beers == null && <p className="vt-muted">Spillo le birre…</p>}
         {err && <p className="vt-muted">Non riesco a caricare le birre. Riprova tra poco.</p>}
         {beers && !beers.length && !err && <p className="vt-muted">Presto qui le nostre birre. 🐑</p>}
@@ -89,6 +132,97 @@ function Home({ beers, err }: { beers: Row[] | null; err: boolean }) {
             </a>
           ))}
         </div>
+      </main>
+    </>
+  );
+}
+
+/** Abbinamenti: si sceglie una delle birre in vetrina e sotto compaiono i piatti. */
+function PairingsSection({ beers, pick }: { beers: Row[]; pick?: string }) {
+  const sel = beers.find((b) => slugOf(b.name) === pick) ?? beers[0];
+  return (
+    <>
+      <SectionHead k="abbinamenti" />
+      <main className="vt-main">
+        {!beers.length ? <p className="vt-muted">Presto qui le nostre birre. 🐑</p> : (
+          <>
+            <BeerPicker beers={beers} sel={sel?.id} href={(b) => `#abbinamenti/${slugOf(b.name)}`} />
+            {sel && <div style={{ ["--c" as string]: ACC[beers.indexOf(sel) % ACC.length] }}><h2 className="vt-h2 vt-sel-name">{sel.name}</h2><Table beer={sel} /></div>}
+          </>
+        )}
+      </main>
+    </>
+  );
+}
+
+/** Fila di birre da scegliere (con il loro bicchiere). */
+function BeerPicker({ beers, sel, href, onPick }: { beers: Row[]; sel?: string | null; href?: (b: Row) => string; onPick?: (b: Row) => void }) {
+  return (
+    <div className="vt-picker">
+      {beers.map((b, i) => {
+        const inner = <><BeerArt beer={b} size={74} /><span>{b.name}</span></>;
+        const cls = "vt-pick" + (sel === b.id ? " on" : "");
+        const st = { ["--c" as string]: ACC[i % ACC.length] };
+        return href ? <a key={b.id} className={cls} style={st} href={href(b)}>{inner}</a>
+          : <button key={b.id} type="button" className={cls} style={st} onClick={() => onPick?.(b)}>{inner}</button>;
+      })}
+    </div>
+  );
+}
+
+/** Degustazioni: si sceglie la birra (in vetrina, un'altra delle nostre o scritta a mano) e si lascia l'assaggio. */
+function TastingsSection({ beers, pick, onRated }: { beers: Row[]; pick?: string; onRated: () => void }) {
+  const [all, setAll] = useState<Row[]>([]);
+  const [sel, setSel] = useState<string | null>(() => beers.find((b) => slugOf(b.name) === pick)?.id ?? null);
+  const [other, setOther] = useState<string | null>(null);   // nome scritto a mano
+  const [done, setDone] = useState<string | null>(null);
+  const [canRate, setCanRate] = useState(true);
+  const [recent, setRecent] = useState<Row[] | null>(null);
+  const loadRecent = () => supabase.from("customer_tastings").select("id, name, rating, notes, recipe_id, created_at").order("created_at", { ascending: false }).limit(12)
+    .then(({ data }) => setRecent(data ?? []));
+  useEffect(() => {
+    supabase.rpc("showcase_all_beers").then(({ data }) => setAll((data as Row[]) ?? []));
+    supabase.rpc("showcase_tastings_on").then(({ data, error }) => setCanRate(error ? true : data !== false));
+    loadRecent();
+  }, []);
+  useEffect(() => { if (!sel && pick) { const b = beers.find((x) => slugOf(x.name) === pick); if (b) setSel(b.id); } }, [beers, pick, sel]);
+  const others = all.filter((r) => !beers.some((b) => b.id === r.id));
+  const chosenName = sel ? (beers.find((b) => b.id === sel) ?? all.find((r) => r.id === sel))?.name : other;
+  const nameOf = (t: Row) => beers.find((b) => b.id === t.recipe_id)?.name ?? all.find((r) => r.id === t.recipe_id)?.name;
+  const choose = (id: string | null, txt: string | null) => { setSel(id); setOther(txt); setDone(null); };
+  return (
+    <>
+      <SectionHead k="degustazioni" />
+      <main className="vt-main">
+        {done ? <div className="vt-thanks"><Sparkles size={22} /> Grazie! Il tuo assaggio di {done} è arrivato al pastore. 🐑</div>
+          : !canRate ? <p className="vt-muted">Gli assaggi sono chiusi, per ora. 🐑</p> : (
+          <>
+            <h2 className="vt-h3 vt-center">Quale birra hai assaggiato?</h2>
+            {beers.length > 0 && <BeerPicker beers={beers} sel={sel} onPick={(b) => choose(b.id, null)} />}
+            {(
+              <div className="vt-others">
+                {others.map((r) => <button key={r.id} type="button" className={"vt-chip" + (sel === r.id ? " on" : "")} onClick={() => choose(r.id, null)}>{r.name}</button>)}
+                <button type="button" className={"vt-chip" + (other != null ? " on" : "")} onClick={() => choose(null, other ?? "")}>✎ Un'altra</button>
+              </div>
+            )}
+            {other != null && <input className="vt-other-in" autoFocus maxLength={80} value={other} placeholder="Scrivi il nome della birra" onChange={(e) => setOther(e.target.value)} />}
+            {(sel || (other != null && other.trim().length >= 2)) && (
+              <TasteForm key={sel ?? "altra"} recipeId={sel} beerName={sel ? null : other!.trim()} title={chosenName ?? ""}
+                onClose={() => choose(null, null)} onSaved={() => { setDone(chosenName ?? "birra"); loadRecent(); onRated(); }} />
+            )}
+          </>
+        )}
+        <h3 className="vt-h3">Gli ultimi assaggi</h3>
+        {recent == null ? <p className="vt-muted">Carico…</p> : !recent.length ? <p className="vt-muted">Nessun assaggio ancora: il primo è tuo!</p> : (
+          <div className="vt-reviews">
+            {recent.map((t) => (
+              <div key={t.id} className="vt-review">
+                <div className="vt-review-head"><strong>{t.name}{nameOf(t) ? <span className="vt-muted"> · {nameOf(t)}</span> : null}</strong><Stars value={t.rating} size={15} /></div>
+                {t.notes && <p>«{t.notes}»</p>}
+              </div>
+            ))}
+          </div>
+        )}
       </main>
     </>
   );
@@ -137,7 +271,7 @@ function BeerPage({ beer, accent, tab, onRated }: { beer: Row; accent: string; t
   return (
     <div style={{ ["--c" as string]: accent }}>
       <header className="vt-beer-hero">
-        <a className="vt-back" href="#" aria-label="Tutte le birre"><ArrowLeft size={20} /> Le birre</a>
+        <a className="vt-back" href="#birre" aria-label="Tutte le birre"><ArrowLeft size={20} /> Le birre</a>
         <div className="vt-sun" />
         <BeerArt beer={beer} size={210} />
         <h1>{beer.name}</h1>
@@ -183,7 +317,7 @@ function Notes({ desc }: { desc?: string | null }) {
   );
 }
 
-function Table({ beer, onNext }: { beer: Row; onNext: () => void }) {
+function Table({ beer, onNext }: { beer: Row; onNext?: () => void }) {
   const p = pairingFor(beer.style);
   return (
     <>
@@ -203,7 +337,8 @@ function Table({ beer, onNext }: { beer: Row; onNext: () => void }) {
           </div>
         </section>
       ))}
-      <button className="vt-cta" onClick={onNext}>L'hai assaggiata? Dacci il tuo voto <ChevronRight size={18} /></button>
+      {onNext ? <button className="vt-cta" onClick={onNext}>L'hai assaggiata? Dacci il tuo voto <ChevronRight size={18} /></button>
+        : <a className="vt-cta" href={`#degustazioni/${slugOf(beer.name)}`}>L'hai assaggiata? Dacci il tuo voto <ChevronRight size={18} /></a>}
     </>
   );
 }
@@ -221,7 +356,7 @@ function Taste({ beer, onRated }: { beer: Row; onRated: () => void }) {
       {done ? <div className="vt-thanks"><Sparkles size={22} /> Grazie! Il tuo assaggio è arrivato al pastore. 🐑</div>
         : !canRate ? <p className="vt-muted">Gli assaggi sono chiusi, per ora. 🐑</p>
         : !open && <button className="vt-cta big" onClick={() => setOpen(true)}>⭐ Dai il tuo voto a {beer.name}</button>}
-      {open && !done && <TasteForm beer={beer} onClose={() => setOpen(false)} onSaved={() => { setDone(true); setOpen(false); load(); onRated(); }} />}
+      {open && !done && <TasteForm recipeId={beer.id} title={beer.name} onClose={() => setOpen(false)} onSaved={() => { setDone(true); setOpen(false); load(); onRated(); }} />}
       <h3 className="vt-h3">Gli assaggi</h3>
       {list == null ? <p className="vt-muted">Carico…</p> : !list.length ? <p className="vt-muted">Nessun assaggio ancora: il primo è tuo!</p> : (
         <div className="vt-reviews">
@@ -238,7 +373,7 @@ function Taste({ beer, onRated }: { beer: Row; onRated: () => void }) {
   );
 }
 
-function TasteForm({ beer, onClose, onSaved }: { beer: Row; onClose: () => void; onSaved: () => void }) {
+function TasteForm({ recipeId, beerName, title, onClose, onSaved }: { recipeId: string | null; beerName?: string | null; title: string; onClose: () => void; onSaved: () => void }) {
   const [t, setT] = useState<Row>({ name: (() => { try { return localStorage.getItem("vt-nome") ?? ""; } catch { return ""; } })() });
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -252,7 +387,7 @@ function TasteForm({ beer, onClose, onSaved }: { beer: Row; onClose: () => void;
     const cut = (x: unknown, n: number) => (x ? String(x).slice(0, n) : null);
     setBusy(true);
     const { error } = await supabase.from("customer_tastings").insert({
-      recipe_id: beer.id, name: name.slice(0, 60), rating: t.rating,
+      recipe_id: recipeId, beer_name: recipeId ? null : cut(beerName, 80), name: name.slice(0, 60), rating: t.rating,
       appearance: cut(f.appearance, 300), aroma: cut(f.aroma, 300), flavor: cut(f.flavor, 300), mouthfeel: cut(f.mouthfeel, 300), notes: cut(f.notes, 600),
     });
     setBusy(false);
@@ -262,6 +397,7 @@ function TasteForm({ beer, onClose, onSaved }: { beer: Row; onClose: () => void;
   };
   return (
     <form className="vt-form tc-form" onSubmit={save}>
+      {title && <h3 className="vt-form-title">⭐ {title}</h3>}
       <label className="vt-name"><span className="tc-title">Il tuo nome *</span>
         <input value={t.name ?? ""} maxLength={60} autoComplete="given-name" placeholder="es. Giulia" onChange={(e) => set("name", e.target.value)} /></label>
       <div className="tc-final">

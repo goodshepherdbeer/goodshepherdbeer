@@ -260,7 +260,7 @@ function CustomerTastings() {
   if (rows == null) return <p className="muted">Carico…</p>;
   // voto medio per birra
   const by = new Map<string, { name: string; sum: number; n: number }>();
-  for (const t of rows) { const k = t.recipe_id; const x = by.get(k) ?? { name: t.recipes?.name ?? "—", sum: 0, n: 0 }; x.sum += t.rating; x.n++; by.set(k, x); }
+  for (const t of rows) { const k = t.recipe_id; const x = by.get(k ?? "altra:" + t.beer_name) ?? { name: t.recipes?.name ?? t.beer_name ?? "—", sum: 0, n: 0 }; x.sum += t.rating; x.n++; by.set(k ?? "altra:" + t.beer_name, x); }
   return (
     <div>
       <p className="muted small">Gli assaggi lasciati dai clienti nella vetrina, dopo aver inquadrato il QR sull'etichetta. Le birre si mettono in vetrina dalla scheda della ricetta.</p>
@@ -276,7 +276,7 @@ function CustomerTastings() {
               <div key={t.id} className="tasting">
                 <div className="ct-head">
                   <strong>{t.name}</strong>
-                  <span className="muted small">{t.recipes?.name ?? "—"} · {date(t.created_at)}</span>
+                  <span className="muted small">{t.recipes?.name ?? (t.beer_name ? `${t.beer_name} (scritta dal cliente)` : "—")} · {date(t.created_at)}</span>
                   <Stars value={t.rating} size={15} />
                   {isAdmin && <button className="icon tiny" title="Togli" onClick={() => remove(t)}>✕</button>}
                 </div>

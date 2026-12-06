@@ -116,3 +116,38 @@ body { margin: 0; }
 .vt-foot { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 22px 16px 30px; text-align: center; color: var(--muted); font-size: .88rem; border-top: 1px dashed var(--line-strong); }
 .vt-foot img { width: 44px; height: 44px; border-radius: 50%; }
 .vt-foot em { font-family: var(--script); font-style: normal; font-size: 1.1rem; color: var(--teal); }
+
+/* pagina iniziale: tre pulsanti grandi */
+.vt-big { display: flex; flex-direction: column; gap: 14px; margin-top: 6px; }
+.vt-big-btn { display: flex; align-items: center; gap: 14px; padding: 16px 16px; text-decoration: none; color: var(--text); background: var(--surface);
+  border: 2px solid color-mix(in srgb, var(--c) 70%, var(--line-strong)); border-radius: var(--r-lg);
+  outline: 1.6px dashed color-mix(in srgb, var(--c) 75%, transparent); outline-offset: -7px; box-shadow: 0 6px 18px rgba(60, 50, 10, .1); }
+.vt-big-btn:active { transform: scale(.98); }
+.vt-big-btn > svg { margin-left: auto; color: var(--c); flex: none; }
+.vt-big-em { width: 64px; height: 64px; flex: none; display: grid; place-items: center; font-size: 2.2rem; border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 18%, var(--surface)); outline: 1.6px dashed color-mix(in srgb, var(--c) 70%, transparent); outline-offset: 3px; }
+.vt-big-txt { display: flex; flex-direction: column; }
+.vt-big-txt strong { font-family: var(--title); font-weight: 400; font-size: 1.45rem; line-height: 1.1; }
+.vt-big-txt small { font-family: var(--script); font-size: 1.2rem; color: var(--c); }
+
+/* testata delle sezioni */
+.vt-sec-head { position: relative; display: flex; flex-direction: column; align-items: center; padding: 22px 16px 16px; background: color-mix(in srgb, var(--c) 12%, var(--bg)); }
+.vt-sec-head .vt-back { padding: 7px 9px; }
+.vt-sec-em { font-size: 2.4rem; }
+.vt-sec-head h1 { font-family: var(--title); font-weight: 400; font-size: 1.9rem; margin: 2px 0 0; }
+.vt-center { text-align: center; margin-top: 4px; }
+.vt-sel-name { margin: 18px 0 0; color: var(--text); }
+
+/* scelta della birra */
+.vt-picker { display: flex; gap: 10px; overflow-x: auto; padding: 4px 16px 10px; margin: 0 -16px; scroll-snap-type: x mandatory; }
+.vt-pick { flex: 0 0 auto; width: 104px; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px 10px;
+  background: var(--surface); border: 2px solid var(--line-strong); border-radius: var(--r); color: var(--text); text-decoration: none; font: inherit; cursor: pointer; }
+.vt-pick span:last-child { font-weight: 700; font-size: .85rem; text-align: center; line-height: 1.15; }
+.vt-pick.on { border-color: var(--c); outline: 1.6px dashed color-mix(in srgb, var(--c) 75%, transparent); outline-offset: -6px; background: color-mix(in srgb, var(--c) 12%, var(--surface)); }
+.vt-others { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+.vt-chip { padding: 8px 12px; border-radius: var(--r); border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--text); font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer; }
+.vt-chip.on { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 14%, var(--surface)); outline: 1.4px dashed color-mix(in srgb, var(--teal) 70%, transparent); outline-offset: -5px; }
+.vt-other-in { width: 100%; box-sizing: border-box; font-size: 1.05rem; margin-bottom: 12px; }
+.vt-form-title { font-family: var(--title); font-weight: 400; font-size: 1.3rem; margin: 0; text-align: center; }
+a.vt-cta { text-decoration: none; box-sizing: border-box; }
+.vt-picker::before, .vt-picker::after { content: ""; flex: 0 0 4px; }
