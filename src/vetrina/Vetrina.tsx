@@ -27,13 +27,19 @@ export function Vetrina() {
   const [hash, setHash] = useState(() => decodeURIComponent(location.hash.slice(1)));
   useEffect(() => {
     supabase.rpc("showcase_beers").then(({ data, error }) => { if (error) setErr(true); setBeers((data as Row[]) ?? []); });
-    // cambiando birra si torna in cima; cambiando sezione della stessa birra si resta sulle linguette
+    // cambiando birra si torna in cima; cambiando linguetta della stessa birra si resta alla stessa altezza
     const on = () => {
       const h = decodeURIComponent(location.hash.slice(1));
+      const y = window.scrollY;
       setHash((prev) => {
-        const tabs = document.querySelector(".vt-tabs") as HTMLElement | null;
-        if (prev.split("/")[0] === h.split("/")[0] && tabs) window.setTimeout(() => window.scrollTo({ top: tabs.offsetTop - 4 }), 0);
-        else window.scrollTo(0, 0);
+        const main = document.querySelector(".vt-main") as HTMLElement | null;
+        if (main) main.style.minHeight = "";
+        if (prev.split("/")[0] === h.split("/")[0]) {
+          // se la nuova linguetta è più corta, la pagina non si accorcia sotto il punto in cui sei
+          if (main) main.style.minHeight = `${Math.max(0, y + window.innerHeight - main.offsetTop - 120)}px`;
+          window.scrollTo(0, y);
+          requestAnimationFrame(() => window.scrollTo(0, y));
+        } else window.scrollTo(0, 0);
         return h;
       });
     };

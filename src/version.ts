@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.388", date: "06/12/2026 17:42", text: "Vetrina: nella scheda di una birra, passando tra «La birra», «Assaggia» e «A tavola» la pagina resta alla stessa altezza invece di saltare." },
   { version: "0.387", date: "06/12/2026 17:40", text: "Vetrina: intorno alle schede delle birre e dei piatti un piccolo ricamo a corda nel colore della birra, più leggero di prima." },
   { version: "0.386", date: "06/12/2026 17:37", text: "Vetrina: nuova toppa «Le nostre birre» con i tre bicchieri, alta come le altre due." },
   { version: "0.385", date: "06/12/2026 17:34", text: "Vetrina: le tre toppe della pagina iniziale ora hanno esattamente la stessa larghezza e altezza, senza deformazioni." },
