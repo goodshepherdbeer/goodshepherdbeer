@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.374", date: "06/12/2026 17:01", text: "Vetrina: nuova immagine della bottiglia, ricamata come il resto del marchio." },
   { version: "0.373", date: "06/12/2026 16:51", text: "Vetrina: il pulsante per lasciare la degustazione ora dice «Raccontaci la tua esperienza»." },
   { version: "0.372", date: "06/12/2026 16:49", text: "Vetrina: la descrizione della birra ora è un racconto a parole, senza numeri né termini tecnici, con in fondo la storia dello stile; nelle Degustazioni si votano solo le birre in vetrina." },
   { version: "0.371", date: "06/12/2026 16:46", text: "Vetrina: i riquadri Degustazioni e Abbinamenti della pagina iniziale sono più vivaci, con stelle e piatti che si muovono." },
