@@ -236,3 +236,4 @@ body { margin: 0; background: #f6f2e9; }
 .vt-tile .vt-tile-go { top: auto; bottom: 20px; right: 16px; transition: transform .2s; }
 .vt-tile:active .vt-tile-go { transform: translateX(4px); }
 @media (prefers-reduced-motion: reduce) { .vt-stars-art i, .vt-food-art i { animation: none; } }
+.vt-facts b.vt-word { font-size: 1.35rem; }

@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.372", date: "06/12/2026 16:49", text: "Vetrina: la descrizione della birra ora è un racconto a parole, senza numeri né termini tecnici, con in fondo la storia dello stile; nelle Degustazioni si votano solo le birre in vetrina." },
   { version: "0.371", date: "06/12/2026 16:46", text: "Vetrina: i riquadri Degustazioni e Abbinamenti della pagina iniziale sono più vivaci, con stelle e piatti che si muovono." },
   { version: "0.370", date: "06/12/2026 16:44", text: "Vetrina: in Abbinamenti e Degustazioni le birre da scegliere stanno tutte nella pagina, senza scorrere di lato." },
   { version: "0.369", date: "06/12/2026 16:28", text: "Vetrina: la scheda della birra ha una descrizione completa (lo stile, com'è nel bicchiere, al naso, in bocca, la nostra rispetto allo stile, a quali birre famose somiglia) e cinque indicatori (alcol, amaro, corpo, equilibrio, frizzantezza); tornano le iconcine dei piatti; titolo su una riga." },

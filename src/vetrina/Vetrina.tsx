@@ -205,6 +205,7 @@ function TastingsSection({ beers, pick, onRated }: { beers: Row[]; pick?: string
   const chosenName = sel ? (beers.find((b) => b.id === sel) ?? all.find((r) => r.id === sel))?.name : other;
   const nameOf = (t: Row) => beers.find((b) => b.id === t.recipe_id)?.name ?? all.find((r) => r.id === t.recipe_id)?.name;
   const choose = (id: string | null, txt: string | null) => { setSel(id); setOther(txt); setDone(null); };
+  const shown = (recent ?? []).filter((t) => beers.some((b) => b.id === t.recipe_id));
   return (
     <>
       <SectionHead k="degustazioni" />
@@ -214,13 +215,6 @@ function TastingsSection({ beers, pick, onRated }: { beers: Row[]; pick?: string
           <>
             <h2 className="vt-h3 vt-center">Quale birra hai assaggiato?</h2>
             {beers.length > 0 && <BeerPicker beers={beers} sel={sel} onPick={(b) => choose(b.id, null)} />}
-            {(
-              <div className="vt-others">
-                {others.map((r) => <button key={r.id} type="button" className={"vt-chip" + (sel === r.id ? " on" : "")} onClick={() => choose(r.id, null)}>{r.name}</button>)}
-                <button type="button" className={"vt-chip" + (other != null ? " on" : "")} onClick={() => choose(null, other ?? "")}>Un'altra…</button>
-              </div>
-            )}
-            {other != null && <input className="vt-other-in" autoFocus maxLength={80} value={other} placeholder="Scrivi il nome della birra" onChange={(e) => setOther(e.target.value)} />}
             {(sel || (other != null && other.trim().length >= 2)) && (
               <TasteForm key={sel ?? "altra"} recipeId={sel} beerName={sel ? null : other!.trim()} title={chosenName ?? ""}
                 onClose={() => choose(null, null)} onSaved={() => { setDone(chosenName ?? "birra"); loadRecent(); onRated(); }} />
@@ -228,9 +222,9 @@ function TastingsSection({ beers, pick, onRated }: { beers: Row[]; pick?: string
           </>
         )}
         <h3 className="vt-h3">Gli ultimi assaggi</h3>
-        {recent == null ? <p className="vt-muted">Carico…</p> : !recent.length ? <p className="vt-muted">Nessun assaggio ancora: il primo è tuo!</p> : (
+        {recent == null ? <p className="vt-muted">Carico…</p> : !shown.length ? <p className="vt-muted">Nessun assaggio ancora: il primo è tuo!</p> : (
           <div className="vt-reviews">
-            {recent.map((t) => (
+            {shown.map((t) => (
               <div key={t.id} className="vt-review">
                 <div className="vt-review-head"><strong>{t.name}{nameOf(t) ? <span className="vt-muted"> · {nameOf(t)}</span> : null}</strong><Stars value={t.rating} size={15} /></div>
                 {t.notes && <p>«{t.notes}»</p>}
@@ -272,7 +266,7 @@ function BeerPage({ beer, accent, tab, onRated }: { beer: Row; accent: string; t
           <>
             <div className="vt-facts">
               {abv != null && <div><b>{abv.toFixed(1).replace(".", ",")}%</b><small>alcol</small></div>}
-              {ibu > 0 && <div><b>{Math.round(ibu)}</b><small>IBU · amaro</small></div>}
+              {ibu > 0 && <div><b className="vt-word">{ibu < 12 ? "lieve" : ibu < 25 ? "gentile" : ibu < 40 ? "bilanciato" : "deciso"}</b><small>amaro</small></div>}
               {ebc > 0 && <div><i className="vt-swatch" style={{ background: ebcColor(ebc) }} /><small>{ebcName(ebc)}</small></div>}
             </div>
             <Meters beer={beer} />
@@ -324,29 +318,37 @@ function Describe({ beer }: { beer: Row }) {
   const s = st?.info;
   const story = storyOf(beer.style);
   const abv = abvOf(beer.target_og, beer.target_fg);
-  const ibu = Number(beer.target_ibu ?? 0), ebc = Number(beer.target_ebc ?? 0);
-  const vs = (v: number, r: [number, number] | undefined, lo: string, mid: string, hi: string) => !r ? "" : v < r[0] ? lo : v > r[1] ? hi : mid;
-  const ours = [
-    abv != null && `${fmt(abv)}% di alcol${s?.abv ? `, ${vs(abv, s.abv, "più leggera della media dello stile", "in linea con lo stile", "più robusta della media dello stile")}` : ""}`,
-    ibu > 0 && `un amaro ${({ "poco amara": "leggerissimo", delicata: "delicato", equilibrata: "equilibrato", amara: "deciso", "molto amara": "molto deciso" } as Record<string, string>)[ibuName(ibu)]} (${Math.round(ibu)} IBU)${s?.ibu ? `, ${vs(ibu, s.ibu, "più morbido del solito per lo stile", "come vuole la tradizione", "più deciso del solito")}` : ""}`,
-    ebc > 0 && `un colore ${ebcName(ebc)}`,
-  ].filter(Boolean) as string[];
+  const fg = Number(beer.target_fg ?? 0), ibu = Number(beer.target_ibu ?? 0), ebc = Number(beer.target_ebc ?? 0);
+  // un ritratto a parole, senza numeri: forza, corpo, amaro, colore e il momento giusto per berla
+  const strength = abv == null ? "" : abv < 4.5 ? "leggera e beverina" : abv < 6 ? "di giusta forza" : abv < 7.5 ? "calda e generosa" : "potente, da meditazione";
+  const body = fg <= 1 ? "" : fg < 1.008 ? "secca e scattante" : fg < 1.013 ? "scorrevole e fresca" : "morbida e avvolgente";
+  const bitter = ibu <= 0 ? "" : ibu < 12 ? "quasi senza amaro" : ibu < 25 ? "con un amaro gentile che non stanca" : ibu < 40 ? "con un amaro ben bilanciato" : "con un amaro deciso, per chi ama il luppolo";
+  const moment = abv == null ? "" : abv < 5 ? "È la birra da stappare con gli amici in una sera d'estate, un sorso tira l'altro."
+    : abv < 6.5 ? "Perfetta per una cena in compagnia o per una chiacchierata al tramonto."
+    : "Da sorseggiare con calma, magari davanti al camino, lasciando che si scaldi nel bicchiere.";
+  const traits = [strength, body].filter(Boolean).join(", ");
+  const portrait = traits || bitter ? `Una birra ${ebc > 0 ? `dal colore ${ebcName(ebc)}, ` : ""}${traits}${bitter ? ` ${bitter}` : ""}. ${moment}` : "";
   const famous = st ? FAMOUS_BEERS[st.name] ?? [] : [];
-  if (!story && !s && !ours.length) return null;
+  if (!story && !s && !portrait) return null;
   return (
     <section className="vt-desc">
       <h3 className="vt-h3">Com'è questa birra</h3>
-      {story && <p className="vt-lead">{story}</p>}
+      {portrait && <p className="vt-lead">{portrait}</p>}
       {s && (
         <dl className="vt-sense">
           <div><dt>Nel bicchiere</dt><dd>{s.look}</dd></div>
           <div><dt>Al naso</dt><dd>{s.aroma}</dd></div>
           <div><dt>In bocca</dt><dd>{s.taste}</dd></div>
-          <div><dt>Da dove viene</dt><dd>{s.origin} · {s.ferm.toLowerCase()}</dd></div>
         </dl>
       )}
-      {ours.length > 0 && <p>La nostra <b>{beer.name}</b> ha {ours.length > 1 ? ours.slice(0, -1).join(", ") + " e " + ours[ours.length - 1] : ours[0]}.</p>}
       {famous.length > 0 && <p className="vt-muted">Ti ricorda {famous.map((f) => `${f.name} (${f.brewery})`).join(", ").replace(/, ([^,]*)$/, " o $1")}: se ti piacciono, questa fa per te.</p>}
+      {story && (
+        <>
+          <h3 className="vt-h3">La storia dello stile</h3>
+          <p>{story}</p>
+          {s?.origin && <p className="vt-muted">Terra d'origine: {s.origin}.</p>}
+        </>
+      )}
     </section>
   );
 }
