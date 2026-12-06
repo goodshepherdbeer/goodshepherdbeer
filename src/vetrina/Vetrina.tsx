@@ -48,6 +48,7 @@ export function Vetrina() {
 
   return (
     <div className="vt">
+      <a className="vt-topbar" href="#" aria-label="Good Shepherd Beer · pagina iniziale"><img src={IMG("insegna.webp")} alt="Good Shepherd Beer · birra da pascolo" /></a>
       {beer ? <BeerPage beer={beer} accent={ACC[idx % ACC.length]} tab={(tab as Tab) ?? "birra"} onRated={reload} />
         : slug === "birre" ? <BeersList beers={beers} err={err} />
         : slug === "degustazioni" ? <TastingsSection beers={beers ?? []} pick={tab} onRated={reload} />
@@ -72,12 +73,9 @@ function Home({ beers }: { beers: Row[] | null }) {
   const [, l0, s0] = SECTIONS[0];
   return (
     <>
-      <header className="vt-hero">
+      <header className="vt-hero vt-hero-home">
         <img className="vt-hero-scene" src={IMG("pascolo-scena.webp")} alt="" />
-        <div className="vt-hero-in">
-          <h1>Good Shepherd Beer</h1>
-          <p className="vt-script">birre da pascolo</p>
-        </div>
+        <h1 className="vt-sr">Good Shepherd Beer · birre da pascolo</h1>
       </header>
       <main className="vt-main">
         <a href="#birre" className="vt-feature" style={{ ["--c" as string]: ACC[0] }}>

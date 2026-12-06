@@ -237,3 +237,10 @@ body { margin: 0; background: #f6f2e9; }
 .vt-tile:active .vt-tile-go { transform: translateX(4px); }
 @media (prefers-reduced-motion: reduce) { .vt-stars-art i, .vt-food-art i { animation: none; } }
 .vt-facts b.vt-word { font-size: 1.35rem; }
+
+/* insegna ricamata in cima a ogni pagina */
+.vt-topbar { display: block; padding: 8px 10px 6px; background: #f4ecd8; }
+.vt-topbar img { display: block; width: 100%; max-width: 720px; height: auto; margin: 0 auto; filter: drop-shadow(0 4px 6px rgba(40, 40, 10, .18)); }
+.vt-hero-home { min-height: 260px; }
+.vt-hero-home::after { display: none; }
+.vt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
