@@ -386,6 +386,13 @@ function Taste({ beer, onRated, onNext }: { beer: Row; onRated: () => void; onNe
   useEffect(() => { load(); supabase.rpc("showcase_tastings_on").then(({ data, error }) => setCanRate(error ? true : data !== false)); }, [beer.id]);
   return (
     <>
+      <div className="vt-invite">
+        <p><em>Com'è andata con la {beer.name}?</em></p>
+        <p>Ogni birra che versiamo nasce in casa, tra amici, con tanta pazienza e qualche pentolone di troppo.
+          Per questo il tuo parere per noi vale oro: ci dice se siamo sulla strada giusta o se la prossima cotta va ritoccata.</p>
+        <p>Raccontaci cosa hai sentito nel bicchiere: il primo profumo, il sapore che ti è rimasto in bocca, il momento in cui l'hai bevuta
+          e con chi. Non servono parole da esperti: bastano le tue, anche solo una riga e qualche stella.</p>
+      </div>
       {done ? <div className="vt-thanks">Grazie! Il tuo assaggio è arrivato al pastore.</div>
         : !canRate ? <p className="vt-muted">Gli assaggi sono chiusi, per ora.</p>
         : !open && <button className="vt-cta big" onClick={() => setOpen(true)}>Raccontaci la tua esperienza</button>}

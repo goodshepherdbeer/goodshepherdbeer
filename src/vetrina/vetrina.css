@@ -418,3 +418,17 @@ body { background: #efe5cc; }
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--c) 26%, var(--canvas)) 0, var(--canvas) 90%) padding-box,
     repeating-linear-gradient(135deg, var(--c) 0 2px, color-mix(in srgb, var(--c) 55%, #fff) 2px 4px, color-mix(in srgb, var(--c) 75%, #000) 4px 6px) border-box; }
+
+/* la collinetta colorata dietro la bottiglia anche nelle scelte di Degustazioni e Abbinamenti */
+.vt-pick { overflow: hidden; }
+.vt-pick .vt-art { position: relative; isolation: isolate; }
+.vt-pick .vt-art::before { display: none; }
+.vt-pick .vt-art::after { content: ""; position: absolute; left: -6%; right: -6%; bottom: 2%; height: 32%; z-index: -1;
+  background:
+    radial-gradient(42% 100% at 34% 100%, color-mix(in srgb, var(--c) 45%, #6f9a2a) 0 98%, transparent 100%),
+    radial-gradient(46% 78% at 72% 100%, color-mix(in srgb, var(--c) 30%, #95b13c) 0 98%, transparent 100%);
+  -webkit-mask: repeating-linear-gradient(160deg, #000 0 3px, rgba(0, 0, 0, .8) 3px 6px); mask: repeating-linear-gradient(160deg, #000 0 3px, rgba(0, 0, 0, .8) 3px 6px); }
+/* invito a raccontare l'assaggio */
+.vt-invite { margin: 4px 0 16px; padding: 0 4px; font-family: Barlow, system-ui, sans-serif; font-size: 1.02rem; line-height: 1.55; color: #3f4422; }
+.vt-invite p { margin: 0 0 10px; }
+.vt-invite em { font-family: var(--script); font-style: normal; font-size: 1.3rem; color: color-mix(in srgb, var(--c) 60%, #2b3215); }
