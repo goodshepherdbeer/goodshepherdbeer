@@ -204,7 +204,8 @@ function TastingsSection({ beers, pick, onRated }: { beers: Row[]; pick?: string
   const others = all.filter((r) => !beers.some((b) => b.id === r.id));
   const chosenName = sel ? (beers.find((b) => b.id === sel) ?? all.find((r) => r.id === sel))?.name : other;
   const nameOf = (t: Row) => beers.find((b) => b.id === t.recipe_id)?.name ?? all.find((r) => r.id === t.recipe_id)?.name;
-  const choose = (id: string | null, txt: string | null) => { setSel(id); setOther(txt); setDone(null); };
+  const [open, setOpen] = useState(false);
+  const choose = (id: string | null, txt: string | null) => { setSel(id); setOther(txt); setDone(null); setOpen(false); };
   const shown = (recent ?? []).filter((t) => beers.some((b) => b.id === t.recipe_id));
   return (
     <>
@@ -215,7 +216,8 @@ function TastingsSection({ beers, pick, onRated }: { beers: Row[]; pick?: string
           <>
             <h2 className="vt-h3 vt-center">Quale birra hai assaggiato?</h2>
             {beers.length > 0 && <BeerPicker beers={beers} sel={sel} onPick={(b) => choose(b.id, null)} />}
-            {(sel || (other != null && other.trim().length >= 2)) && (
+            {sel && !open && <button className="vt-cta big" onClick={() => setOpen(true)}>Raccontaci la tua esperienza</button>}
+            {open && (sel || (other != null && other.trim().length >= 2)) && (
               <TasteForm key={sel ?? "altra"} recipeId={sel} beerName={sel ? null : other!.trim()} title={chosenName ?? ""}
                 onClose={() => choose(null, null)} onSaved={() => { setDone(chosenName ?? "birra"); loadRecent(); onRated(); }} />
             )}
@@ -272,7 +274,7 @@ function BeerPage({ beer, accent, tab, onRated }: { beer: Row; accent: string; t
             <Meters beer={beer} />
             <Describe beer={beer} />
             <Notes desc={beer.description} />
-            <button className="vt-cta" onClick={() => go("degusta")}>Assaggiata? Dacci il tuo voto <ArrowRight size={18} /></button>
+            <button className="vt-cta" onClick={() => go("degusta")}>Raccontaci la tua esperienza <ArrowRight size={18} /></button>
           </>
         )}
         {tab === "degusta" && <Taste beer={beer} onRated={onRated} onNext={() => go("tavola")} />}
@@ -384,7 +386,7 @@ function Table({ beer, cta }: { beer: Row; cta?: ReactNode }) {
           </div>
         </section>
       ))}
-      {cta !== undefined ? cta : <a className="vt-cta" href={`#degustazioni/${slugOf(beer.name)}`}>Assaggiata? Dacci il tuo voto <ArrowRight size={18} /></a>}
+      {cta !== undefined ? cta : <a className="vt-cta" href={`#degustazioni/${slugOf(beer.name)}`}>Raccontaci la tua esperienza <ArrowRight size={18} /></a>}
     </>
   );
 }
@@ -401,7 +403,7 @@ function Taste({ beer, onRated, onNext }: { beer: Row; onRated: () => void; onNe
     <>
       {done ? <div className="vt-thanks">Grazie! Il tuo assaggio è arrivato al pastore.</div>
         : !canRate ? <p className="vt-muted">Gli assaggi sono chiusi, per ora.</p>
-        : !open && <button className="vt-cta big" onClick={() => setOpen(true)}>Dai il tuo voto a {beer.name}</button>}
+        : !open && <button className="vt-cta big" onClick={() => setOpen(true)}>Raccontaci la tua esperienza</button>}
       {open && !done && <TasteForm recipeId={beer.id} title={beer.name} onClose={() => setOpen(false)} onSaved={() => { setDone(true); setOpen(false); load(); onRated(); }} />}
       <h3 className="vt-h3">Gli assaggi</h3>
       {list == null ? <p className="vt-muted">Carico…</p> : !list.length ? <p className="vt-muted">Nessun assaggio ancora: il primo è tuo!</p> : (
