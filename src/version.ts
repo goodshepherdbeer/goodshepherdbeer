@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.369", date: "06/12/2026 16:28", text: "Vetrina: la scheda della birra ha una descrizione completa (lo stile, com'è nel bicchiere, al naso, in bocca, la nostra rispetto allo stile, a quali birre famose somiglia) e cinque indicatori (alcol, amaro, corpo, equilibrio, frizzantezza); tornano le iconcine dei piatti; titolo su una riga." },
   { version: "0.368", date: "06/12/2026 16:01", text: "Vetrina: tolti i numeri 01, 02, 03 dalla pagina iniziale; frasi più semplici." },
   { version: "0.367", date: "06/12/2026 16:00", text: "Vetrina più colorata: ogni birra ha il suo colore dietro la bottiglia, i riquadri Degustazioni e Abbinamenti sono a tinta piena e la pagina della birra riprende il suo colore." },
   { version: "0.366", date: "06/12/2026 15:57", text: "Vetrina: in alto la scena della pecora non mostra più la scritta tagliata, ma sfuma nel colore della pagina; il titolo del riquadro delle birre è di nuovo bianco." },

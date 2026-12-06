@@ -6,7 +6,8 @@ import { supabase, type Row } from "../lib";
 import { abvOf, cleanDescription, ebcColor, ebcName, ibuName } from "../beerLook";
 import { COURSES, dishRecipeUrl, pairingFor } from "../pairings";
 import { STYLE_STORY } from "../styleStories";
-import { findStyle } from "../styleGuide";
+import { findStyle, STYLE_CO2 } from "../styleGuide";
+import { FAMOUS_BEERS } from "../famousBeers";
 import { slugOf } from "./slug";
 import { CHOICES, Choice, MultiChoice, Scale, Stars, joinFields } from "../tastingKit";
 
@@ -249,7 +250,6 @@ function BeerPage({ beer, accent, tab, onRated }: { beer: Row; accent: string; t
   const slug = slugOf(beer.name);
   const abv = abvOf(beer.target_og, beer.target_fg);
   const ebc = Number(beer.target_ebc ?? 0), ibu = Number(beer.target_ibu ?? 0);
-  const story = storyOf(beer.style);
   const go = (t: Tab) => { location.hash = t === "birra" ? slug : `${slug}/${t}`; };
   const TABS: [Tab, string][] = [["birra", "La birra"], ["degusta", "Assaggia"], ["tavola", "A tavola"]];
   return (
@@ -269,12 +269,12 @@ function BeerPage({ beer, accent, tab, onRated }: { beer: Row; accent: string; t
           <>
             <div className="vt-facts">
               {abv != null && <div><b>{abv.toFixed(1).replace(".", ",")}%</b><small>alcol</small></div>}
-              {ibu > 0 && <div><b className="vt-hops">{[1, 2, 3, 4, 5].map((n) => <i key={n} className={n <= Math.min(5, Math.max(1, Math.round(ibu / 12))) ? "on" : ""} />)}</b><small>{ibuName(ibu)}</small></div>}
+              {ibu > 0 && <div><b>{Math.round(ibu)}</b><small>IBU · amaro</small></div>}
               {ebc > 0 && <div><i className="vt-swatch" style={{ background: ebcColor(ebc) }} /><small>{ebcName(ebc)}</small></div>}
             </div>
-            {story && <p className="vt-tagline">{firstSentence(story)}</p>}
+            <Meters beer={beer} />
+            <Describe beer={beer} />
             <Notes desc={beer.description} />
-            {story && <details className="vt-story"><summary>Il racconto dello stile</summary><p>{story}</p></details>}
             <button className="vt-cta" onClick={() => go("degusta")}>Assaggiata? Dacci il tuo voto <ArrowRight size={18} /></button>
           </>
         )}
@@ -282,6 +282,69 @@ function BeerPage({ beer, accent, tab, onRated }: { beer: Row; accent: string; t
         {tab === "tavola" && <Table beer={beer} cta={null} />}
       </main>
     </div>
+  );
+}
+
+const fmt = (n: number, d = 1) => n.toFixed(d).replace(".", ",");
+const lvl = (v: number, cuts: number[]) => 1 + cuts.filter((c) => v >= c).length;
+
+/** Gli indicatori a barre: alcol, amaro, corpo, equilibrio, frizzantezza. */
+function Meters({ beer }: { beer: Row }) {
+  const og = Number(beer.target_og ?? 0), fg = Number(beer.target_fg ?? 0), ibu = Number(beer.target_ibu ?? 0);
+  const abv = abvOf(beer.target_og, beer.target_fg);
+  const st = findStyle(beer.style);
+  const co2 = st && STYLE_CO2[st.name] ? (STYLE_CO2[st.name][0] + STYLE_CO2[st.name][1]) / 2 : null;
+  const bugu = og > 1 && ibu > 0 ? ibu / ((og - 1) * 1000) : null;
+  const rows: [string, number, string, string][] = [];
+  if (abv != null) rows.push(["Alcol", lvl(abv, [4, 5, 6, 7.5]), "leggera", "robusta"]);
+  if (ibu > 0) rows.push(["Amaro", lvl(ibu, [12, 20, 30, 45]), "morbida", "amara"]);
+  if (fg > 1) rows.push(["Corpo", lvl(fg, [1.007, 1.010, 1.013, 1.017]), "secca", "piena"]);
+  if (bugu != null) rows.push(["Equilibrio", lvl(bugu, [0.3, 0.42, 0.55, 0.75]), "maltata", "luppolata"]);
+  if (co2 != null) rows.push(["Frizzantezza", lvl(co2, [2.0, 2.4, 2.7, 3.1]), "tranquilla", "vivace"]);
+  if (!rows.length) return null;
+  return (
+    <div className="vt-meters">
+      {rows.map(([l, v, a, b]) => (
+        <div key={l} className="vt-meter">
+          <span className="vt-meter-l">{l}</span>
+          <span className="vt-meter-bar">{[1, 2, 3, 4, 5].map((n) => <i key={n} className={n <= v ? "on" : ""} />)}</span>
+          <span className="vt-meter-ends"><small>{a}</small><small>{b}</small></span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Il racconto della birra: lo stile, com'è nel bicchiere, al naso, in bocca, e la nostra rispetto allo stile. */
+function Describe({ beer }: { beer: Row }) {
+  const st = findStyle(beer.style);
+  const s = st?.info;
+  const story = storyOf(beer.style);
+  const abv = abvOf(beer.target_og, beer.target_fg);
+  const ibu = Number(beer.target_ibu ?? 0), ebc = Number(beer.target_ebc ?? 0);
+  const vs = (v: number, r: [number, number] | undefined, lo: string, mid: string, hi: string) => !r ? "" : v < r[0] ? lo : v > r[1] ? hi : mid;
+  const ours = [
+    abv != null && `${fmt(abv)}% di alcol${s?.abv ? `, ${vs(abv, s.abv, "più leggera della media dello stile", "in linea con lo stile", "più robusta della media dello stile")}` : ""}`,
+    ibu > 0 && `un amaro ${({ "poco amara": "leggerissimo", delicata: "delicato", equilibrata: "equilibrato", amara: "deciso", "molto amara": "molto deciso" } as Record<string, string>)[ibuName(ibu)]} (${Math.round(ibu)} IBU)${s?.ibu ? `, ${vs(ibu, s.ibu, "più morbido del solito per lo stile", "come vuole la tradizione", "più deciso del solito")}` : ""}`,
+    ebc > 0 && `un colore ${ebcName(ebc)}`,
+  ].filter(Boolean) as string[];
+  const famous = st ? FAMOUS_BEERS[st.name] ?? [] : [];
+  if (!story && !s && !ours.length) return null;
+  return (
+    <section className="vt-desc">
+      <h3 className="vt-h3">Com'è questa birra</h3>
+      {story && <p className="vt-lead">{story}</p>}
+      {s && (
+        <dl className="vt-sense">
+          <div><dt>Nel bicchiere</dt><dd>{s.look}</dd></div>
+          <div><dt>Al naso</dt><dd>{s.aroma}</dd></div>
+          <div><dt>In bocca</dt><dd>{s.taste}</dd></div>
+          <div><dt>Da dove viene</dt><dd>{s.origin} · {s.ferm.toLowerCase()}</dd></div>
+        </dl>
+      )}
+      {ours.length > 0 && <p>La nostra <b>{beer.name}</b> ha {ours.length > 1 ? ours.slice(0, -1).join(", ") + " e " + ours[ours.length - 1] : ours[0]}.</p>}
+      {famous.length > 0 && <p className="vt-muted">Ti ricorda {famous.map((f) => `${f.name} (${f.brewery})`).join(", ").replace(/, ([^,]*)$/, " o $1")}: se ti piacciono, questa fa per te.</p>}
+    </section>
   );
 }
 
@@ -307,6 +370,7 @@ function Table({ beer, cta }: { beer: Row; cta?: ReactNode }) {
           <div className="vt-dishes">
             {p.dishes[c.key].map((d) => (
               <a key={d.name} className="vt-dish" href={dishRecipeUrl(d.name)} target="_blank" rel="noopener noreferrer">
+                <span className="vt-dish-em" aria-hidden="true">{d.emoji}</span>
                 <strong>{d.name}</strong>
                 <small>{d.why}</small>
                 <span className="vt-dish-go">Ricetta →</span>

@@ -184,3 +184,27 @@ body { margin: 0; background: #f6f2e9; }
 .vt-pick.on { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); background: color-mix(in srgb, var(--c) 16%, var(--card)); }
 .vt-tile { min-height: 120px; padding-top: 44px; }
 .vt-tile strong { margin-top: auto; }
+
+/* indicatori */
+.vt-meters { margin-top: 14px; padding: 6px 16px; background: var(--card); border-radius: var(--r-lg); box-shadow: 0 10px 24px -18px rgba(40, 30, 10, .5); }
+.vt-meter { display: grid; grid-template-columns: 96px 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding: 10px 0; }
+.vt-meter + .vt-meter { border-top: 1px solid var(--rule); }
+.vt-meter-l { grid-row: 1 / span 2; font-weight: 700; font-size: .9rem; }
+.vt-meter-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.vt-meter-bar i { height: 8px; border-radius: 2px; background: color-mix(in srgb, var(--c) 18%, var(--rule)); }
+.vt-meter-bar i.on { background: var(--c); }
+.vt-meter-ends { display: flex; justify-content: space-between; margin-top: 4px; font-size: .72rem; color: var(--ink2); }
+/* descrizione */
+.vt-desc p { line-height: 1.6; margin: 0 0 14px; font-size: 1rem; }
+.vt-lead { font-size: 1.06rem !important; }
+.vt-sense { margin: 4px 0 18px; display: grid; gap: 0; border-top: 1px solid var(--rule); }
+.vt-sense div { display: grid; grid-template-columns: 112px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.vt-sense dt { font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--c) 70%, #000); padding-top: 2px; }
+.vt-sense dd { margin: 0; line-height: 1.45; }
+/* piatti: iconcina piccola */
+.vt-dish-em { font-size: 1.6rem; line-height: 1; margin-bottom: 4px; }
+/* titolo su una riga e riquadro che non esce dalla testata */
+.vt-hero h1 { white-space: nowrap; font-size: clamp(1.6rem, 8.6vw, 3.4rem); }
+.vt-hero-sec h1 { font-size: clamp(1.6rem, 8.6vw, 2.8rem); }
+.vt-feature { margin-top: 16px; }
+.vt-hero-in { padding-bottom: 26px; }
