@@ -366,3 +366,6 @@ body { background: #efe5cc; }
   background:
     radial-gradient(42% 100% at 34% 100%, color-mix(in srgb, var(--c) 45%, #6f9a2a) 0 98%, transparent 100%),
     radial-gradient(46% 78% at 72% 100%, color-mix(in srgb, var(--c) 30%, #95b13c) 0 98%, transparent 100%); }
+
+/* le tre toppe della home e i titoli delle sezioni: tutte della stessa altezza (quella della toppa più larga), centrate */
+.vt-patch img, .vt-sec-patch img { width: auto; max-width: 100%; height: min(calc((100vw - 32px) / 3.33), 206px); margin: 0 auto; }
