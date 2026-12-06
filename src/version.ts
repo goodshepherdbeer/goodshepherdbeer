@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.391", date: "06/12/2026 20:36", text: "Vetrina: in fondo alla scheda di ogni birra il bottone «Contattaci per assaggiarla», che apre WhatsApp con un messaggio già pronto." },
   { version: "0.390", date: "06/12/2026 17:48", text: "Vetrina: nella scheda della birra il tasto per tornare indietro è ora un bottone tondo ricamato con la sola freccia." },
   { version: "0.389", date: "06/12/2026 17:45", text: "Vetrina: la collinetta colorata dietro le bottiglie compare anche nelle scelte di Degustazioni e Abbinamenti; nella linguetta «Assaggia» un invito a raccontarci la tua esperienza." },
   { version: "0.388", date: "06/12/2026 17:42", text: "Vetrina: nella scheda di una birra, passando tra «La birra», «Assaggia» e «A tavola» la pagina resta alla stessa altezza invece di saltare." },

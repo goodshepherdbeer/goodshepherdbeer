@@ -442,3 +442,6 @@ body { background: #efe5cc; }
   outline: 1px dashed color-mix(in srgb, var(--c) 55%, transparent) !important; outline-offset: -7px;
   color: color-mix(in srgb, var(--c) 55%, #2b3215); box-shadow: 0 6px 12px -8px rgba(50, 35, 10, .5) !important; }
 .vt-beer-hero .vt-back:active { transform: scale(.94); }
+
+/* «Contattaci per assaggiarla» (WhatsApp): verde prato, sopra il tasto dell'assaggio */
+.vt-cta.vt-wa { display: flex; justify-content: center; align-items: center; text-decoration: none; color: #fffbea; background: #5f8a24; margin-bottom: 10px; }

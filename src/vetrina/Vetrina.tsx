@@ -259,6 +259,9 @@ function BeerPage({ beer, accent, tab, onRated }: { beer: Row; accent: string; t
             <Meters beer={beer} />
             <Describe beer={beer} />
             <Notes desc={beer.description} />
+            <a className="vt-cta vt-wa" target="_blank" rel="noopener"
+              href={`https://wa.me/393295398982?text=${encodeURIComponent(`Ciao GoodShepherdBeer, ti contatto per assaggiare la ${beer.name}. Come posso fare?`)}`}>
+              Contattaci per assaggiarla</a>
             <button className="vt-cta" onClick={() => go("degusta")}>Raccontaci la tua esperienza <ArrowRight size={18} /></button>
           </>
         )}
