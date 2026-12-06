@@ -70,21 +70,12 @@ const SECTIONS: [string, string, string][] = [
 ];
 
 function Home({ beers }: { beers: Row[] | null }) {
-  const [, l0, s0] = SECTIONS[0];
   return (
     <>
       <h1 className="vt-sr">Good Shepherd Beer · birre da pascolo</h1>
       <main className="vt-main">
-        <a href="#birre" className="vt-feature" style={{ ["--c" as string]: ACC[0] }}>
-          <span className="vt-feature-txt">
-            <small>In vetrina</small>
-            <strong>{l0}</strong>
-            <em>{s0}</em>
-            <span className="vt-feature-go">Scoprile <ArrowRight size={16} /></span>
-          </span>
-          <span className="vt-feature-bottles">
-            <img src={beers?.[0]?.photo ? PHOTO_BASE + beers[0].photo : IMG("bottiglia-gs2.webp")} alt="La nostra bottiglia" />
-          </span>
+        <a href="#birre" className="vt-patch" aria-label="Le nostre birre">
+          <img src={IMG("btn-birre.webp")} alt="Le nostre birre" />
         </a>
         <nav className="vt-duo">
           {SECTIONS.slice(1).map(([k, l, sub], i) => (

@@ -253,3 +253,8 @@ body { margin: 0; background: #f6f2e9; }
 .vt-sec-title .vt-sub { padding-left: 19px; color: var(--ink2); }
 .vt-topbar { padding: 6px 8px 4px; background: var(--paper); }
 .vt-topbar img { filter: drop-shadow(0 6px 10px rgba(40, 40, 10, .2)); }
+
+/* pulsanti a toppa ricamata */
+.vt-patch { display: block; margin-top: 12px; transition: transform .15s; }
+.vt-patch img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 14px rgba(40, 40, 10, .28)); }
+.vt-patch:active { transform: scale(.98) rotate(-.5deg); }
