@@ -9,5 +9,5 @@ const BUILD = new Date().toLocaleString("it-IT", { timeZone: "Europe/Rome", date
 // due pagine: l'app dei soci (index.html) e la vetrina pubblica per i clienti (birre/index.html)
 export default defineConfig({
   plugins: [react()], base: "./", define: { __BUILD_TIME__: JSON.stringify(BUILD) },
-  build: { rollupOptions: { input: { main: resolve(__dirname, "index.html"), birre: resolve(__dirname, "birre/index.html") } } },
+  build: { rollupOptions: { input: { index: resolve(__dirname, "index.html"), birre: resolve(__dirname, "birre/index.html") } } },
 });

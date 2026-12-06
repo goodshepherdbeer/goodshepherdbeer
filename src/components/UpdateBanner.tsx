@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 /** Nome del file JavaScript principale di questa versione (cambia a ogni pubblicazione). */
 function currentBundle(): string | null {
-  const s = Array.from(document.scripts).map((x) => x.src).find((src) => /assets\/index-[^/]+\.js/.test(src));
+  const s = Array.from(document.scripts).map((x) => x.src).find((src) => /assets\/(index|main)-[^/]+\.js/.test(src));
   return s ? s.split("/").pop()! : null;
 }
 
@@ -18,7 +18,7 @@ export function UpdateBanner() {
       try {
         const res = await fetch(`./index.html?v=${Date.now()}`, { cache: "no-store" });
         const html = await res.text();
-        const m = html.match(/assets\/(index-[^"']+\.js)/);
+        const m = html.match(/assets\/((?:index|main)-[^"']+\.js)/);
         if (!stopped && m && m[1] !== mine) setAvailable(true);
       } catch { /* offline: riprova più tardi */ }
     };
