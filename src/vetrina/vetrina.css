@@ -432,3 +432,13 @@ body { background: #efe5cc; }
 .vt-invite { margin: 4px 0 16px; padding: 0 4px; font-family: Barlow, system-ui, sans-serif; font-size: 1.02rem; line-height: 1.55; color: #3f4422; }
 .vt-invite p { margin: 0 0 10px; }
 .vt-invite em { font-family: var(--script); font-style: normal; font-size: 1.3rem; color: color-mix(in srgb, var(--c) 60%, #2b3215); }
+
+/* tasto «indietro» nella scheda della birra: solo la freccia, in un bottone tondo ricamato */
+.vt-beer-hero .vt-back { width: 46px; height: 46px; padding: 0 !important; justify-content: center; gap: 0; border-radius: 50%;
+  border: 3px solid transparent !important;
+  background:
+    linear-gradient(var(--canvas), var(--canvas)) padding-box,
+    repeating-linear-gradient(135deg, var(--c) 0 2px, color-mix(in srgb, var(--c) 55%, #fff) 2px 4px, color-mix(in srgb, var(--c) 75%, #000) 4px 6px) border-box !important;
+  outline: 1px dashed color-mix(in srgb, var(--c) 55%, transparent) !important; outline-offset: -7px;
+  color: color-mix(in srgb, var(--c) 55%, #2b3215); box-shadow: 0 6px 12px -8px rgba(50, 35, 10, .5) !important; }
+.vt-beer-hero .vt-back:active { transform: scale(.94); }

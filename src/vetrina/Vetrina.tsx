@@ -239,7 +239,7 @@ function BeerPage({ beer, accent, tab, onRated }: { beer: Row; accent: string; t
   return (
     <div style={{ ["--c" as string]: accent }}>
       <header className="vt-beer-hero">
-        <a className="vt-back" href="#birre" aria-label="Tutte le birre"><ArrowLeft size={20} /> Le birre</a>
+        <a className="vt-back" href="#birre" aria-label="Tutte le birre"><ArrowLeft size={22} strokeWidth={2.6} /></a>
         <BeerArt beer={beer} size={260} />
         <h1>{beer.name}</h1>
         <p className="vt-script">{beer.style}</p>

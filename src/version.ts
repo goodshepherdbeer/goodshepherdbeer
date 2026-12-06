@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.390", date: "06/12/2026 17:48", text: "Vetrina: nella scheda della birra il tasto per tornare indietro è ora un bottone tondo ricamato con la sola freccia." },
   { version: "0.389", date: "06/12/2026 17:45", text: "Vetrina: la collinetta colorata dietro le bottiglie compare anche nelle scelte di Degustazioni e Abbinamenti; nella linguetta «Assaggia» un invito a raccontarci la tua esperienza." },
   { version: "0.388", date: "06/12/2026 17:42", text: "Vetrina: nella scheda di una birra, passando tra «La birra», «Assaggia» e «A tavola» la pagina resta alla stessa altezza invece di saltare." },
   { version: "0.387", date: "06/12/2026 17:40", text: "Vetrina: intorno alle schede delle birre e dei piatti un piccolo ricamo a corda nel colore della birra, più leggero di prima." },
