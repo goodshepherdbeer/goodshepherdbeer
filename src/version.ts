@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.360", date: "06/12/2026 15:33", text: "Nuovo stile «Pale Ale» (prima veniva scambiato per APA americana): scheda stile, descrizione, abbinamenti e birre famose ora sono quelli giusti." },
   { version: "0.359", date: "06/12/2026 15:28", text: "Vetrina: ogni birra è presentata con la nostra bottiglia con l'etichetta Good Shepherd Beer, con il nome della birra sotto." },
   { version: "0.358", date: "06/12/2026 15:24", text: "In alto, accanto alla tua icona, c'è sempre il pulsante per aprire la vetrina per i clienti." },
   { version: "0.357", date: "06/12/2026 15:22", text: "Vetrina: in apertura tre pulsanti grandi (Le nostre birre, Degustazioni, Abbinamenti). Nelle Degustazioni il cliente sceglie la birra tra quelle in vetrina, le altre nostre o ne scrive una lui; negli Abbinamenti sceglie una birra in vetrina e vede i piatti." },

@@ -1,6 +1,6 @@
 /** Stili di birra per il menu a tendina delle ricette. */
 export const OUR_STYLES = [
-  "IPA", "Weiss", "Blanche", "Dubbel", "APA", "English Ale", "Winter Ale", "Bock", "Doppelbock", "Saison",
+  "IPA", "Weiss", "Blanche", "Dubbel", "APA", "Pale Ale", "English Ale", "Winter Ale", "Bock", "Doppelbock", "Saison",
 ];
 
 export const FAMOUS_STYLES = [

@@ -211,7 +211,7 @@ const FAMILIES: Record<string, Pairing> = {
 const FAMILY_OF: Record<string, string> = {
   "Pilsner": "chiare", "Helles": "chiare", "Lager": "chiare", "Kölsch": "chiare", "Cream Ale": "chiare", "Golden Ale": "chiare", "Belgian Blonde": "chiare",
   "Weiss": "frumento", "Blanche": "frumento", "Dunkelweizen": "frumento",
-  "IPA": "luppolate", "APA": "luppolate", "Session IPA": "luppolate", "Double IPA": "luppolate", "NEIPA": "luppolate", "Black IPA": "luppolate",
+  "IPA": "luppolate", "APA": "luppolate", "Pale Ale": "luppolate", "Session IPA": "luppolate", "Double IPA": "luppolate", "NEIPA": "luppolate", "Black IPA": "luppolate",
   "Märzen": "ambrate", "Vienna Lager": "ambrate", "Bock": "ambrate", "American Amber Ale": "ambrate", "Irish Red Ale": "ambrate", "Altbier": "ambrate",
   "Bitter": "ambrate", "English Ale": "ambrate", "Scotch Ale": "ambrate", "Dunkel": "ambrate", "Brown Ale": "ambrate",
   "Porter": "scure", "Stout": "scure", "Imperial Stout": "scure", "Schwarzbier": "scure",

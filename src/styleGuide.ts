@@ -19,6 +19,8 @@ export const STYLE_GUIDE: Record<string, StyleInfo> = {
     "Ambrata scura o ramata, schiuma color crema.", "Caramello, frutta secca, uvetta, prugna, note speziate.", "Maltata e morbida, poco amara, finale abbastanza secco."),
   "APA": S([1.045, 1.060], [1.010, 1.015], [4.5, 6.2], [30, 50], [10, 20], ALTA, "Stati Uniti",
     "Da dorata pallida ad ambrata chiara, limpida.", "Luppoli americani: agrumi, pompelmo, note floreali.", "Equilibrata, amaro medio, malto leggero tipo biscotto."),
+  "Pale Ale": S([1.044, 1.056], [1.008, 1.014], [4.3, 5.8], [25, 45], [10, 24], ALTA, "Inghilterra (poi diffusa ovunque)",
+    "Da dorata ad ambrata, limpida, schiuma bianca o avorio.", "Malto di pane e biscotto, luppolo floreale, erbaceo o fruttato, secondo la varietà.", "Equilibrata tra malto e luppolo, amaro medio, finale pulito e beverino."),
   "English Ale": S([1.040, 1.048], [1.008, 1.012], [3.8, 4.6], [25, 40], [16, 32], ALTA, "Inghilterra",
     "Da dorata a ramata, limpida, schiuma moderata.", "Malto tipo biscotto e caramello, luppolo terroso e floreale, frutta dal lievito.", "Equilibrata, beverina, amaro medio, poca carbonazione."),
   "Winter Ale": S([1.060, 1.090], [1.012, 1.025], [6.0, 9.0], [20, 40], [25, 60], ALTA, "Tradizione nord europea (birre di Natale)",
@@ -107,7 +109,7 @@ export const STYLE_GUIDE: Record<string, StyleInfo> = {
 
 const ALIASES: Record<string, string> = {
   "american ipa": "IPA", "english ipa": "IPA", "india pale ale": "IPA", "weizen": "Weiss", "hefeweizen": "Weiss", "weissbier": "Weiss", "weisse": "Weiss",
-  "witbier": "Blanche", "wit": "Blanche", "american pale ale": "APA", "pale ale": "APA", "english pale ale": "English Ale", "best bitter": "English Ale",
+  "witbier": "Blanche", "wit": "Blanche", "american pale ale": "APA", "english pale ale": "English Ale", "best bitter": "English Ale",
   "christmas": "Winter Ale", "natale": "Winter Ale", "bibock": "Doppelbock", "pils": "Pilsner", "oktoberfest": "Märzen", "marzen": "Märzen",
   "hazy ipa": "NEIPA", "new england ipa": "NEIPA", "dipa": "Double IPA", "imperial ipa": "Double IPA", "quad": "Quadrupel", "golden strong": "Belgian Strong Ale",
   "irish stout": "Stout", "dry stout": "Stout", "russian imperial stout": "Imperial Stout", "wee heavy": "Scotch Ale", "farmhouse": "Saison", "iga": "Italian Grape Ale",
@@ -128,7 +130,7 @@ export function findStyle(style: string | null | undefined): { name: string; inf
 
 /** Volumi di CO₂ tipici di ogni stile (indicativi). */
 export const STYLE_CO2: Record<string, [number, number]> = {
-  "IPA": [2.2, 2.7], "Weiss": [3.3, 4.0], "Blanche": [2.8, 3.3], "Dubbel": [2.4, 2.9], "APA": [2.3, 2.8], "English Ale": [1.8, 2.3],
+  "IPA": [2.2, 2.7], "Weiss": [3.3, 4.0], "Blanche": [2.8, 3.3], "Dubbel": [2.4, 2.9], "APA": [2.3, 2.8], "English Ale": [1.8, 2.3], "Pale Ale": [2.0, 2.6],
   "Winter Ale": [2.0, 2.5], "Bock": [2.2, 2.6], "Doppelbock": [2.2, 2.6], "Saison": [2.8, 3.5], "Pilsner": [2.4, 2.7], "Helles": [2.3, 2.6],
   "Lager": [2.5, 2.8], "Märzen": [2.2, 2.6], "Dunkel": [2.2, 2.6], "Schwarzbier": [2.2, 2.6], "Vienna Lager": [2.3, 2.6], "Rauchbier": [2.2, 2.6],
   "Bitter": [1.5, 2.0], "Golden Ale": [2.0, 2.4], "Brown Ale": [1.8, 2.3], "Irish Red Ale": [2.0, 2.4], "Porter": [1.8, 2.4], "Stout": [1.8, 2.3],
