@@ -1,6 +1,6 @@
 // Vetrina pubblica per i clienti (pagina /birre): le birre messe «In vetrina» dai soci,
 // con la presentazione, gli abbinamenti a tavola e le degustazioni dei clienti (nome obbligatorio).
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, BookOpen, ChevronRight, Sparkles } from "lucide-react";
 import { supabase, type Row } from "../lib";
 import { abvOf, cleanDescription, ebcColor, ebcName, ibuName } from "../beerLook";
@@ -17,8 +17,6 @@ const PHOTO_BASE = "https://yfinekpfymzpfhrlfpkz.supabase.co/storage/v1/object/p
 
 const storyOf = (style?: string | null) => (style && (STYLE_STORY[style] ?? STYLE_STORY[findStyle(style)?.name ?? ""])) || "";
 const firstSentence = (t: string) => (t.match(/^.*?[.!?](\s|$)/)?.[0] ?? t).trim();
-/** Birre velate (frumento, saison…): nel disegno il bicchiere è torbido. */
-const isHazy = (b: Row) => /weiss|weizen|blanche|wit|saison|neipa|hazy/i.test(`${b.style ?? ""} ${b.name ?? ""}`);
 
 type Tab = "birra" | "tavola" | "degusta";
 
@@ -122,7 +120,7 @@ function BeersList({ beers, err }: { beers: Row[] | null; err: boolean }) {
         <div className="vt-grid">
           {beers?.map((b, i) => (
             <a key={b.id} href={`#${slugOf(b.name)}`} className="vt-card" style={{ ["--c" as string]: ACC[i % ACC.length] }}>
-              <BeerArt beer={b} size={150} />
+              <BeerArt beer={b} size={190} />
               <strong>{b.name}</strong>
               <span className="vt-style">{b.style ?? ""}</span>
               <span className="vt-card-foot">
@@ -160,7 +158,7 @@ function BeerPicker({ beers, sel, href, onPick }: { beers: Row[]; sel?: string |
   return (
     <div className="vt-picker">
       {beers.map((b, i) => {
-        const inner = <><BeerArt beer={b} size={74} /><span>{b.name}</span></>;
+        const inner = <><BeerArt beer={b} size={92} /><span>{b.name}</span></>;
         const cls = "vt-pick" + (sel === b.id ? " on" : "");
         const st = { ["--c" as string]: ACC[i % ACC.length] };
         return href ? <a key={b.id} className={cls} style={st} href={href(b)}>{inner}</a>
@@ -228,37 +226,10 @@ function TastingsSection({ beers, pick, onRated }: { beers: Row[]; pick?: string
   );
 }
 
-/** Immagine della birra: la foto caricata dai soci oppure un bicchiere disegnato nel colore vero della birra. */
+/** Immagine della birra: la foto caricata dai soci oppure la nostra bottiglia con l'etichetta. */
 function BeerArt({ beer, size }: { beer: Row; size: number }) {
   if (beer.photo) return <span className="vt-art vt-photo" style={{ width: size, height: size }}><img src={PHOTO_BASE + beer.photo} alt={beer.name} loading="lazy" /></span>;
-  return <span className="vt-art" style={{ width: size, height: size }}><Glass color={ebcColor(Number(beer.target_ebc ?? 12))} hazy={isHazy(beer)} /></span>;
-}
-
-function Glass({ color, hazy }: { color: string; hazy: boolean }) {
-  const id = useMemo(() => "g" + Math.random().toString(36).slice(2, 8), []);
-  return (
-    <svg viewBox="0 0 120 140" className="vt-glass" aria-hidden="true">
-      <defs>
-        <linearGradient id={id + "b"} x1="0" x2="1">
-          <stop offset="0" stopColor={color} stopOpacity=".78" />
-          <stop offset=".45" stopColor={color} />
-          <stop offset="1" stopColor={color} stopOpacity=".7" />
-        </linearGradient>
-        <clipPath id={id + "c"}><path d="M30 34 C28 60 34 92 42 116 L78 116 C86 92 92 60 90 34 Z" /></clipPath>
-      </defs>
-      <ellipse cx="60" cy="128" rx="34" ry="5" fill="rgba(60,50,20,.16)" />
-      <g clipPath={`url(#${id}c)`}>
-        <rect x="20" y="30" width="80" height="90" fill={`url(#${id}b)`} />
-        {hazy && <rect x="20" y="30" width="80" height="90" fill="#fff6dc" opacity=".22" />}
-        {[[48, 100, 1.6], [56, 84, 1.2], [70, 96, 1.4], [64, 70, 1], [52, 62, 1.1], [74, 58, 1.3]].map(([x, y, r], i) => (
-          <circle key={i} cx={x} cy={y} r={r} fill="#fff" opacity=".55"><animate attributeName="cy" from={y} to={y - 34} dur={`${2.4 + i * .3}s`} repeatCount="indefinite" /><animate attributeName="opacity" values=".6;.6;0" dur={`${2.4 + i * .3}s`} repeatCount="indefinite" /></circle>
-        ))}
-        <path d="M36 40 C36 70 40 96 46 112" stroke="#fff" strokeOpacity=".35" strokeWidth="4" fill="none" strokeLinecap="round" />
-      </g>
-      <path d="M26 36 C22 22 34 14 44 18 C48 8 66 8 72 16 C82 10 98 18 94 34 C96 40 88 44 80 40 C74 46 50 46 42 41 C34 45 26 42 26 36 Z" fill="#fffaf0" stroke="rgba(90,80,40,.25)" strokeWidth="1.5" />
-      <path d="M30 34 C28 60 34 92 42 116 L78 116 C86 92 92 60 90 34" fill="none" stroke="var(--text)" strokeOpacity=".55" strokeWidth="2.2" strokeDasharray="4 3" />
-    </svg>
-  );
+  return <span className="vt-art vt-bottle" style={{ width: size, height: size }}><img src={IMG("bottiglia.webp")} alt={`Bottiglia di ${beer.name}`} loading="lazy" style={{ height: size, width: Math.round(size * 0.345) }} /></span>;
 }
 
 function BeerPage({ beer, accent, tab, onRated }: { beer: Row; accent: string; tab: Tab; onRated: () => void }) {
@@ -273,7 +244,7 @@ function BeerPage({ beer, accent, tab, onRated }: { beer: Row; accent: string; t
       <header className="vt-beer-hero">
         <a className="vt-back" href="#birre" aria-label="Tutte le birre"><ArrowLeft size={20} /> Le birre</a>
         <div className="vt-sun" />
-        <BeerArt beer={beer} size={210} />
+        <BeerArt beer={beer} size={260} />
         <h1>{beer.name}</h1>
         <p className="vt-script">{beer.style}</p>
         {Number(beer.ratings) > 0 && <p className="vt-hero-stars"><Stars value={Math.round(Number(beer.avg_rating))} size={18} /> <span>{String(beer.avg_rating).replace(".", ",")} · {beer.ratings} {Number(beer.ratings) === 1 ? "assaggio" : "assaggi"}</span></p>}

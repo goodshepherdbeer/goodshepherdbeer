@@ -151,3 +151,6 @@ body { margin: 0; }
 .vt-form-title { font-family: var(--title); font-weight: 400; font-size: 1.3rem; margin: 0; text-align: center; }
 a.vt-cta { text-decoration: none; box-sizing: border-box; }
 .vt-picker::before, .vt-picker::after { content: ""; flex: 0 0 4px; }
+/* la nostra bottiglia con l'etichetta (finché non c'è la foto della birra) */
+.vt-bottle img { position: relative; display: block; max-width: none; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(50, 35, 10, .25)); }
+.vt-bottle::before { inset: 22% 10% 4%; }
