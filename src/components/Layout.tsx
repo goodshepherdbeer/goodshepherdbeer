@@ -8,8 +8,9 @@ import {
   House, BookOpen, Beer, Wheat, Wallet, Wrench, MessageCircle, Settings, LogOut, Star, Coins,
   type LucideIcon,
   Calculator, ClipboardList, LayoutGrid, Milk, Sparkles, FlaskConical, Timer,
-  Disc3, Warehouse, Gauge, TrendingUp, CircleGauge, CalendarDays,
+  Disc3, Warehouse, Gauge, TrendingUp, CircleGauge, CalendarDays, Instagram,
 } from "lucide-react";
+import { showcaseHome } from "./ShowcaseBox";
 import { supabase, FACE_IMG } from "../lib";
 import { useAuth } from "../auth";
 import { QuotePopup } from "./QuoteOfTheDay";
@@ -138,6 +139,7 @@ export function Layout() {
         <div className="user">
           <span className="user-name">{profile?.display_name}</span>
           {isAdmin && <span className="badge admin">admin</span>}
+          <a href={showcaseHome()} target="_blank" rel="noopener noreferrer" className="vetrina-btn" title="Apri la vetrina per i clienti" aria-label="Apri la vetrina"><Instagram size={20} /></a>
           <NavLink to="/impostazioni" className="avatar" title="Impostazioni e profilo" aria-label="Impostazioni">
             <span className="avatar-in"><UserAvatar id={profile?.id} size={34} className="flat" /></span>
             <span className="avatar-gear"><Settings size={12} strokeWidth={2.5} /></span>
