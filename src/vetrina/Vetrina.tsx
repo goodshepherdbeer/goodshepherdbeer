@@ -170,7 +170,7 @@ function PairingsSection({ beers, pick }: { beers: Row[]; pick?: string }) {
 /** Fila di birre da scegliere (con il loro bicchiere). */
 function BeerPicker({ beers, sel, href, onPick }: { beers: Row[]; sel?: string | null; href?: (b: Row) => string; onPick?: (b: Row) => void }) {
   return (
-    <div className="vt-picker">
+    <div className={"vt-picker" + (beers.length <= 4 ? " fit" : "")}>
       {beers.map((b, i) => {
         const inner = <><BeerArt beer={b} size={92} /><span>{b.name}</span></>;
         const cls = "vt-pick" + (sel === b.id ? " on" : "");

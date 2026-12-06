@@ -208,3 +208,8 @@ body { margin: 0; background: #f6f2e9; }
 .vt-hero-sec h1 { font-size: clamp(1.6rem, 8.6vw, 2.8rem); }
 .vt-feature { margin-top: 16px; }
 .vt-hero-in { padding-bottom: 26px; }
+/* fino a 4 birre: tutte nella pagina, colonne uguali */
+.vt-picker.fit { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 4px 0 10px; overflow: visible; }
+.vt-picker.fit::before, .vt-picker.fit::after { display: none; }
+.vt-picker.fit .vt-pick { width: auto; min-width: 0; }
+.vt-picker.fit .vt-art { max-width: 100%; }
