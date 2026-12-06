@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.394", date: "06/12/2026 21:13", text: "Vetrina: la toppa «Contattaci» apre WhatsApp con il messaggio pronto «Ciao GoodShepherdBeer, ti contatto per assaggiare le vostre birre. Come posso fare?»." },
   { version: "0.393", date: "06/12/2026 20:43", text: "Vetrina: la toppa «Contattaci» apre subito WhatsApp; «La nostra storia» racconta come è nato Good Shepherd Beer, dal palazzo dei tre amici al mastro birraio e alle prime ricette." },
   { version: "0.392", date: "06/12/2026 20:39", text: "Vetrina: nella pagina iniziale due nuove toppe, «La nostra storia» (come è nato Good Shepherd Beer) e «Contattaci» (scrivici su WhatsApp)." },
   { version: "0.391", date: "06/12/2026 20:36", text: "Vetrina: in fondo alla scheda di ogni birra il bottone «Contattaci per assaggiarla», che apre WhatsApp con un messaggio già pronto." },

@@ -94,7 +94,7 @@ function Home({ beers }: { beers: Row[] | null }) {
         <a href="#storia" className="vt-patch" aria-label="La nostra storia">
           <img src={IMG("btn-storia.webp")} alt="La nostra storia" />
         </a>
-        <a href={waLink("Ciao GoodShepherdBeer, ti contatto per ")} target="_blank" rel="noopener" className="vt-patch" aria-label="Contattaci su WhatsApp">
+        <a href={waLink("Ciao GoodShepherdBeer, ti contatto per assaggiare le vostre birre. Come posso fare?")} target="_blank" rel="noopener" className="vt-patch" aria-label="Contattaci su WhatsApp">
           <img src={IMG("btn-contatti.webp")} alt="Contattaci" />
         </a>
       </main>
