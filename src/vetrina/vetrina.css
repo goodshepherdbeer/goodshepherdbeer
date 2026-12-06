@@ -260,3 +260,4 @@ body { margin: 0; background: #f6f2e9; }
 .vt-patch:active { transform: scale(.98) rotate(-.5deg); }
 .vt-patch + .vt-patch { margin-top: 10px; }
 .vt-tile-wide { margin-top: 12px; min-height: 120px; }
+.vt-main > .vt-patch:first-of-type { margin-top: 0; }

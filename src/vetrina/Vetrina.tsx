@@ -48,7 +48,7 @@ export function Vetrina() {
 
   return (
     <div className="vt">
-      <a className="vt-topbar" href="#" aria-label="Good Shepherd Beer · pagina iniziale"><img src={IMG("intestazione.webp")} alt="Good Shepherd Beer · birra da pascolo" /></a>
+      <a className="vt-topbar" href="#" aria-label="Good Shepherd Beer · pagina iniziale"><img src={IMG("insegna.webp")} alt="Good Shepherd Beer · birra da pascolo" /></a>
       {beer ? <BeerPage beer={beer} accent={ACC[idx % ACC.length]} tab={(tab as Tab) ?? "birra"} onRated={reload} />
         : slug === "birre" ? <BeersList beers={beers} err={err} />
         : slug === "degustazioni" ? <TastingsSection beers={beers ?? []} pick={tab} onRated={reload} />

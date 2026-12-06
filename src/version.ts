@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.379", date: "06/12/2026 17:13", text: "Vetrina: in cima torna la banda ricamata stretta, al posto dell'intestazione grande con la pecora." },
   { version: "0.378", date: "06/12/2026 17:11", text: "Vetrina: anche il pulsante «Degustazioni» della pagina iniziale è una toppa ricamata." },
   { version: "0.377", date: "06/12/2026 17:09", text: "Vetrina: il pulsante «Le nostre birre» della pagina iniziale è ora una toppa ricamata." },
   { version: "0.376", date: "06/12/2026 17:07", text: "Vetrina: nuova intestazione ricamata con la pecora in cima a tutte le pagine, con sotto il titolo della sezione." },
