@@ -369,3 +369,33 @@ body { background: #efe5cc; }
 
 /* le tre toppe della home e i titoli delle sezioni: tutte della stessa altezza (quella della toppa più larga), centrate */
 .vt-patch img, .vt-sec-patch img { width: auto; max-width: 100%; height: min(calc((100vw - 32px) / 3.33), 206px); margin: 0 auto; }
+
+/* =====================  PIÙ SOBRIO  =====================
+   la corda resta solo sulle toppe-immagine; schede con un bordo sottile e una cucitura leggera */
+.vt-patch img, .vt-sec-patch img { width: 100%; height: auto; max-width: 100%; }
+.vt-card, .vt-pick, .vt-dish, .vt-meters, .vt-facts, .vt-form, .vt-review, .vt-thanks, .vt-story, .vt-tabs, .vt-back, .vt-back-inline {
+  border: 1.5px solid color-mix(in srgb, var(--rope) 45%, #d9cdb0) !important;
+  background: var(--canvas) !important;
+  box-shadow: 0 6px 14px -10px rgba(50, 35, 10, .35) !important;
+  outline: 1px dashed color-mix(in srgb, var(--rope) 35%, transparent); outline-offset: -6px;
+}
+.vt-back, .vt-back-inline, .vt-tabs, .vt-review, .vt-pick:not(.on) { outline: 0; }
+.vt-pick.on { border-color: var(--c) !important; outline: 1px dashed color-mix(in srgb, var(--c) 50%, transparent); outline-offset: -6px; background: color-mix(in srgb, var(--c) 10%, var(--canvas)) !important; }
+.vt-pick span:last-child, .vt-tabs button { font-family: Barlow, system-ui, sans-serif; font-weight: 600; font-size: .9rem; }
+.vt-tabs button.on { border-bottom-width: 2px; }
+.vt-card strong { font-family: var(--title); font-weight: 400; font-size: 1.25rem; line-height: 1.15; }
+.vt-card { border-top: 4px solid var(--c) !important; }
+.vt-dish { border-top: 4px solid var(--k) !important; }
+.vt-beer-hero { border: 1.5px solid color-mix(in srgb, var(--c) 45%, #d9cdb0);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 26%, var(--canvas)) 0, var(--canvas) 90%);
+  outline: 1px dashed color-mix(in srgb, var(--c) 40%, transparent); outline-offset: -7px; box-shadow: 0 10px 20px -14px rgba(50, 35, 10, .45); }
+.vt-beer-hero h1 { font-size: clamp(2.4rem, 11vw, 3.2rem); }
+.vt-cta, .vt-cta.ghost { border: 0; outline: 1px dashed rgba(255, 250, 230, .45); outline-offset: -6px; font-family: Barlow, system-ui, sans-serif; font-weight: 700; font-size: 1.02rem; padding: 15px 16px; }
+.vt-cta { background: #3d4a1c; }
+.vt-cta.ghost { background: transparent; border: 1.5px solid #3d4a1c; outline: 0; }
+.vt-cta.big { font-size: 1.08rem; }
+.vt-meter-bar i, .vt-meter-bar i.on { background-image: none; }
+.vt-review p { font-family: Barlow, system-ui, sans-serif; font-size: .98rem; }
+.vt-thanks { font-family: Barlow, system-ui, sans-serif; font-size: 1rem; }
+.vt-sec-title { padding-top: 6px; }
+.vt-sec-patch { margin-top: 4px !important; }

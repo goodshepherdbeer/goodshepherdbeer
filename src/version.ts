@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.384", date: "06/12/2026 17:29", text: "Vetrina: le tre toppe della pagina iniziale sono tutte grandi uguali; nelle sezioni niente più tasto Home (si torna toccando la banda in alto); schede più sobrie, con un bordo sottile al posto della corda." },
   { version: "0.383", date: "06/12/2026 17:26", text: "Vetrina: le tre toppe Le nostre birre, Degustazioni e Abbinamenti hanno tutte la stessa altezza." },
   { version: "0.382", date: "06/12/2026 17:24", text: "Vetrina: se il telefono mostra una versione vecchia, la pagina se ne accorge e si aggiorna da sola." },
   { version: "0.381", date: "06/12/2026 17:20", text: "Vetrina: nelle schede delle birre dietro la bottiglia ci sono due colline ricamate al posto della fascia piatta." },

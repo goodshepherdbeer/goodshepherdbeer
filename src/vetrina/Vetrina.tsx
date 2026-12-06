@@ -75,7 +75,7 @@ function Home({ beers }: { beers: Row[] | null }) {
       <h1 className="vt-sr">Good Shepherd Beer · birre da pascolo</h1>
       <main className="vt-main">
         <a href="#birre" className="vt-patch" aria-label="Le nostre birre">
-          <img src={IMG("btn-birre.webp")} alt="Le nostre birre" />
+          <img src={IMG("btn-birre2.webp")} alt="Le nostre birre" />
         </a>
         <a href="#degustazioni" className="vt-patch" aria-label="Degustazioni">
           <img src={IMG("btn-degustazioni.webp")} alt="Degustazioni" />
@@ -98,8 +98,7 @@ function SectionHead({ k }: { k: string }) {
   return (
     <>
       <header className="vt-sec-title" style={{ ["--c" as string]: PATCH_C[k] }}>
-        <a className="vt-back-inline" href="#" aria-label="Pagina iniziale"><ArrowLeft size={18} /> Home</a>
-        <h1 className="vt-sec-patch"><img src={IMG(`btn-${k}.webp`)} alt={l} /></h1>
+        <h1 className="vt-sec-patch"><img src={IMG(k === "birre" ? "btn-birre2.webp" : `btn-${k}.webp`)} alt={l} /></h1>
         <p className="vt-sub">{sub}</p>
       </header>
     </>
