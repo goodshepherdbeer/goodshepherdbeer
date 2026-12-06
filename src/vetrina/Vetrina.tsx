@@ -87,9 +87,7 @@ function Home({ beers }: { beers: Row[] | null }) {
             <span className="vt-feature-go">Scoprile <ArrowRight size={16} /></span>
           </span>
           <span className="vt-feature-bottles">
-            {(beers?.length ? beers.slice(0, 3) : [null]).map((b, i) => (
-              <img key={b?.id ?? i} src={b?.photo ? PHOTO_BASE + b.photo : IMG("bottiglia.webp")} alt={b ? `Bottiglia di ${b.name}` : ""} />
-            ))}
+            <img src={beers?.[0]?.photo ? PHOTO_BASE + beers[0].photo : IMG("bottiglia-gs.webp")} alt="La nostra bottiglia" />
           </span>
         </a>
         <nav className="vt-duo">
@@ -243,7 +241,7 @@ function TastingsSection({ beers, pick, onRated }: { beers: Row[]; pick?: string
 /** Immagine della birra: la foto caricata dai soci oppure la nostra bottiglia con l'etichetta. */
 function BeerArt({ beer, size }: { beer: Row; size: number }) {
   if (beer.photo) return <span className="vt-art vt-photo" style={{ width: size, height: size }}><img src={PHOTO_BASE + beer.photo} alt={beer.name} loading="lazy" /></span>;
-  return <span className="vt-art vt-bottle" style={{ width: size, height: size }}><img src={IMG("bottiglia.webp")} alt={`Bottiglia di ${beer.name}`} loading="lazy" style={{ height: size, width: Math.round(size * 0.345) }} /></span>;
+  return <span className="vt-art vt-bottle" style={{ width: size, height: size }}><img src={IMG("bottiglia-gs.webp")} alt={`Bottiglia di ${beer.name}`} loading="lazy" style={{ height: size, width: Math.round(size * 0.345) }} /></span>;
 }
 
 function BeerPage({ beer, accent, tab, onRated }: { beer: Row; accent: string; tab: Tab; onRated: () => void }) {
