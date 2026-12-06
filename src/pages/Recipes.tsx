@@ -43,11 +43,10 @@ export function Recipes() {
   const match = (r: Row) => (!style || r.style === style) && (r.name + " " + (r.style ?? "")).toLowerCase().includes(q.toLowerCase());
   // le archiviate, se mostrate, vanno in fondo all'elenco
   const archivedCount = rows.filter((r) => r.archived && match(r)).length;
-  // ordine: prima le ricette con un batch in corso (cotta, fermentata o imbottigliata), dal batch più recente;
-  // poi quelle già fatte (batch degustati o esauriti), dall'ultima ricetta inserita; in fondo quelle mai cotte
-  const ACTIVE = ["cotta", "fermentazione", "maturazione", "imbottigliato"];
-  const lastBatch = (r: Row) => ((r.batches ?? []) as Row[]).filter((b) => ACTIVE.includes(b.status))
-    .map((b) => [b.bottling_date, b.fermentation_start, b.brew_date, String(b.created_at ?? "").slice(0, 10)].filter(Boolean).map(String).sort().pop() ?? "").sort().pop() ?? "";
+  // ordine: dall'ultimo batch, cioè la data più recente tra cotta, fermentazione, imbottigliamento e degustazione;
+  // in fondo quelle mai cotte (dall'ultima ricetta inserita)
+  const lastBatch = (r: Row) => ((r.batches ?? []) as Row[]).filter((b) => b.status !== "pianificato" || b.brew_date)
+    .flatMap((b) => [b.first_tasting_date, b.bottling_date, b.fermentation_start, b.brew_date]).filter(Boolean).map((d) => String(d).slice(0, 10)).sort().pop() ?? "";
   const neverBrewed = (r: Row) => !((r.batches ?? []) as Row[]).some((b) => b.status !== "pianificato" || b.brew_date);
   const byLast = (a: Row, b: Row) => { const x = lastBatch(a), y = lastBatch(b);
     return (x && y ? y.localeCompare(x) : Number(Boolean(y)) - Number(Boolean(x)))
