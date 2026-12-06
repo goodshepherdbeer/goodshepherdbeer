@@ -162,3 +162,23 @@ body { margin: 0; background: #f6f2e9; }
 .vt-hero .vt-back { z-index: 3; }
 .vt-feature-txt strong { color: #fff; }
 .vt-hero .vt-hero-scene { inset: auto 0 0 0; height: 109%; object-position: 50% 100%; }
+
+/* ---- un po' di colore ---- */
+.vt a:hover, .vt a:focus, .vt a:active { color: inherit; }
+.vt-card, .vt-card:hover, .vt-card:focus { color: var(--ink); }
+.vt-card { border: 0; overflow: hidden; padding-top: 18px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 34%, var(--card)) 0, color-mix(in srgb, var(--c) 18%, var(--card)) 62%, var(--card) 62%);
+  box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--c) 70%, #000); }
+.vt-card .vt-art::before { display: none; }
+.vt-style { color: color-mix(in srgb, var(--c) 75%, #000); }
+.vt-tile, .vt-tile:hover, .vt-tile:focus { border: 0; color: #fff; background: var(--c);
+  box-shadow: 0 16px 30px -16px color-mix(in srgb, var(--c) 80%, #000); }
+.vt-tile .vt-num, .vt-tile small, .vt-tile .vt-tile-go { color: rgba(255, 255, 255, .85); }
+.vt-tile[style*="--gold"] { color: var(--ink); }
+.vt-beer-hero { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 40%, var(--paper)) 0, color-mix(in srgb, var(--c) 14%, var(--paper)) 100%); }
+.vt-beer-hero .vt-art::before { display: none; }
+.vt-facts { border: 0; background: color-mix(in srgb, var(--c) 14%, var(--card)); }
+.vt-facts > div + div { border-left-color: color-mix(in srgb, var(--c) 30%, var(--rule)); }
+.vt-dish { border: 0; border-top: 4px solid var(--k); box-shadow: 0 10px 22px -16px rgba(40, 30, 10, .5); }
+.vt-tabs button.on { border-bottom-color: var(--c); }
+.vt-pick.on { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); background: color-mix(in srgb, var(--c) 16%, var(--card)); }
