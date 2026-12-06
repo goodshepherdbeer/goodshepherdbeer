@@ -48,7 +48,7 @@ export function Vetrina() {
 
   return (
     <div className="vt">
-      <a className="vt-topbar" href="#" aria-label="Good Shepherd Beer · pagina iniziale"><img src={IMG("insegna.webp")} alt="Good Shepherd Beer · birra da pascolo" /></a>
+      <a className="vt-topbar" href="#" aria-label="Good Shepherd Beer · pagina iniziale"><img src={IMG("intestazione.webp")} alt="Good Shepherd Beer · birra da pascolo" /></a>
       {beer ? <BeerPage beer={beer} accent={ACC[idx % ACC.length]} tab={(tab as Tab) ?? "birra"} onRated={reload} />
         : slug === "birre" ? <BeersList beers={beers} err={err} />
         : slug === "degustazioni" ? <TastingsSection beers={beers ?? []} pick={tab} onRated={reload} />
@@ -73,10 +73,7 @@ function Home({ beers }: { beers: Row[] | null }) {
   const [, l0, s0] = SECTIONS[0];
   return (
     <>
-      <header className="vt-hero vt-hero-home">
-        <img className="vt-hero-scene" src={IMG("pascolo-scena.webp")} alt="" />
-        <h1 className="vt-sr">Good Shepherd Beer · birre da pascolo</h1>
-      </header>
+      <h1 className="vt-sr">Good Shepherd Beer · birre da pascolo</h1>
       <main className="vt-main">
         <a href="#birre" className="vt-feature" style={{ ["--c" as string]: ACC[0] }}>
           <span className="vt-feature-txt">
@@ -112,13 +109,10 @@ function SectionHead({ k }: { k: string }) {
   const [, l, sub] = SECTIONS[i];
   return (
     <>
-      <header className="vt-hero vt-hero-sec" style={{ ["--c" as string]: ACC[i] }}>
-        <img className="vt-hero-scene" src={IMG("pascolo-scena.webp")} alt="" />
-        <a className="vt-back" href="#" aria-label="Pagina iniziale"><ArrowLeft size={18} /> Home</a>
-        <div className="vt-hero-in">
-          <h1>{l}</h1>
-          <p className="vt-sub">{sub}</p>
-        </div>
+      <header className="vt-sec-title" style={{ ["--c" as string]: ACC[i] }}>
+        <a className="vt-back-inline" href="#" aria-label="Pagina iniziale"><ArrowLeft size={18} /> Home</a>
+        <h1>{l}</h1>
+        <p className="vt-sub">{sub}</p>
       </header>
     </>
   );

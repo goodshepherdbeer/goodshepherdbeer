@@ -244,3 +244,12 @@ body { margin: 0; background: #f6f2e9; }
 .vt-hero-home { min-height: 260px; }
 .vt-hero-home::after { display: none; }
 .vt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* titolo delle sezioni sotto l'intestazione */
+.vt-sec-title { width: 100%; max-width: 720px; margin: 0 auto; box-sizing: border-box; padding: 14px 16px 4px; }
+.vt-back-inline { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: var(--r); background: var(--card); border: 1px solid var(--rule);
+  color: var(--ink); text-decoration: none; font-weight: 600; font-size: .88rem; }
+.vt-sec-title h1 { font-family: var(--title); font-weight: 400; font-size: clamp(1.9rem, 8.6vw, 2.6rem); line-height: 1.05; margin: 14px 0 4px; padding-left: 14px; border-left: 5px solid var(--c); }
+.vt-sec-title .vt-sub { padding-left: 19px; color: var(--ink2); }
+.vt-topbar { padding: 6px 8px 4px; background: var(--paper); }
+.vt-topbar img { filter: drop-shadow(0 6px 10px rgba(40, 40, 10, .2)); }
