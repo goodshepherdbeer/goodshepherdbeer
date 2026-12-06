@@ -457,3 +457,4 @@ body { background: #efe5cc; }
     repeating-linear-gradient(135deg, var(--c) 0 2px, color-mix(in srgb, var(--c) 55%, #fff) 2px 4px, color-mix(in srgb, var(--c) 75%, #000) 4px 6px) border-box;
   outline: 1px dashed color-mix(in srgb, var(--c) 45%, transparent); outline-offset: -7px; box-shadow: 0 6px 14px -10px rgba(50, 35, 10, .35); }
 .vt-sec-title + .vt-main { padding-top: 0; }
+.vt-prose i { font-style: italic; color: #2b3215; }

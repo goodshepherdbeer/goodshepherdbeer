@@ -60,7 +60,6 @@ export function Vetrina() {
         : slug === "degustazioni" ? <TastingsSection beers={beers ?? []} pick={tab} onRated={reload} />
         : slug === "abbinamenti" ? <PairingsSection beers={beers ?? []} pick={tab} />
         : slug === "storia" ? <StorySection />
-        : slug === "contatti" ? <ContactSection />
         : <Home beers={beers} />}
       <footer className="vt-foot">
         <img src={IMG("mascotte-faccia.webp")} alt="" />
@@ -76,7 +75,6 @@ const SECTIONS: [string, string, string][] = [
   ["degustazioni", "Degustazioni", "Dicci com'è"],
   ["abbinamenti", "Abbinamenti", "Cosa mangiarci"],
   ["storia", "La nostra storia", "Come è nato il pastore"],
-  ["contatti", "Contattaci", "Scrivici, ti rispondiamo noi"],
 ];
 
 function Home({ beers }: { beers: Row[] | null }) {
@@ -96,7 +94,7 @@ function Home({ beers }: { beers: Row[] | null }) {
         <a href="#storia" className="vt-patch" aria-label="La nostra storia">
           <img src={IMG("btn-storia.webp")} alt="La nostra storia" />
         </a>
-        <a href="#contatti" className="vt-patch" aria-label="Contattaci">
+        <a href={waLink("Ciao GoodShepherdBeer, ti contatto per ")} target="_blank" rel="noopener" className="vt-patch" aria-label="Contattaci su WhatsApp">
           <img src={IMG("btn-contatti.webp")} alt="Contattaci" />
         </a>
       </main>
@@ -118,15 +116,27 @@ function StorySection() {
       <SectionHead k="storia" />
       <main className="vt-main" style={{ ["--c" as string]: PATCH_C.storia }}>
         <div className="vt-prose">
-          <p><em>Tutto è cominciato con un pentolone e un gruppo di amici.</em></p>
-          <p>Good Shepherd Beer nasce in casa, attorno a un fornello, tra chi la birra non si accontentava più di comprarla e voleva capire
-            come nasce: il malto che profuma di pane, il luppolo che si sente già nell'aria, il lievito che lavora piano nel silenzio della cantina.</p>
-          <p>Le prime cotte erano più entusiasmo che tecnica. Poi, una birra dopo l'altra, abbiamo imparato ad ascoltare: a misurare, assaggiare,
-            sbagliare e riprovare. Ogni ricetta che trovi qui è passata per tante mani e tanti bicchieri, sempre in compagnia.</p>
-          <p>Il pastore buono del nostro nome è proprio questo: prendersi cura di ogni cotta come di un gregge, con pazienza, senza fretta,
-            lasciando che sia il tempo a fare la sua parte. Le nostre sono birre da pascolo: semplici, sincere, da bere all'aria aperta con chi vuoi bene.</p>
-          <p>Non siamo un birrificio: siamo amici che fanno birra. E ogni volta che qualcuno la assaggia e ci racconta cosa ne pensa,
-            la nostra storia va avanti di un capitolo.</p>
+          <p><em>Tutto è cominciato su un pianerottolo.</em></p>
+          <p>Tre porte nello stesso palazzo, tre persone che per anni si sono incrociate sulle scale con un «buongiorno» e poco più.
+            Poi, come succede alle cose buone, il tempo ha fatto il suo lavoro: un caffè, una cena, una serata che si allunga.
+            E da vicini di casa siamo diventati amici.</p>
+          <p>Una sera, tra un bicchiere e l'altro, uno di noi butta lì l'idea: <i>«E se la birra provassimo a farla noi?»</i>{" "}
+            Le serate insieme c'erano già: mancava solo qualcosa da condividere con le mani, oltre che con il bicchiere.</p>
+          <p>Così cominciano le serate davanti ai video, a cercare di capire cosa siano mosto, luppolatura e fermentazione.
+            Compriamo il kit, i pentoloni, i termometri, e la cucina si trasforma in un piccolo laboratorio che profuma di cereali.</p>
+          <p>Ma prima di accendere il fuoco, al secondo di noi viene in mente la mossa giusta: <i>«Conosco uno che la birra la fa davvero.»</i>{" "}
+            Per la prima cotta convochiamo lui, il mastro birraio. Preciso, meticoloso, con la pazienza di chi sa che ogni grado
+            e ogni minuto contano. Ci guida passo dopo passo e, senza accorgercene, ci passa qualcosa di più delle tecniche:
+            il piacere di fare le cose per bene.</p>
+          <p>Da lì il mondo della birra, che già ci piaceva, ci prende per davvero. Impariamo a riconoscere gli stili, giriamo per eventi
+            e festival, facciamo domande a chiunque abbia un boccale in mano. Frequentiamo anche un corso di degustazione,
+            per affinare il palato e capire meglio cosa cercare nel bicchiere e cosa mettere nel pentolone.</p>
+          <p>Le prime cotte nascono dai kit già pronti. Ma dura poco: presto la voglia di metterci del nostro vince,
+            e cominciamo a scrivere le nostre ricette. Le facciamo in casa, con calma, come si faceva una volta,
+            e le portiamo a tavola con amici e parenti.</p>
+          <p>Il nome? Un buon pastore si prende cura del suo gregge senza fretta. Noi facciamo lo stesso con ogni cotta.
+            Sono birre da pascolo: semplici, sincere, fatte per essere bevute insieme.</p>
+          <p><em>E la storia, per fortuna, è appena cominciata.</em></p>
         </div>
         <a className="vt-cta vt-wa" href="#birre">Scopri le nostre birre</a>
       </main>
@@ -134,23 +144,6 @@ function StorySection() {
   );
 }
 
-/** Contattaci: WhatsApp con un messaggio già pronto. */
-function ContactSection() {
-  return (
-    <>
-      <SectionHead k="contatti" />
-      <main className="vt-main" style={{ ["--c" as string]: PATCH_C.contatti }}>
-        <div className="vt-prose">
-          <p><em>Vuoi assaggiare una nostra birra, organizzare una serata o solo farci una domanda?</em></p>
-          <p>Scrivici su WhatsApp: ti risponde direttamente uno di noi. Raccontaci cosa ti incuriosisce e troviamo insieme il modo
-            per farti arrivare un bicchiere giusto.</p>
-          <p className="vt-phone">+39 329 539 8982</p>
-        </div>
-        <a className="vt-cta vt-wa" target="_blank" rel="noopener" href={waLink("Ciao GoodShepherdBeer, ti contatto per ")}>Scrivici su WhatsApp</a>
-      </main>
-    </>
-  );
-}
 
 function SectionHead({ k }: { k: string }) {
   const i = SECTIONS.findIndex((x) => x[0] === k);
