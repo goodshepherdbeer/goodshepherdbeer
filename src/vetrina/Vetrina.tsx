@@ -1,7 +1,7 @@
 // Vetrina pubblica per i clienti (pagina /birre): le birre messe «In vetrina» dai soci,
 // con la presentazione, gli abbinamenti a tavola e le degustazioni dei clienti (nome obbligatorio).
-import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Beer, BookOpen, ChevronRight, Cloud, Droplet, Eye, Leaf, Palette, PenLine, Sparkle, Sparkles, Star, UtensilsCrossed, Waves, Wind, type LucideIcon } from "lucide-react";
+import { type ReactNode, useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { supabase, type Row } from "../lib";
 import { abvOf, cleanDescription, ebcColor, ebcName, ibuName } from "../beerLook";
 import { COURSES, dishRecipeUrl, pairingFor } from "../pairings";
@@ -61,14 +61,14 @@ export function Vetrina() {
   );
 }
 
-const SECTIONS: [string, LucideIcon, string, string][] = [
-  ["birre", Beer, "Le nostre birre", "scoprile una per una"],
-  ["degustazioni", Star, "Degustazioni", "dacci il tuo voto"],
-  ["abbinamenti", UtensilsCrossed, "Abbinamenti", "cosa mangiarci"],
+const SECTIONS: [string, string, string][] = [
+  ["birre", "Le nostre birre", "Scoprile una per una"],
+  ["degustazioni", "Degustazioni", "Dacci il tuo voto"],
+  ["abbinamenti", "Abbinamenti", "Cosa mangiarci"],
 ];
 
 function Home({ beers }: { beers: Row[] | null }) {
-  const [, , l0, s0] = SECTIONS[0];
+  const [, l0, s0] = SECTIONS[0];
   return (
     <>
       <header className="vt-hero">
@@ -81,7 +81,7 @@ function Home({ beers }: { beers: Row[] | null }) {
       <main className="vt-main">
         <a href="#birre" className="vt-feature" style={{ ["--c" as string]: ACC[0] }}>
           <span className="vt-feature-txt">
-            <small>In vetrina</small>
+            <small>01 · In vetrina</small>
             <strong>{l0}</strong>
             <em>{s0}</em>
             <span className="vt-feature-go">Scoprile <ArrowRight size={16} /></span>
@@ -93,9 +93,9 @@ function Home({ beers }: { beers: Row[] | null }) {
           </span>
         </a>
         <nav className="vt-duo">
-          {SECTIONS.slice(1).map(([k, Icon, l, sub], i) => (
+          {SECTIONS.slice(1).map(([k, l, sub], i) => (
             <a key={k} href={`#${k}`} className="vt-tile" style={{ ["--c" as string]: ACC[i + 1] }}>
-              <span className="vt-ico"><Icon size={24} strokeWidth={2} /></span>
+              <span className="vt-num">0{i + 2}</span>
               <strong>{l}</strong>
               <small>{sub}</small>
               <ArrowRight className="vt-tile-go" size={18} />
@@ -110,15 +110,15 @@ function Home({ beers }: { beers: Row[] | null }) {
 /** Testata delle sezioni: torna alla pagina iniziale. */
 function SectionHead({ k }: { k: string }) {
   const i = SECTIONS.findIndex((x) => x[0] === k);
-  const [, Icon, l] = SECTIONS[i];
+  const [, l, sub] = SECTIONS[i];
   return (
     <>
       <header className="vt-sec-head" style={{ ["--c" as string]: ACC[i] }}>
         <a className="vt-back" href="#" aria-label="Pagina iniziale"><ArrowLeft size={20} /></a>
-        <span className="vt-ico big"><Icon size={28} strokeWidth={2} /></span>
+        <small className="vt-kicker">0{i + 1} · Good Shepherd Beer</small>
         <h1>{l}</h1>
+        <p className="vt-sub">{sub}</p>
       </header>
-      <div className="vt-rope" />
     </>
   );
 }
@@ -206,7 +206,7 @@ function TastingsSection({ beers, pick, onRated }: { beers: Row[]; pick?: string
     <>
       <SectionHead k="degustazioni" />
       <main className="vt-main">
-        {done ? <div className="vt-thanks"><Sparkles size={22} /> Grazie! Il tuo assaggio di {done} è arrivato al pastore.</div>
+        {done ? <div className="vt-thanks">Grazie! Il tuo assaggio di {done} è arrivato al pastore.</div>
           : !canRate ? <p className="vt-muted">Gli assaggi sono chiusi, per ora.</p> : (
           <>
             <h2 className="vt-h3 vt-center">Quale birra hai assaggiato?</h2>
@@ -214,7 +214,7 @@ function TastingsSection({ beers, pick, onRated }: { beers: Row[]; pick?: string
             {(
               <div className="vt-others">
                 {others.map((r) => <button key={r.id} type="button" className={"vt-chip" + (sel === r.id ? " on" : "")} onClick={() => choose(r.id, null)}>{r.name}</button>)}
-                <button type="button" className={"vt-chip" + (other != null ? " on" : "")} onClick={() => choose(null, other ?? "")}><PenLine size={15} /> Un'altra</button>
+                <button type="button" className={"vt-chip" + (other != null ? " on" : "")} onClick={() => choose(null, other ?? "")}>Un'altra…</button>
               </div>
             )}
             {other != null && <input className="vt-other-in" autoFocus maxLength={80} value={other} placeholder="Scrivi il nome della birra" onChange={(e) => setOther(e.target.value)} />}
@@ -252,20 +252,18 @@ function BeerPage({ beer, accent, tab, onRated }: { beer: Row; accent: string; t
   const ebc = Number(beer.target_ebc ?? 0), ibu = Number(beer.target_ibu ?? 0);
   const story = storyOf(beer.style);
   const go = (t: Tab) => { location.hash = t === "birra" ? slug : `${slug}/${t}`; };
-  const TABS: [Tab, LucideIcon, string][] = [["birra", Beer, "La birra"], ["tavola", UtensilsCrossed, "A tavola"], ["degusta", Star, "Assaggia"]];
+  const TABS: [Tab, string][] = [["birra", "La birra"], ["degusta", "Assaggia"], ["tavola", "A tavola"]];
   return (
     <div style={{ ["--c" as string]: accent }}>
       <header className="vt-beer-hero">
         <a className="vt-back" href="#birre" aria-label="Tutte le birre"><ArrowLeft size={20} /> Le birre</a>
-        <div className="vt-sun" />
         <BeerArt beer={beer} size={260} />
         <h1>{beer.name}</h1>
         <p className="vt-script">{beer.style}</p>
         {Number(beer.ratings) > 0 && <p className="vt-hero-stars"><Stars value={Math.round(Number(beer.avg_rating))} size={18} /> <span>{String(beer.avg_rating).replace(".", ",")} · {beer.ratings} {Number(beer.ratings) === 1 ? "assaggio" : "assaggi"}</span></p>}
       </header>
-      <div className="vt-rope" />
       <nav className="vt-tabs">
-        {TABS.map(([k, Icon, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => go(k)}><Icon size={20} strokeWidth={2} />{l}</button>)}
+        {TABS.map(([k, l]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => go(k)}>{l}</button>)}
       </nav>
       <main className="vt-main">
         {tab === "birra" && (
@@ -277,12 +275,12 @@ function BeerPage({ beer, accent, tab, onRated }: { beer: Row; accent: string; t
             </div>
             {story && <p className="vt-tagline">{firstSentence(story)}</p>}
             <Notes desc={beer.description} />
-            {story && <details className="vt-story"><summary><BookOpen size={16} /> Il racconto dello stile</summary><p>{story}</p></details>}
-            <button className="vt-cta" onClick={() => go("tavola")}>Cosa ci mangio? <ChevronRight size={18} /></button>
+            {story && <details className="vt-story"><summary>Il racconto dello stile</summary><p>{story}</p></details>}
+            <button className="vt-cta" onClick={() => go("degusta")}>Assaggiata? Dacci il tuo voto <ArrowRight size={18} /></button>
           </>
         )}
-        {tab === "tavola" && <Table beer={beer} onNext={() => go("degusta")} />}
-        {tab === "degusta" && <Taste beer={beer} onRated={onRated} />}
+        {tab === "degusta" && <Taste beer={beer} onRated={onRated} onNext={() => go("tavola")} />}
+        {tab === "tavola" && <Table beer={beer} cta={null} />}
       </main>
     </div>
   );
@@ -290,19 +288,16 @@ function BeerPage({ beer, accent, tab, onRated }: { beer: Row; accent: string; t
 
 /** Le note della scheda («Aroma: agrumato · Gusto: fresco…») come piccole etichette con l'icona. */
 function Notes({ desc }: { desc?: string | null }) {
-  const ICON: Record<string, LucideIcon> = { colore: Palette, aspetto: Eye, schiuma: Cloud, aroma: Wind, gusto: Droplet, corpo: Waves, amaro: Leaf, luppolo: Leaf };
-  const parts = cleanDescription(desc).filter((p) => p.includes(":")).map((p) => { const [k, ...v] = p.split(":"); return [k.trim(), v.join(":").trim()]; }).filter(([, v]) => v);
+    const parts = cleanDescription(desc).filter((p) => p.includes(":")).map((p) => { const [k, ...v] = p.split(":"); return [k.trim(), v.join(":").trim()]; }).filter(([, v]) => v);
   if (!parts.length) return null;
   return (
     <div className="vt-notes">
-      {parts.slice(0, 6).map(([k, v]) => { const Icon = ICON[k.toLowerCase()] ?? Sparkle; return (
-        <div key={k} className="vt-note"><span className="vt-note-i"><Icon size={18} strokeWidth={2} /></span><span><small>{k}</small>{v}</span></div>
-      ); })}
+      {parts.slice(0, 6).map(([k, v]) => <div key={k} className="vt-note"><small>{k}</small><span>{v}</span></div>)}
     </div>
   );
 }
 
-function Table({ beer, onNext }: { beer: Row; onNext?: () => void }) {
+function Table({ beer, cta }: { beer: Row; cta?: ReactNode }) {
   const p = pairingFor(beer.style);
   return (
     <>
@@ -315,19 +310,18 @@ function Table({ beer, onNext }: { beer: Row; onNext?: () => void }) {
               <a key={d.name} className="vt-dish" href={dishRecipeUrl(d.name)} target="_blank" rel="noopener noreferrer">
                 <strong>{d.name}</strong>
                 <small>{d.why}</small>
-                <span className="vt-dish-go">Ricetta ↗</span>
+                <span className="vt-dish-go">Ricetta →</span>
               </a>
             ))}
           </div>
         </section>
       ))}
-      {onNext ? <button className="vt-cta" onClick={onNext}>L'hai assaggiata? Dacci il tuo voto <ChevronRight size={18} /></button>
-        : <a className="vt-cta" href={`#degustazioni/${slugOf(beer.name)}`}>L'hai assaggiata? Dacci il tuo voto <ChevronRight size={18} /></a>}
+      {cta !== undefined ? cta : <a className="vt-cta" href={`#degustazioni/${slugOf(beer.name)}`}>Assaggiata? Dacci il tuo voto <ArrowRight size={18} /></a>}
     </>
   );
 }
 
-function Taste({ beer, onRated }: { beer: Row; onRated: () => void }) {
+function Taste({ beer, onRated, onNext }: { beer: Row; onRated: () => void; onNext?: () => void }) {
   const [list, setList] = useState<Row[] | null>(null);
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState(false);
@@ -337,9 +331,9 @@ function Taste({ beer, onRated }: { beer: Row; onRated: () => void }) {
   useEffect(() => { load(); supabase.rpc("showcase_tastings_on").then(({ data, error }) => setCanRate(error ? true : data !== false)); }, [beer.id]);
   return (
     <>
-      {done ? <div className="vt-thanks"><Sparkles size={22} /> Grazie! Il tuo assaggio è arrivato al pastore.</div>
+      {done ? <div className="vt-thanks">Grazie! Il tuo assaggio è arrivato al pastore.</div>
         : !canRate ? <p className="vt-muted">Gli assaggi sono chiusi, per ora.</p>
-        : !open && <button className="vt-cta big" onClick={() => setOpen(true)}><Star size={20} strokeWidth={2.2} /> Dai il tuo voto a {beer.name}</button>}
+        : !open && <button className="vt-cta big" onClick={() => setOpen(true)}>Dai il tuo voto a {beer.name}</button>}
       {open && !done && <TasteForm recipeId={beer.id} title={beer.name} onClose={() => setOpen(false)} onSaved={() => { setDone(true); setOpen(false); load(); onRated(); }} />}
       <h3 className="vt-h3">Gli assaggi</h3>
       {list == null ? <p className="vt-muted">Carico…</p> : !list.length ? <p className="vt-muted">Nessun assaggio ancora: il primo è tuo!</p> : (
@@ -353,6 +347,7 @@ function Taste({ beer, onRated }: { beer: Row; onRated: () => void }) {
           ))}
         </div>
       )}
+      {onNext && <button className="vt-cta ghost" onClick={onNext}>Cosa ci mangio? <ArrowRight size={18} /></button>}
     </>
   );
 }
