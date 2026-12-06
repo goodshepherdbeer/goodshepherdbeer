@@ -17,7 +17,7 @@ import { ShareBeer } from "../components/ShareBeer";
 import { DeleteDialog } from "../components/DeleteDialog";
 import { BrewDay } from "./BrewDay";
 import { RecipeOverview } from "./RecipeOverview";
-import { ShowcaseBox } from "../components/ShowcaseBox";
+import { ShowcaseToggle } from "../components/ShowcaseBox";
 import { createBatchFromRecipe } from "../newBatch";
 import { RecipeWater } from "./Water";
 import { buildProcedure } from "../procedure";
@@ -116,6 +116,7 @@ export function RecipeDetail() {
             <ShareBeer recipe={recipe} />
             {isAdmin && (
               <>
+                <ShowcaseToggle recipe={recipe} onSaved={setRecipe} />
                 <button type="button" title="Modifica la scheda" aria-label="Modifica" onClick={() => { setTab("scheda"); setEditScheda(true); }}><Pencil size={18} /></button>
                 <button type="button" title="Duplica la ricetta" aria-label="Duplica" onClick={duplicate}><Copy size={18} /></button>
                 <button type="button" className="danger" title="Elimina la ricetta" aria-label="Elimina" onClick={() => setDeleting(true)}><Trash2 size={18} /></button>
@@ -149,7 +150,6 @@ export function RecipeDetail() {
         ) : (
           <>
             <RecipeOverview recipe={recipe} />
-            <ShowcaseBox recipe={recipe} canEdit={isAdmin} onSaved={setRecipe} />
             {isAdmin && (
               <div style={{ marginTop: 16 }}>
                 <button className="btn full-w" onClick={async () => {

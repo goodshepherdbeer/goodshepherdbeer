@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.354", date: "06/12/2026 14:35", text: "Vetrina più semplice: nella ricetta, in alto accanto a modifica, duplica ed elimina, c'è l'icona per mostrarla in vetrina (colorata quando è accesa); in Impostazioni → Vetrina solo il pulsante per aprirla. Niente più QR nell'app." },
   { version: "0.353", date: "06/12/2026 14:27", text: "Torna l'avviso «È disponibile una nuova versione – Aggiorna», che dalla 0.351 non compariva più." },
   { version: "0.352", date: "06/12/2026 14:22", text: "Impostazioni → Vetrina: link e QR della vetrina, tutte le birre da accendere con foto e QR per l'etichetta, e un interruttore per aprire o chiudere gli assaggi dei clienti." },
   { version: "0.351", date: "06/12/2026 14:11", text: "Nuova vetrina per i clienti (pagina /birre): nella scheda della ricetta accendi «In vetrina», metti una foto e scarica il QR da stampare sull'etichetta. I clienti vedono la birra, cosa mangiarci e lasciano il loro assaggio col nome; li trovate in Degustazioni → Clienti." },

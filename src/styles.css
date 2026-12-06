@@ -2842,19 +2842,9 @@ details > summary { color: var(--teal); }
 .mention-pick button > span:last-child { line-height: 1.25; }
 .mention-pick button > span:last-child .small { display: block; }
 
-/* ---------- ricetta → «In vetrina» (vetrina per i clienti) ---------- */
-.showcase-box { margin-top: 16px; padding: 14px; background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--r);
-  outline: 1.2px dashed color-mix(in srgb, var(--stitch) 45%, transparent); outline-offset: -5px; }
-.showcase-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--teal); }
-.showcase-head strong { font-family: var(--title); font-weight: 400; font-size: 1.15rem; color: var(--text); }
-.showcase-head .switch { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text); cursor: pointer; }
-.showcase-head .switch input { width: 20px; height: 20px; accent-color: var(--teal); }
-.showcase-body { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; margin-top: 10px; }
-.showcase-qr { width: 150px; height: 150px; border-radius: var(--r); border: 1.5px dashed var(--line-strong); background: #fff; }
-.showcase-actions { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 170px; }
-.showcase-actions .btn { justify-content: flex-start; }
-.showcase-photo { width: 96px; height: 96px; object-fit: cover; border-radius: 50%; outline: 1.5px dashed var(--stitch); outline-offset: 3px; }
-.showcase-url { flex-basis: 100%; word-break: break-all; margin: 0; }
+/* ---------- ricetta → icona «Mostra in vetrina» ---------- */
+.head-icons button.showcase-toggle { color: var(--muted); }
+.head-icons button.showcase-toggle.on { color: #fff; border-color: transparent; background: linear-gradient(45deg, var(--gold), var(--magenta) 55%, var(--violet)); }
 /* assaggi dei clienti (Degustazioni → Clienti) */
 .ct-avg { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
 .ct-avg-item { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--surface); border: 1.5px dashed var(--line-strong); border-radius: var(--r); }
@@ -2864,5 +2854,3 @@ details > summary { color: var(--teal); }
 .ct-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ct-head .icon { margin-left: auto; }
 .ct-notes { margin: 6px 0 0; }
-.showcase-list { display: flex; flex-direction: column; gap: 10px; }
-.showcase-list .showcase-box { margin-top: 0; }

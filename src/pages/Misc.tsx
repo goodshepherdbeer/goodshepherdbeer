@@ -372,7 +372,7 @@ export function Settings() {
           </>
         );
       })()}
-      {tab === "vetrina" && <VetrinaSettings canEdit={isAdmin} />}
+      {tab === "vetrina" && <VetrinaSettings />}
       {tab === "tappi" && <><CapsToggle canEdit={isAdmin} />{capsOn && <CapColorsSettings canEdit={isAdmin} />}</>}
       {tab === "utenti" && (
         <div className="panel">
