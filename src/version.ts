@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.362", date: "06/12/2026 15:43", text: "Vetrina rinnovata: nella pagina iniziale le nostre bottiglie in primo piano, icone disegnate al posto delle emoji, schede più pulite e moderne." },
   { version: "0.361", date: "06/12/2026 15:35", text: "Produzione: le birre sono ordinate dall'ultimo batch, contando anche la data di degustazione (la più recente in cima)." },
   { version: "0.360", date: "06/12/2026 15:33", text: "Nuovo stile «Pale Ale» (prima veniva scambiato per APA americana): scheda stile, descrizione, abbinamenti e birre famose ora sono quelli giusti." },
   { version: "0.359", date: "06/12/2026 15:28", text: "Vetrina: ogni birra è presentata con la nostra bottiglia con l'etichetta Good Shepherd Beer, con il nome della birra sotto." },

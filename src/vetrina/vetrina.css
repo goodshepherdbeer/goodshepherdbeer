@@ -12,7 +12,7 @@ body { margin: 0; }
 .vt-hero { position: relative; overflow: hidden; min-height: 340px; display: grid; place-items: end center; text-align: center; }
 .vt-hero-scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; filter: saturate(1.05); }
 .vt-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(244, 236, 216, 0) 30%, rgba(244, 236, 216, .92) 88%); }
-.vt-hero-in { position: relative; z-index: 1; padding: 0 16px 18px; }
+.vt-hero-in { position: relative; z-index: 1; padding: 0 16px 40px; }
 .vt-badge { width: 104px; height: 104px; border-radius: 50%; border: 4px solid var(--surface); outline: 2px dashed var(--stitch); outline-offset: 3px; box-shadow: 0 8px 22px rgba(40, 40, 10, .28); object-fit: cover; background: var(--surface); }
 .vt-hero h1 { font-family: var(--title); font-weight: 400; font-size: clamp(2rem, 9vw, 3rem); margin: 10px 0 2px; color: var(--text); letter-spacing: .01em; }
 
@@ -21,9 +21,9 @@ body { margin: 0; }
 .vt-card {
   position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px;
   padding: 14px 10px 12px; text-decoration: none; color: var(--text); background: var(--surface);
-  border: 2px solid color-mix(in srgb, var(--c) 70%, var(--line-strong)); border-radius: var(--r-lg);
-  outline: 1.6px dashed color-mix(in srgb, var(--c) 75%, transparent); outline-offset: -7px;
-  box-shadow: 0 6px 18px rgba(60, 50, 10, .1); transition: transform .15s;
+  border: 1.5px solid var(--line); border-top: 5px solid var(--c); border-radius: var(--r-lg);
+  outline: 1.2px dashed color-mix(in srgb, var(--c) 40%, transparent); outline-offset: -7px;
+  box-shadow: 0 12px 28px -16px rgba(60, 50, 10, .45); transition: transform .15s;
 }
 .vt-card:active { transform: scale(.97); }
 .vt-card .vt-art { margin: -4px 0 6px; }
@@ -57,9 +57,10 @@ body { margin: 0; }
 /* le tre sezioni */
 .vt-tabs { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px 12px;
   background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-.vt-tabs button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 4px; border-radius: var(--r); border: 1.5px solid transparent;
+.vt-tabs button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 4px; border-radius: var(--r); border: 1.5px solid transparent;
   background: none; color: var(--muted); font: inherit; font-weight: 600; font-size: .88rem; cursor: pointer; }
-.vt-tabs button span { font-size: 1.3rem; }
+.vt-tabs button svg { color: var(--c); }
+.vt-tabs button:not(.on) svg { color: var(--muted); }
 .vt-tabs button.on { color: var(--text); background: var(--surface); border-color: color-mix(in srgb, var(--c) 70%, var(--line-strong)); outline: 1.4px dashed color-mix(in srgb, var(--c) 70%, transparent); outline-offset: -5px; }
 
 /* la birra: numeri grandi, una frase, le note */
@@ -76,7 +77,7 @@ body { margin: 0; }
 .vt-note { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--r);
   outline: 1.2px dashed color-mix(in srgb, var(--stitch) 45%, transparent); outline-offset: -5px; font-weight: 600; font-size: .95rem; }
 .vt-note small { display: block; font-weight: 500; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-.vt-note-i { font-size: 1.5rem; }
+.vt-note-i { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: var(--r); color: var(--c, var(--teal)); background: color-mix(in srgb, var(--c, var(--teal)) 14%, var(--surface)); }
 .vt-story { margin: 16px 0 0; background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--r); padding: 12px 14px; }
 .vt-story summary { cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 6px; color: var(--teal); }
 .vt-story p { margin: 10px 0 0; line-height: 1.5; }
@@ -86,11 +87,9 @@ body { margin: 0; }
 .vt-course h3 { font-family: var(--title); font-weight: 400; font-size: 1.25rem; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
 .vt-course h3::before { content: ""; width: 22px; height: 4px; border-radius: 2px; background: var(--k); }
 .vt-dishes { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 10px; margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
-.vt-dish { flex: 0 0 168px; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 14px 10px 10px;
+.vt-dish { flex: 0 0 168px; scroll-snap-align: start; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 4px; padding: 16px 14px 12px; border-top-width: 6px !important;
   background: var(--surface); border: 2px solid color-mix(in srgb, var(--k) 60%, var(--line-strong)); border-radius: var(--r-lg); color: var(--text); text-decoration: none;
   outline: 1.4px dashed color-mix(in srgb, var(--k) 65%, transparent); outline-offset: -6px; }
-.vt-dish-em { width: 76px; height: 76px; display: grid; place-items: center; font-size: 2.6rem; border-radius: 50%; background: color-mix(in srgb, var(--k) 16%, var(--surface));
-  outline: 1.6px dashed color-mix(in srgb, var(--k) 70%, transparent); outline-offset: 3px; margin-bottom: 6px; }
 .vt-dish strong { font-size: .98rem; line-height: 1.2; }
 .vt-dish small { font-size: .78rem; color: var(--muted); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .vt-dish-go { margin-top: auto; padding-top: 6px; font-weight: 700; font-size: .82rem; color: var(--k); }
@@ -117,23 +116,38 @@ body { margin: 0; }
 .vt-foot img { width: 44px; height: 44px; border-radius: 50%; }
 .vt-foot em { font-family: var(--script); font-style: normal; font-size: 1.1rem; color: var(--teal); }
 
-/* pagina iniziale: tre pulsanti grandi */
-.vt-big { display: flex; flex-direction: column; gap: 14px; margin-top: 6px; }
-.vt-big-btn { display: flex; align-items: center; gap: 14px; padding: 16px 16px; text-decoration: none; color: var(--text); background: var(--surface);
-  border: 2px solid color-mix(in srgb, var(--c) 70%, var(--line-strong)); border-radius: var(--r-lg);
-  outline: 1.6px dashed color-mix(in srgb, var(--c) 75%, transparent); outline-offset: -7px; box-shadow: 0 6px 18px rgba(60, 50, 10, .1); }
-.vt-big-btn:active { transform: scale(.98); }
-.vt-big-btn > svg { margin-left: auto; color: var(--c); flex: none; }
-.vt-big-em { width: 64px; height: 64px; flex: none; display: grid; place-items: center; font-size: 2.2rem; border-radius: 50%;
-  background: color-mix(in srgb, var(--c) 18%, var(--surface)); outline: 1.6px dashed color-mix(in srgb, var(--c) 70%, transparent); outline-offset: 3px; }
-.vt-big-txt { display: flex; flex-direction: column; }
-.vt-big-txt strong { font-family: var(--title); font-weight: 400; font-size: 1.45rem; line-height: 1.1; }
-.vt-big-txt small { font-family: var(--script); font-size: 1.2rem; color: var(--c); }
+/* pagina iniziale: la vetrina con le bottiglie + due riquadri */
+.vt-feature { position: relative; display: flex; align-items: stretch; min-height: 230px; margin-top: -26px; z-index: 2; overflow: hidden; text-decoration: none; color: #fffaf0;
+  border-radius: var(--r-lg); background: linear-gradient(135deg, #3d4a1c 0%, #55662a 60%, #6f8f2a 100%);
+  box-shadow: 0 18px 40px -14px rgba(40, 50, 10, .55); outline: 1.4px dashed rgba(255, 250, 240, .35); outline-offset: -8px; }
+.vt-feature::after { content: ""; position: absolute; right: -60px; top: 50%; width: 300px; height: 300px; transform: translateY(-50%); border-radius: 50%;
+  background: radial-gradient(circle, rgba(232, 178, 40, .55) 0, rgba(232, 178, 40, 0) 65%); }
+.vt-feature-txt { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 22px 0 22px 22px; flex: 1; min-width: 0; }
+.vt-feature-txt small { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #e8c766; }
+.vt-feature-txt strong { font-family: var(--title); font-weight: 400; font-size: 1.8rem; line-height: 1.05; }
+.vt-feature-txt em { font-family: var(--script); font-style: normal; font-size: 1.3rem; color: #d9e6b0; }
+.vt-feature-go { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 14px; padding: 9px 14px; border-radius: var(--r);
+  background: #fffaf0; color: #3d4a1c; font-weight: 700; font-size: .92rem; }
+.vt-feature-bottles { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: center; padding: 14px 14px 0 0; flex: none; }
+.vt-feature-bottles img { height: 205px; width: auto; display: block; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .4)); }
+.vt-feature-bottles img + img { margin-left: -30px; }
+.vt-feature-bottles img:nth-child(2) { height: 180px; }
+.vt-feature-bottles img:nth-child(3) { height: 160px; }
+.vt-feature:active, .vt-tile:active { transform: scale(.985); }
+.vt-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.vt-tile { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 16px 14px 18px; text-decoration: none; color: var(--text); background: var(--surface);
+  border: 1.5px solid var(--line); border-radius: var(--r-lg); box-shadow: 0 10px 26px -14px rgba(60, 50, 10, .35); }
+.vt-tile strong { font-family: var(--title); font-weight: 400; font-size: 1.25rem; line-height: 1.1; margin-top: 14px; }
+.vt-tile small { font-size: .85rem; color: var(--muted); }
+.vt-tile-go { position: absolute; top: 18px; right: 14px; color: var(--c); }
+/* icone disegnate dentro un quadrotto colorato */
+.vt-ico { width: 46px; height: 46px; flex: none; display: grid; place-items: center; border-radius: var(--r); color: #fffaf0; background: var(--c);
+  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--c) 80%, #000); }
+.vt-ico.big { width: 56px; height: 56px; margin-bottom: 6px; }
 
 /* testata delle sezioni */
 .vt-sec-head { position: relative; display: flex; flex-direction: column; align-items: center; padding: 22px 16px 16px; background: color-mix(in srgb, var(--c) 12%, var(--bg)); }
 .vt-sec-head .vt-back { padding: 7px 9px; }
-.vt-sec-em { font-size: 2.4rem; }
 .vt-sec-head h1 { font-family: var(--title); font-weight: 400; font-size: 1.9rem; margin: 2px 0 0; }
 .vt-center { text-align: center; margin-top: 4px; }
 .vt-sel-name { margin: 18px 0 0; color: var(--text); }
@@ -154,3 +168,5 @@ a.vt-cta { text-decoration: none; box-sizing: border-box; }
 /* la nostra bottiglia con l'etichetta (finché non c'è la foto della birra) */
 .vt-bottle img { position: relative; display: block; max-width: none; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(50, 35, 10, .25)); }
 .vt-bottle::before { inset: 22% 10% 4%; }
+
+@media (min-width: 600px) { .vt-feature { min-height: 280px; } .vt-feature-bottles img { height: 250px; } .vt-feature-txt strong { font-size: 2.3rem; } }
