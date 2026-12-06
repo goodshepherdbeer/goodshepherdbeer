@@ -182,3 +182,5 @@ body { margin: 0; background: #f6f2e9; }
 .vt-dish { border: 0; border-top: 4px solid var(--k); box-shadow: 0 10px 22px -16px rgba(40, 30, 10, .5); }
 .vt-tabs button.on { border-bottom-color: var(--c); }
 .vt-pick.on { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); background: color-mix(in srgb, var(--c) 16%, var(--card)); }
+.vt-tile { min-height: 120px; padding-top: 44px; }
+.vt-tile strong { margin-top: auto; }

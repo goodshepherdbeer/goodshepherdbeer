@@ -63,7 +63,7 @@ export function Vetrina() {
 
 const SECTIONS: [string, string, string][] = [
   ["birre", "Le nostre birre", "Scoprile una per una"],
-  ["degustazioni", "Degustazioni", "Dacci il tuo voto"],
+  ["degustazioni", "Degustazioni", "Dicci com'è"],
   ["abbinamenti", "Abbinamenti", "Cosa mangiarci"],
 ];
 
@@ -81,7 +81,7 @@ function Home({ beers }: { beers: Row[] | null }) {
       <main className="vt-main">
         <a href="#birre" className="vt-feature" style={{ ["--c" as string]: ACC[0] }}>
           <span className="vt-feature-txt">
-            <small>01 · In vetrina</small>
+            <small>In vetrina</small>
             <strong>{l0}</strong>
             <em>{s0}</em>
             <span className="vt-feature-go">Scoprile <ArrowRight size={16} /></span>
@@ -93,7 +93,6 @@ function Home({ beers }: { beers: Row[] | null }) {
         <nav className="vt-duo">
           {SECTIONS.slice(1).map(([k, l, sub], i) => (
             <a key={k} href={`#${k}`} className="vt-tile" style={{ ["--c" as string]: ACC[i + 1] }}>
-              <span className="vt-num">0{i + 2}</span>
               <strong>{l}</strong>
               <small>{sub}</small>
               <ArrowRight className="vt-tile-go" size={18} />
