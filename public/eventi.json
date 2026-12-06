@@ -1,5 +1,5 @@
 {
-  "aggiornato": "2026-12-05",
+  "aggiornato": "2026-12-06",
   "nota": "Eventi a tema birra in Umbria e Centro Italia, aggiornati ogni giorno in automatico.",
   "eventi": [
     {
@@ -111,6 +111,17 @@
       "regione": "Toscana",
       "descrizione": "Festa della birra molisana con Cantaloop, Kashmir e Venafro Brewing Company, dalle Bitter alle Doppel Bock, con specialità regionali in cucina.",
       "link": "https://www.pintamedicea.com/birra/evento/archea-festa-birra-molise-birrifici-2026/"
+    },
+    {
+      "titolo": "Tap takeover Birra Nursia al Beericcio di Spello",
+      "tipo": "degustazione",
+      "dal": "2026-12-11",
+      "al": null,
+      "quando": "venerdì 11 dicembre",
+      "dove": "Il Beericcio Shop & Food, Spello",
+      "regione": "Umbria",
+      "descrizione": "Il birraio Dom Agostino e lo staff del birrificio di Norcia portano alla spina Blonde, Tripel ed Extra, abbinate a tre piatti con formaggi d’abbazia. Degustazione guidata 30 €, prenotazione al 338 9784455.",
+      "link": "https://www.instagram.com/p/DgYS27ABmzC/"
     },
     {
       "titolo": "Christmas Beers 2026 – premiazione Unionbirrai",
@@ -356,6 +367,14 @@
     }
   ],
   "storico": [
+    {
+      "data": "2026-12-06",
+      "aggiunti": [
+        "Tap takeover Birra Nursia al Beericcio di Spello"
+      ],
+      "aggiornati": [],
+      "tolti": []
+    },
     {
       "data": "2026-12-05",
       "aggiunti": [
