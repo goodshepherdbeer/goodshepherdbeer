@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.347", date: "06/12/2026 09:36", text: "Chat: scrivi @ per chiamare un socio o @tutti per tutto il gruppo; chi viene chiamato riceve una notifica «ti ha menzionato» e vede il messaggio evidenziato." },
   { version: "0.346", date: "05/12/2026 21:45", text: "Home: al massimo 5 eventi (sia nelle novità sia negli eventi del mese); tutti gli altri in Attività → Eventi." },
   { version: "0.345", date: "05/12/2026 21:35", text: "Ricetta → Ingredienti: icone e totali di Malti, Luppoli e Lieviti non escono più dal bordo; tolta la cornice in più intorno ai gruppi, ogni ingrediente è una casella cucita nel colore della sua categoria." },
   { version: "0.344", date: "05/12/2026 21:20", text: "Foto dell'utente in alto: tolto il tratteggio intorno." },

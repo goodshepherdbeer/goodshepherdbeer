@@ -38,6 +38,38 @@ function ChatImage({ path }: { path: string }) {
   );
 }
 
+// ---------- menzioni: «@Nome» avvisa quella persona, «@tutti» avvisa tutto il gruppo ----------
+type Person = { id: string; display_name: string };
+const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** Espressione che trova «@tutti» e «@Nome» dei soci (prima i nomi più lunghi, così «@Gian Luca» vince su «@Gian»). */
+function mentionRe(people: Person[]) {
+  const names = ["tutti", ...people.map((p) => p.display_name).filter(Boolean)].sort((a, b) => b.length - a.length).map(esc);
+  return new RegExp(`(?<![\\p{L}\\p{N}])@(${names.join("|")})(?![\\p{L}\\p{N}])`, "giu");
+}
+function mentionsIn(body: string, people: Person[]): { all: boolean; ids: string[] } {
+  const ids = new Set<string>(); let all = false;
+  for (const m of body.matchAll(mentionRe(people))) {
+    const n = m[1].toLowerCase();
+    if (n === "tutti") all = true;
+    else { const p = people.find((x) => x.display_name.toLowerCase() === n); if (p) ids.add(p.id); }
+  }
+  return { all, ids: [...ids] };
+}
+/** Testo del messaggio con le menzioni evidenziate. */
+function Body({ text, people, me }: { text: string; people: Person[]; me?: string }) {
+  const parts: React.ReactNode[] = []; let last = 0;
+  for (const m of text.matchAll(mentionRe(people))) {
+    const i = m.index ?? 0;
+    if (i > last) parts.push(text.slice(last, i));
+    const n = m[1].toLowerCase();
+    const toMe = n === "tutti" || people.find((x) => x.display_name.toLowerCase() === n)?.id === me;
+    parts.push(<span key={i} className={"mention" + (toMe ? " to-me" : "")}>{m[0]}</span>);
+    last = i + m[0].length;
+  }
+  parts.push(text.slice(last));
+  return <div className="pre">{parts}</div>;
+}
+
 interface PollData { poll: Row; options: Row[]; votes: Row[] }
 
 function PollCard({ data, me, reload }: { data: PollData; me?: string; reload: () => void }) {
@@ -138,7 +170,10 @@ function NewPoll({ onClose, onCreate }: { onClose: () => void; onCreate: (q: str
 
 /** Chat in tempo reale, con foto e sondaggi. Senza recipeId/batchId è la chat generale. */
 export function ChatPanel({ recipeId, batchId }: Props) {
-  const { session, nameOf, isAdmin } = useAuth();
+  const { session, nameOf, isAdmin, profiles } = useAuth();
+  const people = profiles as Person[];
+  const taRef = useRef<HTMLTextAreaElement>(null);
+  const [pick, setPick] = useState<{ q: string; at: number } | null>(null);
   const [msgs, setMsgs] = useState<Row[]>([]);
   const [polls, setPolls] = useState<Record<string, PollData>>({});
   const [text, setText] = useState("");
@@ -202,7 +237,14 @@ export function ChatPanel({ recipeId, batchId }: Props) {
     const { data, error } = await supabase.from("messages").insert({ recipe_id: recipeId ?? null, batch_id: batchId ?? null, ...row }).select().single();
     if (error) throw error;
     setMsgs((prev) => (prev.some((x) => x.id === data.id) ? prev : [...prev, data]));
-    notify({ title: "💬 {chi} in chat", body: String(row.body ?? "").slice(0, 140), url: batchId ? `/batch/${batchId}` : recipeId ? `/ricette/${recipeId}` : "/chat" });
+    const body = String(row.body ?? "").slice(0, 140);
+    const url = batchId ? `/batch/${batchId}` : recipeId ? `/ricette/${recipeId}` : "/chat";
+    const men = mentionsIn(String(row.body ?? ""), people);
+    if (men.all) notify({ title: "📣 {chi} chiama tutti", body, url });
+    else if (men.ids.length) {
+      notify({ title: "📣 {chi} ti ha menzionato", body, url, to: men.ids });
+      notify({ title: "💬 {chi} in chat", body, url, to: people.map((p) => p.id).filter((id) => id !== me && !men.ids.includes(id)) });
+    } else notify({ title: "💬 {chi} in chat", body, url });
     return data as Row;
   };
 
@@ -211,7 +253,7 @@ export function ChatPanel({ recipeId, batchId }: Props) {
     const body = text.trim();
     if (!body) return;
     setError("");
-    try { await post({ body }); setText(""); } catch (err) { setError(errMsg(err)); }
+    try { await post({ body }); setText(""); setPick(null); } catch (err) { setError(errMsg(err)); }
   };
 
   const sendPhoto = async (files: FileList | null) => {
@@ -257,6 +299,26 @@ export function ChatPanel({ recipeId, batchId }: Props) {
     setMsgs((prev) => prev.filter((x) => x.id !== m.id));
   };
 
+  const isForMe = (b: string) => { const x = mentionsIn(b, people); return x.all || (!!me && x.ids.includes(me)); };
+  // elenco dei soci quando si scrive «@»
+  const watchAt = (el: HTMLTextAreaElement) => {
+    const before = el.value.slice(0, el.selectionStart ?? el.value.length);
+    const m = /(^|\s)@([^\s@]{0,20})$/u.exec(before);
+    setPick(m ? { q: m[2].toLowerCase(), at: before.length - m[2].length - 1 } : null);
+  };
+  const choices = pick
+    ? [{ id: "tutti", name: "tutti" }, ...people.filter((p) => p.id !== me && p.display_name).map((p) => ({ id: p.id, name: p.display_name }))]
+        .filter((c) => c.name.toLowerCase().startsWith(pick.q) || c.name.toLowerCase().includes(" " + pick.q)).slice(0, 8)
+    : [];
+  const choose = (name: string) => {
+    if (!pick) return;
+    const end = pick.at + 1 + pick.q.length;
+    const next = text.slice(0, pick.at) + "@" + name + " " + text.slice(end);
+    setText(next); setPick(null);
+    const pos = pick.at + name.length + 2;
+    window.setTimeout(() => { const t = taRef.current; if (t) { t.focus(); t.setSelectionRange(pos, pos); } }, 0);
+  };
+
   return (
     <div className="chat">
       <div className="chat-msgs" ref={listRef} onLoadCapture={() => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight; }}>
@@ -264,14 +326,14 @@ export function ChatPanel({ recipeId, batchId }: Props) {
         {msgs.map((m) => {
           const poll = polls[m.id];
           return (
-            <div key={m.id} className={"msg" + (m.user_id === me ? " mine" : "") + (poll ? " has-poll" : "")}>
+            <div key={m.id} className={"msg" + (m.user_id === me ? " mine" : "") + (poll ? " has-poll" : "") + (m.user_id !== me && isForMe(String(m.body ?? "")) ? " for-me" : "")}>
               <div className="msg-head">
                 <UserAvatar id={m.user_id} size={22} /> <strong>{nameOf(m.user_id)}</strong> <span className="muted small">{dateTime(m.created_at)}</span>
                 {(m.user_id === me || isAdmin) && <button className="icon tiny" onClick={() => remove(m)}>✕</button>}
               </div>
               {m.image_path && <ChatImage path={m.image_path} />}
               {poll ? <PollCard data={poll} me={me} reload={() => loadPolls()} />
-                : !(m.image_path && m.body === "📷 Foto") && <div className="pre">{m.body}</div>}
+                : !(m.image_path && m.body === "📷 Foto") && <Body text={String(m.body ?? "")} people={people} me={me} />}
             </div>
           );
         })}
@@ -283,11 +345,31 @@ export function ChatPanel({ recipeId, batchId }: Props) {
           <button type="button" className="chat-tool" title="Crea un sondaggio" onClick={() => setPollOpen(true)}><BarChart3 size={20} /></button>
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => sendPhoto(e.target.files)} />
         </div>
-        <textarea
-          rows={2} value={text} placeholder={sending ? "Invio la foto…" : "Scrivi… (Invio per mandare, Shift+Invio per andare a capo)"}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(e); } }}
-        />
+        <div className="chat-input">
+          {pick && choices.length > 0 && (
+            <ul className="mention-pick" role="listbox">
+              {choices.map((c) => (
+                <li key={c.id}>
+                  <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => choose(c.name)}>
+                    {c.id === "tutti" ? <span className="mention-all">📣</span> : <UserAvatar id={c.id} size={26} />}
+                    <span>{c.id === "tutti" ? <><strong>tutti</strong> <span className="muted small">avvisa tutto il gruppo</span></> : c.name}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <textarea
+            ref={taRef} rows={2} value={text} placeholder={sending ? "Invio la foto…" : "Scrivi… (@ per chiamare qualcuno)"}
+            onChange={(e) => { setText(e.target.value); watchAt(e.target); }}
+            onSelect={(e) => watchAt(e.currentTarget)}
+            onBlur={() => window.setTimeout(() => setPick(null), 150)}
+            onKeyDown={(e) => {
+              if (pick && choices.length && (e.key === "Enter" || e.key === "Tab")) { e.preventDefault(); choose(choices[0].name); return; }
+              if (e.key === "Escape") { setPick(null); return; }
+              if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(e); }
+            }}
+          />
+        </div>
         <button className="btn primary" disabled={sending}>Invia</button>
       </form>
       {error && <p className="error">{error}</p>}

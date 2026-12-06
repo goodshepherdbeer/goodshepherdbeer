@@ -2820,3 +2820,24 @@ details > summary { color: var(--teal); }
 .ing-tile { background: color-mix(in srgb, var(--c) 6%, var(--surface)); border: 1.5px solid color-mix(in srgb, var(--c) 35%, var(--line-strong)) !important;
   border-left-width: 1.5px !important; border-radius: var(--r-lg); outline: 1.2px dashed color-mix(in srgb, var(--c) 50%, transparent); outline-offset: -5px; padding: 12px 14px; }
 .ing-tile-ico { border-radius: 10px; }
+
+/* ---------- menzioni in chat: «@Nome» e «@tutti» ---------- */
+.chat-input { position: relative; flex: 1; min-width: 0; display: flex; }
+.chat-input textarea { flex: 1; width: 100%; }
+.mention { font-weight: 700; color: var(--teal); background: color-mix(in srgb, var(--teal) 12%, transparent); border-radius: 5px; padding: 0 3px; }
+.mention.to-me { color: var(--magenta); background: color-mix(in srgb, var(--magenta) 14%, transparent); }
+.msg.for-me { border-color: var(--magenta); outline: 1.6px dashed color-mix(in srgb, var(--magenta) 70%, transparent); }
+.mention-pick {
+  position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 30; list-style: none; margin: 0; padding: 6px;
+  background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--r);
+  outline: 1.2px dashed color-mix(in srgb, var(--stitch) 45%, transparent); outline-offset: -5px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .18); max-height: 260px; overflow-y: auto;
+}
+.mention-pick button {
+  width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 0; background: none; color: var(--text);
+  border-radius: 9px; cursor: pointer; text-align: left; font: inherit;
+}
+.mention-pick button:hover, .mention-pick li:first-child button { background: color-mix(in srgb, var(--hop) 14%, transparent); }
+.mention-all { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--gold) 25%, var(--surface)); font-size: .9rem; }
+.mention-pick button > span:last-child { line-height: 1.25; }
+.mention-pick button > span:last-child .small { display: block; }
