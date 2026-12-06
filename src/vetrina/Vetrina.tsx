@@ -80,11 +80,8 @@ function Home({ beers }: { beers: Row[] | null }) {
         <a href="#degustazioni" className="vt-patch" aria-label="Degustazioni">
           <img src={IMG("btn-degustazioni.webp")} alt="Degustazioni" />
         </a>
-        <a href="#abbinamenti" className="vt-tile vt-tile-abbinamenti vt-tile-wide" style={{ ["--c" as string]: ACC[2] }}>
-          <span className="vt-tile-art vt-food-art" aria-hidden="true"><i>🧀</i><i>🍝</i><i>🥩</i></span>
-          <strong>{SECTIONS[2][1]}</strong>
-          <small>{SECTIONS[2][2]}</small>
-          <ArrowRight className="vt-tile-go" size={18} />
+        <a href="#abbinamenti" className="vt-patch" aria-label="Abbinamenti">
+          <img src={IMG("btn-abbinamenti.webp")} alt="Abbinamenti" />
         </a>
       </main>
     </>
@@ -92,14 +89,17 @@ function Home({ beers }: { beers: Row[] | null }) {
 }
 
 /** Testata delle sezioni: torna alla pagina iniziale. */
+/** Colori dei bordi a corda delle tre toppe. */
+const PATCH_C: Record<string, string> = { birre: "#6f9a2a", degustazioni: "#8a2236", abbinamenti: "#2f5c94" };
+
 function SectionHead({ k }: { k: string }) {
   const i = SECTIONS.findIndex((x) => x[0] === k);
   const [, l, sub] = SECTIONS[i];
   return (
     <>
-      <header className="vt-sec-title" style={{ ["--c" as string]: ACC[i] }}>
+      <header className="vt-sec-title" style={{ ["--c" as string]: PATCH_C[k] }}>
         <a className="vt-back-inline" href="#" aria-label="Pagina iniziale"><ArrowLeft size={18} /> Home</a>
-        <h1>{l}</h1>
+        <h1 className="vt-sec-patch"><img src={IMG(`btn-${k}.webp`)} alt={l} /></h1>
         <p className="vt-sub">{sub}</p>
       </header>
     </>

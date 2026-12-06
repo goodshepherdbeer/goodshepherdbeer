@@ -261,3 +261,96 @@ body { margin: 0; background: #f6f2e9; }
 .vt-patch + .vt-patch { margin-top: 10px; }
 .vt-tile-wide { margin-top: 12px; min-height: 120px; }
 .vt-main > .vt-patch:first-of-type { margin-top: 0; }
+
+/* =====================================================================
+   STILE RICAMATO: tutta la vetrina come le toppe (tela crema, bordi a corda, cuciture)
+   ===================================================================== */
+.vt {
+  --canvas: #f6eedb;
+  --rope: var(--c, #6f9a2a);
+  background-color: #efe5cc;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(120, 95, 50, .06) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(120, 95, 50, .05) 0 1px, transparent 1px 3px);
+}
+body { background: #efe5cc; }
+/* il «tessuto» delle schede */
+.vt-card, .vt-pick, .vt-dish, .vt-meters, .vt-facts, .vt-form, .vt-review, .vt-thanks, .vt-story, .vt-tabs, .vt-back, .vt-back-inline {
+  --rope: var(--c, #6f9a2a);
+  border: 5px solid transparent !important;
+  background:
+    repeating-linear-gradient(0deg, rgba(120, 95, 50, .05) 0 1px, transparent 1px 3px) padding-box,
+    linear-gradient(var(--canvas), var(--canvas)) padding-box,
+    repeating-linear-gradient(135deg, var(--rope) 0 3px, color-mix(in srgb, var(--rope) 60%, #fff) 3px 6px, color-mix(in srgb, var(--rope) 70%, #000) 6px 9px) border-box !important;
+  box-shadow: 0 8px 16px -10px rgba(50, 35, 10, .45) !important;
+  outline: 1.6px dashed color-mix(in srgb, var(--rope) 65%, transparent);
+  outline-offset: -10px;
+}
+.vt-back, .vt-back-inline { outline: 0; border-width: 3px !important; color: #2b3215; }
+/* schede delle birre: in alto un «pascolo» ricamato nel colore della birra */
+.vt-card { border-radius: 22px; padding: 18px 14px 16px; }
+.vt-card .vt-art { position: relative; }
+.vt-card .vt-art::after { content: ""; position: absolute; left: -30%; right: -30%; bottom: 6%; height: 28%; z-index: -1; border-radius: 50% 50% 0 0;
+  background: repeating-linear-gradient(160deg, color-mix(in srgb, var(--c) 55%, #6f9a2a) 0 3px, color-mix(in srgb, var(--c) 40%, #95b13c) 3px 6px); opacity: .55; }
+.vt-card .vt-art { isolation: isolate; }
+.vt-card strong { font-family: var(--script); font-weight: 700; font-size: 1.7rem; line-height: 1; color: #2b3215; }
+.vt-style { color: color-mix(in srgb, var(--c) 70%, #000); }
+.vt-card-foot { color: #5b5a3c; }
+/* titoli: corsivo ricamato come le toppe */
+.vt-beer-hero h1 { font-family: var(--script); font-weight: 700; font-size: clamp(2.8rem, 13vw, 3.8rem); color: #2b3215; text-shadow: 0 2px 0 rgba(255, 255, 255, .6); }
+.vt-form-title, .vt-sel-name, .vt-h2 { font-family: var(--script); font-weight: 700; font-size: 2rem; color: #2b3215; }
+.vt-h3 { color: color-mix(in srgb, var(--c, #6f9a2a) 70%, #000); border-bottom: 2px dashed color-mix(in srgb, var(--c, #6f9a2a) 45%, transparent); }
+.vt-course h3 { color: color-mix(in srgb, var(--k) 70%, #000); }
+/* testata della birra: una grande toppa */
+.vt-beer-hero { margin: 8px 10px 0; border-radius: 26px; border: 6px solid transparent;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--c) 30%, var(--canvas)) 0, var(--canvas) 85%) padding-box,
+    repeating-linear-gradient(135deg, var(--c) 0 3px, color-mix(in srgb, var(--c) 60%, #fff) 3px 6px, color-mix(in srgb, var(--c) 70%, #000) 6px 9px) border-box;
+  outline: 1.8px dashed color-mix(in srgb, var(--c) 70%, transparent); outline-offset: -12px; box-shadow: 0 12px 24px -14px rgba(50, 35, 10, .5); }
+/* linguette: una striscia ricamata */
+.vt-tabs { position: sticky; top: 4px; margin: 10px 10px 0; padding: 0 6px; border-radius: 16px; outline: 0; backdrop-filter: none; }
+.vt-tabs button { font-family: var(--script); font-weight: 700; font-size: 1.3rem; color: #6b6a4a; padding: 9px 4px 7px; }
+.vt-tabs button.on { color: #2b3215; border-bottom: 3px solid var(--c); }
+/* fasce e indicatori */
+.vt-facts { border-radius: 18px; }
+.vt-facts > div + div { border-left: 1.5px dashed color-mix(in srgb, var(--c) 50%, transparent); }
+.vt-meters { border-radius: 18px; padding: 8px 18px; }
+.vt-meter + .vt-meter { border-top: 1.5px dashed color-mix(in srgb, var(--c) 35%, transparent); }
+.vt-meter-bar i { height: 10px; border-radius: 5px; background: repeating-linear-gradient(135deg, rgba(0, 0, 0, .06) 0 2px, transparent 2px 4px), color-mix(in srgb, var(--c) 16%, #e8dcc0); }
+.vt-meter-bar i.on { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .25) 0 2px, transparent 2px 4px), var(--c); }
+.vt-sense div { border-bottom: 1.5px dashed color-mix(in srgb, var(--c) 35%, transparent); }
+.vt-sense { border-top: 1.5px dashed color-mix(in srgb, var(--c) 35%, transparent); }
+.vt-notes, .vt-note { border-color: color-mix(in srgb, var(--c) 35%, transparent) !important; border-style: dashed !important; }
+/* piatti: toppe piccole col colore della portata */
+.vt-dish { --rope: var(--k); border-radius: 18px; padding: 16px 16px 14px; }
+.vt-dish-em { font-size: 1.9rem; }
+.vt-dish-go { color: color-mix(in srgb, var(--k) 75%, #000); }
+/* scelta della birra */
+.vt-pick { border-radius: 18px; --rope: #c9b98f; outline: 0; }
+.vt-pick.on { --rope: var(--c); outline: 1.6px dashed color-mix(in srgb, var(--c) 65%, transparent); outline-offset: -10px; }
+.vt-pick span:last-child { font-family: var(--script); font-weight: 700; font-size: 1.2rem; }
+/* recensioni e modulo */
+.vt-reviews { gap: 10px; }
+.vt-review { --rope: #c9b98f; border-radius: 16px; padding: 12px 16px; outline: 0; }
+.vt-review p { font-family: var(--script); font-size: 1.3rem; color: #3e3b22; }
+.vt-form { border-radius: 20px; padding: 20px 18px; }
+.vt-thanks { --rope: #6f9a2a; color: #2b3215; border-radius: 18px; padding: 18px 20px; font-family: var(--script); font-size: 1.4rem; }
+.vt-story { border-radius: 16px; padding: 12px 16px; }
+/* pulsanti: toppa verde scuro con cucitura */
+.vt-cta { border-radius: 18px; border: 4px solid transparent;
+  background: linear-gradient(#3d4a1c, #3d4a1c) padding-box, repeating-linear-gradient(135deg, #6f9a2a 0 3px, #a9c45a 3px 6px, #3f5a14 6px 9px) border-box;
+  outline: 1.6px dashed rgba(255, 250, 230, .55); outline-offset: -9px; font-family: var(--script); font-weight: 700; font-size: 1.45rem; padding: 12px 16px; }
+.vt-cta.big { font-size: 1.55rem; }
+.vt-cta.ghost { color: #2b3215;
+  background: linear-gradient(var(--canvas), var(--canvas)) padding-box, repeating-linear-gradient(135deg, #6f9a2a 0 3px, #a9c45a 3px 6px, #3f5a14 6px 9px) border-box;
+  outline-color: rgba(60, 90, 20, .5); }
+/* titolo delle sezioni: la toppa */
+.vt-sec-title { text-align: center; padding-top: 10px; }
+.vt-sec-title .vt-back-inline { float: left; }
+.vt-sec-patch { clear: both; border: 0 !important; padding: 0 !important; margin: 10px 0 2px !important; }
+.vt-sec-patch img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 14px rgba(40, 40, 10, .28)); }
+.vt-sec-title .vt-sub { padding: 0; font-family: var(--script); font-size: 1.35rem; color: #5b5a3c; }
+/* piè di pagina */
+.vt-foot { border-top: 2px dashed rgba(111, 154, 42, .45); }
+.vt-foot em { font-family: var(--script); font-size: 1.15rem; color: #4f6d1d; }
+.vt-card .vt-art::after { left: 4%; right: 4%; bottom: 3%; height: 24%; border-radius: 100% 100% 0 0 / 100% 100% 0 0; opacity: .6; }
