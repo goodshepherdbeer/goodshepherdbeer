@@ -213,3 +213,26 @@ body { margin: 0; background: #f6f2e9; }
 .vt-picker.fit::before, .vt-picker.fit::after { display: none; }
 .vt-picker.fit .vt-pick { width: auto; min-width: 0; }
 .vt-picker.fit .vt-art { max-width: 100%; }
+
+/* riquadri della pagina iniziale più vivaci */
+.vt-tile { overflow: hidden; min-height: 150px; isolation: isolate;
+  background: radial-gradient(circle at 110% -10%, rgba(255, 255, 255, .28) 0, rgba(255, 255, 255, 0) 55%), linear-gradient(160deg, color-mix(in srgb, var(--c) 85%, #fff) 0, var(--c) 45%, color-mix(in srgb, var(--c) 78%, #000) 100%); }
+.vt-tile::after { content: ""; position: absolute; z-index: -1; width: 150px; height: 150px; right: -50px; bottom: -60px; border-radius: 50%; background: rgba(255, 255, 255, .1); }
+.vt-tile-art { position: absolute; z-index: -1; top: 10px; right: 8px; display: flex; pointer-events: none; }
+.vt-tile-art i { font-style: normal; display: block; }
+.vt-stars-art { gap: 1px; transform: rotate(-12deg); top: 18px; right: 30px; }
+.vt-stars-art i { color: #f2c94c; font-size: 1.35rem; text-shadow: 0 3px 6px rgba(0, 0, 0, .25); animation: vt-twinkle 2.4s ease-in-out infinite; }
+.vt-stars-art i:nth-child(2) { animation-delay: .2s; font-size: 1.55rem; }
+.vt-stars-art i:nth-child(3) { animation-delay: .4s; font-size: 1.8rem; }
+.vt-stars-art i:nth-child(4) { animation-delay: .6s; font-size: 1.55rem; }
+.vt-stars-art i:nth-child(5) { animation-delay: .8s; color: rgba(255, 255, 255, .45); }
+@keyframes vt-twinkle { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.12); } }
+.vt-food-art { top: 12px; right: 36px; }
+.vt-food-art i { font-size: 1.9rem; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .3)); animation: vt-bob 3s ease-in-out infinite; }
+.vt-food-art i:nth-child(1) { transform: rotate(-14deg); margin-right: -6px; }
+.vt-food-art i:nth-child(2) { font-size: 2.3rem; margin-top: -6px; animation-delay: .5s; position: relative; z-index: 1; }
+.vt-food-art i:nth-child(3) { margin-left: -6px; animation-delay: 1s; }
+@keyframes vt-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+.vt-tile .vt-tile-go { top: auto; bottom: 20px; right: 16px; transition: transform .2s; }
+.vt-tile:active .vt-tile-go { transform: translateX(4px); }
+@media (prefers-reduced-motion: reduce) { .vt-stars-art i, .vt-food-art i { animation: none; } }

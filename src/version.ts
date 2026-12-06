@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.371", date: "06/12/2026 16:46", text: "Vetrina: i riquadri Degustazioni e Abbinamenti della pagina iniziale sono più vivaci, con stelle e piatti che si muovono." },
   { version: "0.370", date: "06/12/2026 16:44", text: "Vetrina: in Abbinamenti e Degustazioni le birre da scegliere stanno tutte nella pagina, senza scorrere di lato." },
   { version: "0.369", date: "06/12/2026 16:28", text: "Vetrina: la scheda della birra ha una descrizione completa (lo stile, com'è nel bicchiere, al naso, in bocca, la nostra rispetto allo stile, a quali birre famose somiglia) e cinque indicatori (alcol, amaro, corpo, equilibrio, frizzantezza); tornano le iconcine dei piatti; titolo su una riga." },
   { version: "0.368", date: "06/12/2026 16:01", text: "Vetrina: tolti i numeri 01, 02, 03 dalla pagina iniziale; frasi più semplici." },
