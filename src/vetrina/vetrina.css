@@ -354,3 +354,15 @@ body { background: #efe5cc; }
 .vt-foot { border-top: 2px dashed rgba(111, 154, 42, .45); }
 .vt-foot em { font-family: var(--script); font-size: 1.15rem; color: #4f6d1d; }
 .vt-card .vt-art::after { left: 4%; right: 4%; bottom: 3%; height: 24%; border-radius: 100% 100% 0 0 / 100% 100% 0 0; opacity: .6; }
+/* collinetta ricamata dietro la bottiglia: una gobba vera, con le righe del punto */
+.vt-card .vt-art::after { left: -12%; right: -12%; bottom: 2%; height: 32%; border-radius: 0; opacity: 1;
+  background:
+    radial-gradient(60% 100% at 30% 100%, color-mix(in srgb, var(--c) 45%, #6f9a2a) 0 69%, transparent 70%),
+    radial-gradient(70% 90% at 78% 100%, color-mix(in srgb, var(--c) 30%, #95b13c) 0 69%, transparent 70%);
+  -webkit-mask: repeating-linear-gradient(160deg, #000 0 3px, rgba(0, 0, 0, .8) 3px 6px); mask: repeating-linear-gradient(160deg, #000 0 3px, rgba(0, 0, 0, .8) 3px 6px); }
+.vt-card { overflow: hidden; }
+.vt-sec-title .vt-sub { margin: 4px 0 6px; }
+.vt-card .vt-art::after { left: 8%; right: 8%; height: 30%;
+  background:
+    radial-gradient(42% 100% at 34% 100%, color-mix(in srgb, var(--c) 45%, #6f9a2a) 0 98%, transparent 100%),
+    radial-gradient(46% 78% at 72% 100%, color-mix(in srgb, var(--c) 30%, #95b13c) 0 98%, transparent 100%); }

@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.381", date: "06/12/2026 17:20", text: "Vetrina: nelle schede delle birre dietro la bottiglia ci sono due colline ricamate al posto della fascia piatta." },
   { version: "0.380", date: "06/12/2026 17:18", text: "Vetrina tutta in stile ricamato: toppa «Abbinamenti» in home, le toppe come titolo delle sezioni, sfondo di tela, schede, pulsanti e linguette con bordi a corda e cuciture, nomi delle birre in corsivo." },
   { version: "0.379", date: "06/12/2026 17:13", text: "Vetrina: in cima torna la banda ricamata stretta, al posto dell'intestazione grande con la pecora." },
   { version: "0.378", date: "06/12/2026 17:11", text: "Vetrina: anche il pulsante «Degustazioni» della pagina iniziale è una toppa ricamata." },
