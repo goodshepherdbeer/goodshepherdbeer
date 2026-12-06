@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.356", date: "06/12/2026 15:18", text: "Icona della vetrina nella ricetta: quando la birra è in vetrina compare una piccola spunta verde nell'angolo." },
   { version: "0.355", date: "06/12/2026 14:55", text: "Icona della vetrina nella ricetta con lo stesso sfondo degli altri pulsanti: grigia se la birra non è in vetrina, verde se lo è." },
   { version: "0.354", date: "06/12/2026 14:35", text: "Vetrina più semplice: nella ricetta, in alto accanto a modifica, duplica ed elimina, c'è l'icona per mostrarla in vetrina (colorata quando è accesa); in Impostazioni → Vetrina solo il pulsante per aprirla. Niente più QR nell'app." },
   { version: "0.353", date: "06/12/2026 14:27", text: "Torna l'avviso «È disponibile una nuova versione – Aggiorna», che dalla 0.351 non compariva più." },

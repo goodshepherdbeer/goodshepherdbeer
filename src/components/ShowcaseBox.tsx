@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ExternalLink, Instagram } from "lucide-react";
+import { Check, ExternalLink, Instagram } from "lucide-react";
 import { supabase, errMsg, type Row } from "../lib";
 
 /** Indirizzo della vetrina per i clienti (vale sia per l'indirizzo lungo sia per quello corto del sito). */
@@ -20,6 +20,7 @@ export function ShowcaseToggle({ recipe, onSaved }: { recipe: Row; onSaved: (r: 
     <button type="button" className={"showcase-toggle" + (on ? " on" : "")} disabled={busy} onClick={toggle}
       title={on ? "In vetrina: tocca per toglierla" : "Mostra in vetrina"} aria-label={on ? "Togli dalla vetrina" : "Mostra in vetrina"} aria-pressed={on}>
       <Instagram size={18} />
+      {on && <span className="showcase-check" aria-hidden="true"><Check size={10} strokeWidth={4} /></span>}
     </button>
   );
 }
