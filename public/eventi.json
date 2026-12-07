@@ -1,5 +1,5 @@
 {
-  "aggiornato": "2026-12-06",
+  "aggiornato": "2026-12-07",
   "nota": "Eventi a tema birra in Umbria e Centro Italia, aggiornati ogni giorno in automatico.",
   "eventi": [
     {
@@ -47,17 +47,6 @@
       "link": "https://cronachedibirra.it/eventi/94637/prossimi-eventi-artigiano-in-fiera-jingle-beers-a-beer-carol-16-anni-di-bluebeat-e-altri/"
     },
     {
-      "titolo": "Birre di Natale 2026 a Prato",
-      "tipo": "festival",
-      "dal": "2026-12-04",
-      "al": "2026-12-12",
-      "quando": "venerdì 4 e sabato 5, poi venerdì 11 e sabato 12 dicembre 2026, dalle 17 alle 22",
-      "dove": "bar Caffeino, via F. Ferrucci, Prato",
-      "regione": "Toscana",
-      "descrizione": "50 birre di Natale, luppolate, acide e scure scelte da Gianni Capobianco; ingresso libero, si pagano i gettoni (2,50 € l’uno).",
-      "link": "https://www.pintamedicea.com/birra/evento/birre-di-natale-2026/"
-    },
-    {
       "titolo": "Weekend francone: birre della Franconia a Firenze",
       "tipo": "Festival",
       "dal": "2026-12-04",
@@ -100,6 +89,17 @@
       "regione": "Marche",
       "descrizione": "Tour in corriera tra quattro birrifici (Blink, Renton, Oltremondo, Catria) con assaggi, pranzo a Fano e concerto finale; fa parte di Birrifici Aperti Marche. Su prenotazione.",
       "link": "https://cronachedibirra.it/evento/corriere-della-birra-2026/"
+    },
+    {
+      "titolo": "Birre di Natale 2026 a Prato – secondo weekend",
+      "tipo": "festival",
+      "dal": "2026-12-11",
+      "al": "2026-12-12",
+      "quando": "venerdì 11 e sabato 12 dicembre 2026, dalle 17 alle 22",
+      "dove": "bar Caffeino, via F. Ferrucci, Prato",
+      "regione": "Toscana",
+      "descrizione": "50 birre di Natale, luppolate, acide e scure scelte da Gianni Capobianco; ingresso libero, si pagano i gettoni (2,50 € l’uno).",
+      "link": "https://www.pintamedicea.com/birra/evento/birre-di-natale-2026-2weekend/"
     },
     {
       "titolo": "Archea festeggia il Molise a Firenze",
@@ -364,9 +364,30 @@
       "regione": "Umbria",
       "descrizione": "Appuntamento conviviale dedicato alla birra organizzato dall’associazione Vivi il Borgo, dentro il programma «Perugia accende il Natale 2026».",
       "link": "https://www.lanazione.it/umbria/cronaca/brillano-le-opere-di-paladino-a8482221"
+    },
+    {
+      "titolo": "Natale a Birra Perugia",
+      "tipo": "birrificio",
+      "dal": null,
+      "al": null,
+      "quando": "di solito un sabato di metà dicembre, dalle 10 alle 20 (data 2026 da confermare)",
+      "dove": "Birra Perugia, Pontenuovo di Torgiano (PG)",
+      "regione": "Umbria",
+      "descrizione": "Festa di Natale al birrificio: birre alla spina, street food, musica e confezioni regalo; alle 11 visita guidata su prenotazione.",
+      "link": "https://www.umbriatourism.it/it/dettaglio-offerta/-/dettaglio/natale-a-birra-perugia_5915_service"
     }
   ],
   "storico": [
+    {
+      "data": "2026-12-07",
+      "aggiunti": [
+        "Natale a Birra Perugia"
+      ],
+      "aggiornati": [
+        "Birre di Natale 2026 a Prato – secondo weekend (resta solo la seconda serata, 11-12 dicembre)"
+      ],
+      "tolti": []
+    },
     {
       "data": "2026-12-06",
       "aggiunti": [
