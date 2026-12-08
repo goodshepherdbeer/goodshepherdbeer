@@ -1,5 +1,5 @@
 {
-  "aggiornato": "2026-12-07",
+  "aggiornato": "2026-12-08",
   "nota": "Eventi a tema birra in Umbria e Centro Italia, aggiornati ogni giorno in automatico.",
   "eventi": [
     {
@@ -378,6 +378,12 @@
     }
   ],
   "storico": [
+    {
+      "data": "2026-12-08",
+      "aggiunti": [],
+      "aggiornati": [],
+      "tolti": []
+    },
     {
       "data": "2026-12-07",
       "aggiunti": [
