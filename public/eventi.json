@@ -1,5 +1,5 @@
 {
-  "aggiornato": "2026-12-08",
+  "aggiornato": "2026-12-09",
   "nota": "Eventi a tema birra in Umbria e Centro Italia, aggiornati ogni giorno in automatico.",
   "eventi": [
     {
@@ -124,6 +124,17 @@
       "link": "https://www.instagram.com/p/DgYS27ABmzC/"
     },
     {
+      "titolo": "Castanea Expo 2026 e concorso Brassea (birre alle castagne)",
+      "tipo": "concorso",
+      "dal": "2026-12-11",
+      "al": "2026-12-13",
+      "quando": "da venerdì 11 a domenica 13 dicembre 2026",
+      "dove": "Firenze",
+      "regione": "Toscana",
+      "descrizione": "Fiera della castanicoltura con spazio per alcuni birrifici; debutta Brassea, il concorso nazionale delle birre alle castagne.",
+      "link": "https://cronachedibirra.it/eventi/94971/prossimi-eventi-birre-sotto-lalbero-a-budoni-ce-fermento-castanea-expo-e-birre-di-natale/"
+    },
+    {
       "titolo": "Christmas Beers 2026 – premiazione Unionbirrai",
       "tipo": "concorso",
       "dal": "2026-12-12",
@@ -166,6 +177,17 @@
       "regione": "Lazio",
       "descrizione": "Appuntamento annuale con le birre natalizie italiane e straniere nei pub storici della birra artigianale romana.",
       "link": "https://www.instagram.com/reel/DgSez0gIhzP/"
+    },
+    {
+      "titolo": "Nursia & Friends – cena con la birra d'Abbazia",
+      "tipo": "degustazione",
+      "dal": "2026-12-19",
+      "al": null,
+      "quando": "sabato 19 dicembre 2026, ore 19",
+      "dove": "Agriturismo Il Casale degli Amici, Norcia (PG)",
+      "regione": "Umbria",
+      "descrizione": "Prima edizione: gran cena a buffet con le eccellenze del territorio e le birre d'Abbazia di Birra Nursia.",
+      "link": "https://www.instagram.com/p/DgpMdoDm20S/"
     },
     {
       "titolo": "Viaggio nel mondo della birra – corso Unionbirrai",
@@ -378,6 +400,15 @@
     }
   ],
   "storico": [
+    {
+      "data": "2026-12-09",
+      "aggiunti": [
+        "Nursia & Friends – cena con la birra d'Abbazia",
+        "Castanea Expo 2026 e concorso Brassea (birre alle castagne)"
+      ],
+      "aggiornati": [],
+      "tolti": []
+    },
     {
       "data": "2026-12-08",
       "aggiunti": [],
