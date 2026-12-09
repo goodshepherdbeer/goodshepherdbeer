@@ -40,8 +40,13 @@ function stepIcon(t: string): [ReactNode, string] {
 }
 
 /** Scheda ricetta in sola lettura, pensata per essere letta. */
-export function RecipeOverview({ recipe }: { recipe: Row }) {
+export function RecipeOverview({ recipe, batches = [] }: { recipe: Row; batches?: Row[] }) {
   const abv = abvOf(recipe.target_og, recipe.target_fg);
+  // alcol reale: dai batch con OG e FG misurate (il più recente per primo)
+  const real = batches.filter((b) => b.original_gravity && b.final_gravity)
+    .map((b) => ({ b, abv: abvOf(b.original_gravity, b.final_gravity)!, d: String(b.bottling_date ?? b.fermentation_start ?? b.brew_date ?? b.created_at ?? "") }))
+    .sort((x, y) => y.d.localeCompare(x.d));
+  const last = real[0];
   const ibu = recipe.target_ibu != null ? Number(recipe.target_ibu) : null;
   const ebc = recipe.target_ebc != null ? Number(recipe.target_ebc) : null;
 
@@ -62,12 +67,23 @@ export function RecipeOverview({ recipe }: { recipe: Row }) {
   return (
     <div className="overview">
       <h3 className="ov-h"><Beer size={16} /> Profilo della birra</h3>
-      <div className="ov-grid cols-3">
-        <Tile icon={<Beer size={20} />} label="Alcol" value={abv != null ? `${num(abv, 1)}%` : "—"} sub={abv != null ? "stimato da OG e FG" : "servono OG e FG"} />
+      <div className={"ov-grid " + (last ? "cols-2" : "cols-3")}>
+        <Tile icon={<Beer size={20} />} label={last ? "Alcol teorico" : "Alcol"} value={abv != null ? `${num(abv, 1)}%` : "—"}
+          sub={abv != null ? `dalla ricetta: OG ${sg(recipe.target_og)} → FG ${sg(recipe.target_fg)}` : "servono OG e FG"} />
+        {last && <Tile icon={<FlaskConical size={20} />} label="Alcol reale" value={`${num(last.abv, 1)}%`} color="var(--hop)"
+          sub={`${last.b.code ?? "ultimo batch"}: OG ${sg(last.b.original_gravity)} → FG ${sg(last.b.final_gravity)}`
+            + (abv != null ? ` · ${last.abv >= abv ? "+" : "−"}${num(Math.abs(last.abv - abv), 1)} rispetto alla ricetta` : "")} />}
         <Tile icon={<Leaf size={20} />} label="Amaro" value={ibu != null ? `${num(ibu, 0)} IBU` : "—"} sub={ibu != null ? ibuName(ibu) : undefined} color="var(--cat-luppolo)" />
         <Tile icon={<Palette size={20} />} label="Colore" value={ebc != null ? `${num(ebc, 0)} EBC` : "—"} sub={ebc != null ? ebcName(ebc) : undefined}
           swatch={ebc != null ? ebcColor(ebc) : undefined} color="var(--cat-malto)" />
       </div>
+      {real.length > 1 && (
+        <ul className="ov-abv-list">
+          {real.map(({ b, abv: v }) => (
+            <li key={b.id}><span>{b.code ?? "Batch"}</span><span className="muted small">OG {sg(b.original_gravity)} → FG {sg(b.final_gravity)}</span><strong>{num(v, 1)}%</strong></li>
+          ))}
+        </ul>
+      )}
 
       <h3 className="ov-h"><Droplets size={16} /> Acqua</h3>
       <div className="ov-grid cols-2">

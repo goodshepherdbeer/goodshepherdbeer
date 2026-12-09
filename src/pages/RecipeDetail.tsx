@@ -149,7 +149,7 @@ export function RecipeDetail() {
             onSaved={(r) => { if (r.name !== recipe.name) renameBatches(r.id, r.name); setRecipe(r); setEditScheda(false); }} onCancel={() => setEditScheda(false)} />
         ) : (
           <>
-            <RecipeOverview recipe={recipe} />
+            <RecipeOverview recipe={recipe} batches={batches} />
             {isAdmin && (
               <div style={{ marginTop: 16 }}>
                 <button className="btn full-w" onClick={async () => {
