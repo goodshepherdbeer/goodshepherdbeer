@@ -2861,3 +2861,11 @@ details > summary { color: var(--teal); }
 .vetrina-btn { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--surface);
   border: 1.5px solid var(--line-strong); color: var(--teal); text-decoration: none; }
 .vetrina-btn:active { transform: scale(.95); }
+
+/* iPhone: la barra in basso segue il fondo dello schermo visibile anche dopo la chiusura della tastiera */
+@media (max-width: 900px) { .bottom-nav { transform: translateY(var(--nav-shift, 0px)); } }
+/* chat: nome, data e ora restano su una riga */
+.msg-head { align-items: center; flex-wrap: nowrap; }
+.msg-head strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.msg-head .muted.small { white-space: nowrap; flex-shrink: 0; }
+.msg-head .icon.tiny { margin-left: auto; flex-shrink: 0; }

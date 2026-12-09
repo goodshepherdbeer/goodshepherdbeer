@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.395", date: "09/12/2026 17:39", text: "Chat su iPhone: chiusa la tastiera, la barra in basso torna al suo posto invece di restare a metà schermo; nome, data e ora dei messaggi stanno su una riga." },
   { version: "0.394", date: "06/12/2026 21:13", text: "Vetrina: la toppa «Contattaci» apre WhatsApp con il messaggio pronto «Ciao GoodShepherdBeer, ti contatto per assaggiare le vostre birre. Come posso fare?»." },
   { version: "0.393", date: "06/12/2026 20:43", text: "Vetrina: la toppa «Contattaci» apre subito WhatsApp; «La nostra storia» racconta come è nato Good Shepherd Beer, dal palazzo dei tre amici al mastro birraio e alle prime ricette." },
   { version: "0.392", date: "06/12/2026 20:39", text: "Vetrina: nella pagina iniziale due nuove toppe, «La nostra storia» (come è nato Good Shepherd Beer) e «Contattaci» (scrivici su WhatsApp)." },

@@ -103,12 +103,39 @@ export function Layout() {
       timer = window.setTimeout(() => {
         if (isField(document.activeElement)) return;
         document.body.classList.remove("typing");
-        window.scrollTo(window.scrollX, window.scrollY);   // riporta la barra al suo posto
+        nudge();
       }, 150);
     };
+    // iPhone: chiusa la tastiera, Safari a volte lascia la barra a metà schermo finché non si scorre.
+    // 1) un piccolo scorrimento vero (su e giù di 1 px) fa ricalcolare la pagina;
+    // 2) in più la barra segue il fondo dello schermo visibile (visualViewport).
+    const nudge = () => {
+      const y = window.scrollY;
+      window.scrollTo(window.scrollX, y > 0 ? y - 1 : y + 1);
+      requestAnimationFrame(() => { window.scrollTo(window.scrollX, y); place(); });
+    };
+    const vv = window.visualViewport;
+    const place = () => {
+      if (!vv) return;
+      const shift = document.body.classList.contains("typing") ? 0 : Math.max(0, Math.round(vv.offsetTop + vv.height - window.innerHeight));
+      document.documentElement.style.setProperty("--nav-shift", `${shift}px`);
+    };
+    let wasSmall = false;
+    const onVv = () => {
+      if (!vv) return;
+      const small = vv.height < window.screen.height * 0.75;
+      if (wasSmall && !small) nudge();   // la tastiera si è appena chiusa
+      wasSmall = small;
+      place();
+    };
+    vv?.addEventListener("resize", onVv);
+    vv?.addEventListener("scroll", place);
     document.addEventListener("focusin", onIn);
     document.addEventListener("focusout", onOut);
-    return () => { document.removeEventListener("focusin", onIn); document.removeEventListener("focusout", onOut); };
+    return () => {
+      document.removeEventListener("focusin", onIn); document.removeEventListener("focusout", onOut);
+      vv?.removeEventListener("resize", onVv); vv?.removeEventListener("scroll", place);
+    };
   }, []);
   const current = groupOf(loc.pathname);
   // ogni sezione ricorda l'ultima pagina aperta (es. Attività → Chat): tornandoci si riapre lì
