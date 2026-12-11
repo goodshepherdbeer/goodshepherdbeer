@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.397", date: "11/12/2026 19:44", text: "Conta bottiglie: sotto ogni socio compare la data e l'ora dell'ultimo aggiornamento delle sue bottiglie, così si capisce se il numero è recente." },
   { version: "0.396", date: "09/12/2026 22:29", text: "Scheda della birra: accanto all'alcol teorico della ricetta compare l'alcol reale, calcolato da OG e FG misurate nel batch (con la differenza rispetto alla ricetta); se i batch misurati sono più di uno, sotto c'è l'elenco." },
   { version: "0.395", date: "09/12/2026 17:39", text: "Chat su iPhone: chiusa la tastiera, la barra in basso torna al suo posto invece di restare a metà schermo; nome, data e ora dei messaggi stanno su una riga." },
   { version: "0.394", date: "06/12/2026 21:13", text: "Vetrina: la toppa «Contattaci» apre WhatsApp con il messaggio pronto «Ciao GoodShepherdBeer, ti contatto per assaggiare le vostre birre. Come posso fare?»." },

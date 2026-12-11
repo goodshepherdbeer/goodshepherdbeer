@@ -2874,3 +2874,6 @@ details > summary { color: var(--teal); }
 .ov-abv-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
 .ov-abv-list li { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: baseline; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); }
 .ov-abv-list strong { color: var(--hop); }
+
+/* Conta bottiglie: data dell'ultimo aggiornamento di ognuno */
+.ut-person .ut-updated { font-style: italic; }

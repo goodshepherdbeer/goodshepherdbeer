@@ -37,7 +37,7 @@ function useCurrentBatch() {
 /* ------------------------------------------------------------------ */
 function BottleCount() {
   const { profiles, profile, isAdmin } = useAuth();
-  const [rows, setRows] = useState<Record<string, { b33: number; b66: number }>>({});
+  const [rows, setRows] = useState<Record<string, { b33: number; b66: number; at?: string }>>({});
   const [err, setErr] = useState("");
   // per ognuno di partenza solo le bottiglie da 66 cl; quelle da 33 si aprono sotto il suo nome
   const [open33, setOpen33] = useState<Set<string>>(new Set());
@@ -45,13 +45,14 @@ function BottleCount() {
   useEffect(() => {
     supabase.from("bottle_stock").select("*").then(({ data, error }) => {
       if (error) return setErr(/bottle_stock|relation|schema cache/i.test(error.message) ? "Manca un aggiornamento del database: esegui su Supabase il file 0012_conta_bottiglie.sql." : errMsg(error));
-      setRows(Object.fromEntries((data ?? []).map((r) => [r.user_id, { b33: r.b33, b66: r.b66 }])));
+      setRows(Object.fromEntries((data ?? []).map((r) => [r.user_id, { b33: r.b33, b66: r.b66, at: r.updated_at }])));
     });
   }, []);
 
-  const save = async (uid: string, v: { b33: number; b66: number }) => {
-    setRows((r) => ({ ...r, [uid]: v }));
-    const { error } = await supabase.from("bottle_stock").upsert({ user_id: uid, ...v, updated_at: new Date().toISOString() });
+  const save = async (uid: string, { b33, b66 }: { b33: number; b66: number }) => {
+    const at = new Date().toISOString();
+    setRows((r) => ({ ...r, [uid]: { b33, b66, at } }));
+    const { error } = await supabase.from("bottle_stock").upsert({ user_id: uid, b33, b66, updated_at: at });
     if (error) setErr(errMsg(error));
   };
   const tot33 = Object.values(rows).reduce((t, r) => t + r.b33, 0), tot66 = Object.values(rows).reduce((t, r) => t + r.b66, 0);
@@ -75,6 +76,7 @@ function BottleCount() {
                 {open33.has(p.id) ? <><ChevronUp size={15} /> Nascondi le 33 cl</> : <><ChevronDown size={15} /> Bottiglie da 33 cl{v.b33 ? ` (${v.b33})` : ""}</>}
               </button>
               <span className="muted small">{num(v.b33 * 0.33 + v.b66 * 0.66, 1)} L</span>
+              <span className="muted small ut-updated">{v.at ? `Aggiornato il ${fmtAt(v.at)}` : "Mai aggiornato"}</span>
             </div>
           );
         })}
@@ -92,6 +94,14 @@ function BottleCount() {
     </div>
   );
 }
+
+// «11/12/2026 alle 18:30», nell'ora italiana
+const fmtAt = (iso: string) => {
+  const d = new Date(iso);
+  const day = d.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Rome" });
+  const hour = d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" });
+  return `${day} alle ${hour}`;
+};
 
 function Counter({ label, value, onChange, disabled }: { label: string; value: number; onChange: (n: number) => void; disabled?: boolean }) {
   const [text, setText] = useState(String(value));
