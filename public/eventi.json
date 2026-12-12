@@ -1,5 +1,5 @@
 {
-  "aggiornato": "2026-12-11",
+  "aggiornato": "2026-12-12",
   "nota": "Eventi a tema birra in Umbria e Centro Italia, aggiornati ogni giorno in automatico.",
   "eventi": [
     {
@@ -146,6 +146,28 @@
       "link": "https://www.birraandsound.it/christmas-beers-2026-unionbirrai/"
     },
     {
+      "titolo": "I Cammini dei Mastri Birrai – Fabriano",
+      "tipo": "birrificio",
+      "dal": "2026-12-12",
+      "al": null,
+      "quando": "sabato 12 dicembre 2026",
+      "dove": "Birrificio Millecento e Birrificio Ibeer, Fabriano (AN); partenze da Senigallia, Ancona e Jesi",
+      "regione": "Marche",
+      "descrizione": "Gita della CNA Ancona: visita al Birrificio Millecento con canti gregoriani, pranzo con abbinamenti di birra, presepe e monastero di San Silvestro, poi visita e degustazione al Birrificio Ibeer. Prenotazione sul sito CNA.",
+      "link": "https://www.anconatoday.it/eventi/i-cammini-dei-mastri-birrai-appuntamenti-cna-dicembre-2026-marche.html"
+    },
+    {
+      "titolo": "I Cammini dei Mastri Birrai – Ascoli Piceno",
+      "tipo": "birrificio",
+      "dal": "2026-12-13",
+      "al": null,
+      "quando": "domenica 13 dicembre 2026",
+      "dove": "Birrifici Hoppymo e Babylon, Ascoli Piceno; partenza da Osimo",
+      "regione": "Marche",
+      "descrizione": "Gita della CNA Ancona: visite con degustazione ai birrifici Hoppymo e Babylon, pranzo con birre artigianali, poi centro storico e mercatini di Natale. Prenotazione sul sito CNA.",
+      "link": "https://www.anconatoday.it/eventi/i-cammini-dei-mastri-birrai-appuntamenti-cna-dicembre-2026-marche.html"
+    },
+    {
       "titolo": "Degustazione verticale di Stille Nacht (De Dolle) a Pisa",
       "tipo": "degustazione",
       "dal": "2026-12-15",
@@ -199,6 +221,17 @@
       "regione": "Umbria",
       "descrizione": "Prima edizione: gran cena a buffet con le eccellenze del territorio e le birre d'Abbazia di Birra Nursia.",
       "link": "https://www.instagram.com/p/DgpMdoDm20S/"
+    },
+    {
+      "titolo": "I Cammini dei Mastri Birrai – birra e biliardino a Montefiore",
+      "tipo": "birrificio",
+      "dal": "2026-12-20",
+      "al": null,
+      "quando": "domenica 20 dicembre 2026",
+      "dove": "Birrificio Laurus, Montefiore di Recanati (MC)",
+      "regione": "Marche",
+      "descrizione": "Torneo invernale di biliardino (massimo 24 coppie) con cena a base di prodotti del territorio e birra artigianale; pulmino da Ancona o mezzi propri. Prenotazione sul sito CNA.",
+      "link": "https://www.anconatoday.it/eventi/i-cammini-dei-mastri-birrai-appuntamenti-cna-dicembre-2026-marche.html"
     },
     {
       "titolo": "Viaggio nel mondo della birra – corso Unionbirrai",
@@ -411,6 +444,16 @@
     }
   ],
   "storico": [
+    {
+      "data": "2026-12-12",
+      "aggiunti": [
+        "I Cammini dei Mastri Birrai – Fabriano",
+        "I Cammini dei Mastri Birrai – Ascoli Piceno",
+        "I Cammini dei Mastri Birrai – birra e biliardino a Montefiore"
+      ],
+      "aggiornati": [],
+      "tolti": []
+    },
     {
       "data": "2026-12-11",
       "aggiunti": [
