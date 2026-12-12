@@ -2877,3 +2877,7 @@ details > summary { color: var(--teal); }
 
 /* Conta bottiglie: data dell'ultimo aggiornamento di ognuno */
 .ut-person .ut-updated { font-style: italic; }
+
+/* Selettori sotto le schede: tutte le voci su una riga, quante che siano (Degustazioni · Abbinamenti · Clienti) */
+.sub-switch { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.sub-switch .pv-view { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-inline: 4px; }
