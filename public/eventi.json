@@ -1,5 +1,5 @@
 {
-  "aggiornato": "2026-12-12",
+  "aggiornato": "2026-12-13",
   "nota": "Eventi a tema birra in Umbria e Centro Italia, aggiornati ogni giorno in automatico.",
   "eventi": [
     {
@@ -155,6 +155,17 @@
       "regione": "Marche",
       "descrizione": "Gita della CNA Ancona: visita al Birrificio Millecento con canti gregoriani, pranzo con abbinamenti di birra, presepe e monastero di San Silvestro, poi visita e degustazione al Birrificio Ibeer. Prenotazione sul sito CNA.",
       "link": "https://www.anconatoday.it/eventi/i-cammini-dei-mastri-birrai-appuntamenti-cna-dicembre-2026-marche.html"
+    },
+    {
+      "titolo": "Natale a tutta Birra – Perugia accende il Natale",
+      "tipo": "degustazione",
+      "dal": "2026-12-12",
+      "al": null,
+      "quando": "sabato 12 dicembre 2026, ore 18–22",
+      "dove": "Vivi il Borgo, corso Garibaldi 173 (Borgo Sant’Angelo), Perugia",
+      "regione": "Umbria",
+      "descrizione": "Serata di «Perugia accende il Natale» sulla storia sociale della birra: il caso Guinness e la tradizione del pub irlandese, con musica e balli del folklore irlandese; tra i protagonisti la Fabbrica della Birra Perugia.",
+      "link": "https://www.instagram.com/p/Dgug2kHldtW/"
     },
     {
       "titolo": "I Cammini dei Mastri Birrai – Ascoli Piceno",
@@ -421,17 +432,6 @@
       "link": "https://www.romagoodnews.it/2026/11/19/il-birrificio-agricolo-podere-676-prepara-un-natale-di-grandi-eventi/"
     },
     {
-      "titolo": "Natale a tutta Birra – Perugia accende il Natale",
-      "tipo": "degustazione",
-      "dal": null,
-      "al": null,
-      "quando": "tra il 4 dicembre 2026 e il 6 gennaio 2027 (giorno da confermare)",
-      "dove": "Borgo Porta Sant’Angelo, Perugia",
-      "regione": "Umbria",
-      "descrizione": "Appuntamento conviviale dedicato alla birra organizzato dall’associazione Vivi il Borgo, dentro il programma «Perugia accende il Natale 2026».",
-      "link": "https://www.lanazione.it/umbria/cronaca/brillano-le-opere-di-paladino-a8482221"
-    },
-    {
       "titolo": "Natale a Birra Perugia",
       "tipo": "birrificio",
       "dal": null,
@@ -444,6 +444,14 @@
     }
   ],
   "storico": [
+    {
+      "data": "2026-12-13",
+      "aggiunti": [],
+      "aggiornati": [
+        "Natale a tutta Birra – Perugia accende il Natale (data confermata: 12 dicembre)"
+      ],
+      "tolti": []
+    },
     {
       "data": "2026-12-12",
       "aggiunti": [
