@@ -2881,3 +2881,15 @@ details > summary { color: var(--teal); }
 /* Selettori sotto le schede: tutte le voci su una riga, quante che siano (Degustazioni · Abbinamenti · Clienti) */
 .sub-switch { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .sub-switch .pv-view { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-inline: 4px; }
+
+/* Imbottigliamento: zucchero per bottiglia, bottiglie miste, chi le prende */
+.bottling { display: grid; gap: 14px; margin: 14px 0 6px; }
+.bottling .nb-label { display: block; margin-bottom: 6px; }
+.bt-sugar-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bt-sugar-row > div { display: flex; flex-direction: column; align-items: center; padding: 10px 6px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); }
+.bt-sugar-row strong { font-size: 1.5rem; color: var(--magenta); line-height: 1.15; }
+.bt-sugar-row small { color: var(--muted); }
+.bt-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.bt-line > span { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bt-fund > span { color: var(--hop); }
+.bottling .mini-step button:disabled { opacity: .4; }

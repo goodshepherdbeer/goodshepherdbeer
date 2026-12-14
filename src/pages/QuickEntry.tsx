@@ -1,13 +1,12 @@
-import { CapPicker, BottleSplit } from "../components/CapColor";
+import { CapPicker } from "../components/CapColor";
+import { Bottling } from "../components/Bottling";
 import { useAuth } from "../auth";
 import { Link } from "react-router-dom";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Droplets, Wheat, ShowerHead, Snowflake, FlaskConical, Wine, Minus, Plus, Check, Save, Trash2, ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { supabase, errMsg, num, type Row } from "../lib";
-import { BottleCalc } from "./BottleCalc";
 import { recipeCo2 } from "../styleGuide";
-import { primingGrams } from "../lib";
 
 /** Campo speciale: l'acido lattico sta nelle correzioni dell'acqua (water_adjustments), non nel batch. */
 const LACTIC = "__acido_lattico";
@@ -42,10 +41,9 @@ const PHASES: Phase[] = [
     { key: "final_gravity", label: "FG (post-fermentazione)", kind: "sg" },
   ] },
   { title: "Imbottigliamento", color: "var(--magenta)", icon: <Wine size={20} />, fields: [
-    { key: "volume_bottled_l", label: "Litri imbottigliati", kind: "l" },
-    { key: "bottles_count", label: "Numero di bottiglie", kind: "int" },
-    { key: "priming_sugar_g", label: "Zucchero di priming", kind: "g" },
-    { key: "target_co2_vol", label: "CO₂ obiettivo", kind: "co2" },
+    // i litri si scrivono una volta sola: zucchero e bottiglie si calcolano da qui
+    { key: "volume_bottled_l", label: "Litri imbottigliati", kind: "l", hint: "proposti dai litri in fermentatore: cambiali se serve" },
+    { key: "target_co2_vol", label: "Carbonazione (volumi di CO₂)", kind: "co2" },
   ] },
 ];
 
@@ -88,7 +86,7 @@ async function storeValue(batch: Row, key: string, v: number | null): Promise<{ 
   return { data: data ?? undefined, error };
 }
 
-function BigField({ f, batch, canEdit, onSaved, suggest, accept }: { f: Field; batch: Row; canEdit: boolean; onSaved: (b: Row) => void; suggest?: number | null; accept?: boolean }) {
+function BigField({ f, batch, canEdit, onSaved, suggest, accept, onLive }: { f: Field; batch: Row; canEdit: boolean; onSaved: (b: Row) => void; suggest?: number | null; accept?: boolean; onLive?: (v: number | null) => void }) {
   const flushers = useContext(FlushCtx);
   const empty = batch[f.key] == null || batch[f.key] === "";
   const proposed = empty && suggest != null;   // valore proposto dall'app: vale se non lo tocchi
@@ -110,12 +108,12 @@ function BigField({ f, batch, canEdit, onSaved, suggest, accept }: { f: Field; b
     setState("ok"); if (data) onSaved(data);
     window.setTimeout(() => setState((s) => (s === "ok" ? "" : s)), 1500);
   };
-  const schedule = (raw: string) => { setText(raw); setDirty(true); };
+  const schedule = (raw: string) => { setText(raw); setDirty(true); onLive?.(parseValue(raw, f.kind)); };
   const bump = (dir: 1 | -1) => {
     const cur = parseValue(textRef.current, f.kind) ?? (f.kind === "sg" ? 1.05 : f.kind === "ph" ? 5.4 : 0);
     const next = Math.max(0, Math.round((cur + dir * STEP[f.kind]) * 1000) / 1000);
     const s = show(next, f.kind);
-    textRef.current = s; setText(s); setDirty(true);
+    textRef.current = s; setText(s); setDirty(true); onLive?.(next);
   };
   const textRef = useRef(text); textRef.current = text;
   useEffect(() => {
@@ -271,6 +269,9 @@ export function QuickEntry({ batch: rawBatch, recipe, canEdit, onSaved, onDelete
   const toggle = (t: string) => setOpen((o) => { const n = new Set(o); if (n.has(t)) n.delete(t); else n.add(t); return n; });
   const flushers = useRef(new Set<() => Promise<void>>()).current;
   const [saveMsg, setSaveMsg] = useState("");
+  // valori che si stanno scrivendo (prima del salvataggio): litri e CO₂ servono subito al calcolo delle bottiglie
+  const [live, setLive] = useState<Record<string, number | null>>({});
+  const liveOr = (k: string) => (k in live ? live[k] : batch[k] != null && batch[k] !== "" ? Number(batch[k]) : sug[k] ?? null);
   // app chiusa o messa in secondo piano sul telefono: salvo quello che è in sospeso
   useEffect(() => {
     const onHide = () => { if (document.visibilityState === "hidden") [...flushers].forEach((fn) => void fn()); };
@@ -307,12 +308,11 @@ export function QuickEntry({ batch: rawBatch, recipe, canEdit, onSaved, onDelete
             {open.has(p.title) && (
               <>
                 <div className={"qe-fields" + (p.twoCols ? " two" : "")}>
-                  {p.fields.map((f) => <BigField key={f.key} f={f} batch={batch} canEdit={canEdit} onSaved={onSaved} suggest={sug[f.key]} accept={reached.has(p.title)} />)}
+                  {p.fields.map((f) => <BigField key={f.key} f={f} batch={batch} canEdit={canEdit} onSaved={onSaved} suggest={sug[f.key]} accept={reached.has(p.title)} onLive={(v) => setLive((l) => ({ ...l, [f.key]: v }))} />)}
                 </div>
                 {p.title === "Fermentazione" && <QuickEvents batch={batch} canEdit={canEdit} />}
-                {p.title === "Imbottigliamento" && <BottleSplit bottles={batch.bottles_count} people={profiles} batchId={batch.id} />}
+                {p.title === "Imbottigliamento" && <Bottling batch={batch} liters={liveOr("volume_bottled_l")} co2={liveOr("target_co2_vol")} canEdit={canEdit} people={profiles} accept={reached.has(p.title)} onSaved={onSaved} flushers={flushers} />}
                 {p.title === "Imbottigliamento" && <CapPicker batch={batch} canEdit={canEdit} onSaved={onSaved} />}
-                {p.title === "Imbottigliamento" && <BottleCalc batch={batch} canEdit={canEdit} onSaved={onSaved} />}
               </>
             )}
           </section>
@@ -358,9 +358,7 @@ function suggestions(b: Row, r?: Row): Record<string, number | null> {
     pre_sparge_gravity: n(r?.target_pre_sparge_gravity), post_sparge_gravity: n(r?.target_pre_boil_gravity),
     final_gravity: n(r?.target_fg),
     volume_bottled_l: bottledL,
-    bottles_count: bottledL != null ? Math.floor(((n(b.volume_bottled_l) ?? bottledL) as number) / 0.66) : null,
     target_co2_vol: co2,
-    priming_sugar_g: bottledL != null ? Math.round(primingGrams(n(b.volume_bottled_l) ?? bottledL, co2, 20, "saccarosio")) : null,
     // consumi: niente valori proposti, li scrivete voi (nei costi, se mancano, resta la stima segnata come «stimato»)
   };
 }
