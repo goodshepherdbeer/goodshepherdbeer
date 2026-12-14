@@ -1,5 +1,5 @@
 {
-  "aggiornato": "2026-12-13",
+  "aggiornato": "2026-12-14",
   "nota": "Eventi a tema birra in Umbria e Centro Italia, aggiornati ogni giorno in automatico.",
   "eventi": [
     {
@@ -12,17 +12,6 @@
       "regione": "Umbria",
       "descrizione": "Corso di degustazione delle birre di Assosommelier: stili, analisi sensoriale e abbinamenti. Iscrizioni e calendario delle serate sulla pagina.",
       "link": "https://www.assosommelier.it/corsi-sommelier/corso-sulle-birre-perugia/"
-    },
-    {
-      "titolo": "Richiamini – A Year Flew By (festa da Birra Perugia)",
-      "tipo": "birrificio",
-      "dal": "2026-11-28",
-      "al": null,
-      "quando": "sabato 28 novembre 2026, dalle 16 alle 21",
-      "dove": "Birra Perugia, Pontenuovo di Torgiano (PG)",
-      "regione": "Umbria",
-      "descrizione": "Festa per il primo anno dei Richiamini al birrificio: musica dal vivo e dj (Alex Moments, Matt Brown, Feelz…) con le birre di Birra Perugia.",
-      "link": "https://www.instagram.com/birraperugia/"
     },
     {
       "titolo": "Degustazione verticale di Lavinia (La Diana) a Pisa",
@@ -232,6 +221,17 @@
       "regione": "Umbria",
       "descrizione": "Prima edizione: gran cena a buffet con le eccellenze del territorio e le birre d'Abbazia di Birra Nursia.",
       "link": "https://www.instagram.com/p/DgpMdoDm20S/"
+    },
+    {
+      "titolo": "Birra e formaggio – Mastri Birrai Umbri e La Redola Verde",
+      "tipo": "degustazione",
+      "dal": "2026-12-19",
+      "al": null,
+      "quando": "sabato 19 dicembre 2026, ore 16.30–19",
+      "dove": "Birrificio Mastri Birrai Umbri, via Madonna del Puglia, Gualdo Cattaneo (PG)",
+      "regione": "Umbria",
+      "descrizione": "Visita guidata al birrificio e alla malteria, poi degustazione di 6 birre abbinate ai formaggi dell’azienda agricola La Redola Verde, raccontati dal produttore; 25 €, prenotazione obbligatoria.",
+      "link": "https://www.instagram.com/p/Dgw064_m550/"
     },
     {
       "titolo": "I Cammini dei Mastri Birrai – birra e biliardino a Montefiore",
@@ -444,6 +444,16 @@
     }
   ],
   "storico": [
+    {
+      "data": "2026-12-14",
+      "aggiunti": [
+        "Birra e formaggio – Mastri Birrai Umbri e La Redola Verde"
+      ],
+      "aggiornati": [],
+      "tolti": [
+        "Richiamini – A Year Flew By (festa da Birra Perugia) (serata del 28 novembre già passata, per restare entro 40 eventi)"
+      ]
+    },
     {
       "data": "2026-12-13",
       "aggiunti": [],
