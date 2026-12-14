@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.400", date: "14/12/2026 08:10", text: "Imbottigliamento: la proposta mette metà della birra nel fondo birre (bottiglie da 0,66) e divide il resto in parti uguali: Luppolo e Michele da 0,66, Roberto da 0,33. Si può sempre cambiare." },
   { version: "0.399", date: "14/12/2026 08:07", text: "Imbottigliamento rifatto: i litri si scrivono una volta sola, poi la carbonazione e subito sotto i grammi di zucchero per ogni bottiglia da 0,66 e da 0,33. Le bottiglie si possono fare miste (propone quante da 0,66 ci stanno, il resto da 0,33) e si segna quante ne prende ognuno e quante vanno nel fondo birre." },
   { version: "0.398", date: "12/12/2026 16:25", text: "Degustazioni: le schede Degustazioni, Abbinamenti e Clienti stanno tutte su una riga, «Clienti» non va più a capo." },
   { version: "0.397", date: "11/12/2026 19:44", text: "Conta bottiglie: sotto ogni socio compare la data e l'ora dell'ultimo aggiornamento delle sue bottiglie, così si capisce se il numero è recente." },

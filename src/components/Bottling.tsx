@@ -21,6 +21,29 @@ function smallFor(liters: number, big: number) {
   return rest > 0.1 ? Math.ceil(rest / SMALL - 1e-9) : 0;
 }
 
+/** Chi imbottiglia da 0,33 (gli altri da 0,66). */
+const smallBottler = (name: string) => /roberto/i.test(name);
+
+/** Proposta di imbottigliamento: metà dei litri nel fondo birre, il resto in parti uguali tra i soci. */
+function planFor(liters: number, people: { id: string; display_name: string }[]) {
+  const shares: Record<string, number> = {};
+  if (liters <= 0) return { big: 0, small: 0, fund: 0, shares };
+  const each = people.length ? liters / 2 / people.length : 0;
+  let big = 0, small = 0, used = 0;
+  for (const p of people) {
+    const size = smallBottler(p.display_name) ? SMALL : BIG;
+    const k = Math.round(each / size);
+    shares[p.id] = k; used += k * size;
+    if (size === BIG) big += k; else small += k;
+  }
+  // il resto nel fondo, in bottiglie da 0,66 (più una da 0,33 se avanza mezzo litro scarso)
+  const rest = Math.max(0, liters - used);
+  let fund = Math.floor(rest / BIG + 1e-9);
+  big += fund;
+  if (rest - fund * BIG > 0.1) { fund += 1; small += 1; }
+  return { big, small, fund, shares };
+}
+
 function Step({ value, onChange, disabled }: { value: number; onChange: (n: number) => void; disabled?: boolean }) {
   return (
     <div className="mini-step">
@@ -43,12 +66,36 @@ export function Bottling({ batch, liters, co2, canEdit, people, accept, onSaved,
 }) {
   const L = liters ?? 0;
 
-  // --- bottiglie ---
+  // --- dati salvati ---
+  const [fund, setFund] = useState<number | null>(null);
+  const [shares, setShares] = useState<Record<string, number> | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [err, setErr] = useState("");
+  const [savedSplit, setSavedSplit] = useState(false);   // divisione già segnata per questo batch
+  useEffect(() => {
+    Promise.all([
+      supabase.from("batch_shares").select("user_id, bottles").eq("batch_id", batch.id),
+      supabase.from("common_bottles").select("bottles").eq("batch_id", batch.id).maybeSingle(),
+    ]).then(([s, c]) => {
+      if (s.error) setErr(/batch_shares|relation|schema cache/i.test(s.error.message) ? NEED_0039 : errMsg(s.error));
+      if (s.data?.length) setShares(Object.fromEntries(s.data.map((r) => [r.user_id, Number(r.bottles)])));
+      if (c.data) setFund(Number(c.data.bottles));
+      setSavedSplit(Boolean(s.data?.length || c.data));
+      setLoaded(true);
+    });
+  }, [batch.id]);
+
+  // proposta: metà dei litri al fondo birre (da 0,66), il resto diviso in parti uguali tra i soci;
+  // Roberto imbottiglia da 0,33, gli altri da 0,66
+  const plan = planFor(L, people);
+  const usePlan = loaded && !savedSplit;
   const saved = savedMix(batch);
-  const [big, setBig] = useState<number | null>(saved?.big ?? null);       // null = proposta dall'app
-  const [small, setSmall] = useState<number | null>(saved?.small ?? null);
-  const bigN = big ?? Math.floor(L / BIG + 1e-9);
-  const smallN = small ?? smallFor(L, bigN);
+
+  // --- bottiglie ---
+  const [big, setBig] = useState<number | null>(null);       // null = proposta
+  const [small, setSmall] = useState<number | null>(null);
+  const bigN = big ?? (usePlan ? plan.big : saved?.big ?? Math.floor(L / BIG + 1e-9));
+  const smallN = small ?? (usePlan ? plan.small : saved?.small ?? smallFor(L, bigN));
   const total = bigN + smallN;
   const capacity = bigN * BIG + smallN * SMALL;
   const bottlesDirty = useRef(false);
@@ -59,38 +106,18 @@ export function Bottling({ batch, liters, co2, canEdit, people, accept, onSaved,
   const gPerL = co2 != null ? primingGrams(1, co2, 20, "saccarosio") : null;
 
   // --- divisione ---
-  const [fund, setFund] = useState<number | null>(null);
-  const [shares, setShares] = useState<Record<string, number> | null>(null);
-  const [loaded, setLoaded] = useState(false);
-  const [err, setErr] = useState("");
   const splitDirty = useRef(false);
-  useEffect(() => {
-    Promise.all([
-      supabase.from("batch_shares").select("user_id, bottles").eq("batch_id", batch.id),
-      supabase.from("common_bottles").select("bottles").eq("batch_id", batch.id).maybeSingle(),
-    ]).then(([s, c]) => {
-      if (s.error) setErr(/batch_shares|relation|schema cache/i.test(s.error.message) ? NEED_0039 : errMsg(s.error));
-      if (s.data?.length) setShares(Object.fromEntries(s.data.map((r) => [r.user_id, Number(r.bottles)])));
-      if (c.data) setFund(Number(c.data.bottles));
-      setLoaded(true);
-    });
-  }, [batch.id]);
-  // proposta: parti uguali tra i soci, quelle che avanzano nel fondo
   const n = people.length || 1;
   const each = Math.floor(total / n);
-  const shareOf = (id: string) => shares?.[id] ?? each;
-  const fundN = fund ?? (shares ? Math.max(0, total - people.reduce((t, p) => t + shareOf(p.id), 0)) : total - each * n);
+  const shareOf = (id: string) => shares?.[id] ?? (usePlan ? plan.shares[id] ?? 0 : each);
+  const fundN = fund ?? (usePlan ? plan.fund : Math.max(0, total - people.reduce((t, p) => t + shareOf(p.id), 0)));
   const assigned = people.reduce((t, p) => t + shareOf(p.id), 0) + fundN;
+  const freeze = () => { if (!shares) setShares(Object.fromEntries(people.map((p) => [p.id, shareOf(p.id)]))); if (fund == null) setFund(fundN); };
   const setShare = (id: string, v: number) => {
-    splitDirty.current = true;
-    setShares(Object.fromEntries(people.map((p) => [p.id, p.id === id ? v : shareOf(p.id)])));
-    if (fund == null) setFund(fundN);
+    splitDirty.current = true; freeze();
+    setShares((sh) => ({ ...Object.fromEntries(people.map((p) => [p.id, sh?.[p.id] ?? shareOf(p.id)])), [id]: v }));
   };
-  const changeFund = (v: number) => {
-    splitDirty.current = true;
-    if (!shares) setShares(Object.fromEntries(people.map((p) => [p.id, shareOf(p.id)])));
-    setFund(v);
-  };
+  const changeFund = (v: number) => { splitDirty.current = true; freeze(); setFund(v); };
 
   // stato più recente per il salvataggio
   const cur = useRef({ bigN, smallN, total, capacity, L, gPerL, fundN, shares: Object.fromEntries(people.map((p) => [p.id, shareOf(p.id)])) });
@@ -100,7 +127,7 @@ export function Bottling({ batch, liters, co2, canEdit, people, accept, onSaved,
     if (!canEdit) return;
     const flush = async () => {
       const c = cur.current;
-      const writeBottles = bottlesDirty.current || (accept && batch.bottles_count == null);
+      const writeBottles = bottlesDirty.current || splitDirty.current || (accept && batch.bottles_count == null);
       const patch: Row = {};
       if (writeBottles && c.total > 0) { patch.bottles_count = c.total; patch.bottle_size_l = Math.round((c.capacity / c.total) * 1000) / 1000; }
       // il totale dello zucchero resta nel batch per i costi
@@ -145,7 +172,7 @@ export function Bottling({ batch, liters, co2, canEdit, people, accept, onSaved,
         <p className="muted small">
           {total} bottiglie = {num(capacity, 2)} L
           {capacity - L > 0.05 ? ` · l'ultima resta un po' vuota` : L - capacity > 0.05 ? ` · avanzano ${num(L - capacity, 2)} L: aggiungi una bottiglia` : ""}
-          {big == null && " · proposta: cambiala se fai un imbottigliamento misto"}
+          {big == null && usePlan && " · proposta: metà nel fondo, Roberto da 0,33, gli altri da 0,66"}
         </p>
       </div>
 
