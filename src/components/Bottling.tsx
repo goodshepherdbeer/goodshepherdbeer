@@ -52,6 +52,7 @@ export function Bottling({ batch, liters, co2, style, canEdit, people, accept, o
   const [loaded, setLoaded] = useState(false);
   const [err, setErr] = useState("");
   const [savedSplit, setSavedSplit] = useState(false);   // divisione già segnata per questo batch
+  const inCellar = useRef<Record<string, number>>({});    // bottiglie della quota già messe nella cantina di ognuno
   useEffect(() => {
     Promise.all([
       supabase.from("batch_shares").select("*").eq("batch_id", batch.id),
@@ -60,6 +61,7 @@ export function Bottling({ batch, liters, co2, style, canEdit, people, accept, o
       if (s.error) setErr(dbMissing(s.error.message) ? NEED_DB : errMsg(s.error));
       if (s.data?.length) {
         setShares(Object.fromEntries(s.data.map((r) => [r.user_id, { big: Number(r.bottles_66 ?? 0), small: Number(r.bottles_33 ?? 0) }])));
+        inCellar.current = Object.fromEntries(s.data.map((r) => [r.user_id, Number(r.cellar_added ?? 0)]));
       }
       if (c.data) setFund(Number(c.data.bottles));
       setSavedSplit(Boolean(s.data?.length || c.data));
@@ -117,7 +119,12 @@ export function Bottling({ batch, liters, co2, style, canEdit, people, accept, o
       const fresh = accept && !savedSplit && loaded && batch.bottles_count == null;   // primo imbottigliamento: vale la proposta
       const writeSplit = splitDirty.current || fresh;
       const patch: Row = {};
-      if (writeSplit && c.total > 0) { patch.bottles_count = c.total; patch.bottle_size_l = Math.round((c.capacity / c.total) * 1000) / 1000; }
+      if (writeSplit && c.total > 0) {
+        patch.bottles_count = c.total; patch.bottle_size_l = Math.round((c.capacity / c.total) * 1000) / 1000;
+        // bottiglie divise = birra imbottigliata: segno la data (e lo stato) se mancano, così compare in cantina
+        if (!batch.bottling_date) patch.bottling_date = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" });
+        if (["pianificato", "cotta", "fermentazione", "maturazione", "", null, undefined].includes(batch.status)) patch.status = "imbottigliato";
+      }
       // il totale dello zucchero resta nel batch per i costi
       const sugar = c.gPerL != null && c.L > 0 ? Math.round(c.gPerL * c.L) : null;
       if (sugar != null && (accept || batch.priming_sugar_g != null || writeSplit) && Number(batch.priming_sugar_g) !== sugar) patch.priming_sugar_g = sugar;
@@ -132,6 +139,21 @@ export function Bottling({ batch, liters, co2, style, canEdit, people, accept, o
         const r2 = await supabase.from("common_bottles").upsert({ batch_id: batch.id, bottles: c.fundN, updated_at: now });
         const e = r1.error ?? r2.error;
         if (e) setErr(dbMissing(e.message) ? NEED_DB : errMsg(e)); else { splitDirty.current = false; setSavedSplit(true); }
+      }
+      if ((writeSplit || savedSplit) && c.total > 0) await toCellar(c.shares);
+    };
+    /** Cantina di ognuno: aggiungo (o tolgo) solo la differenza rispetto a quello che era già stato messo. */
+    const toCellar = async (sh: Record<string, Share>) => {
+      for (const [user_id, x] of Object.entries(sh)) {
+        const n = x.big + x.small, delta = n - (inCellar.current[user_id] ?? 0);
+        if (!delta) continue;
+        const { data: row } = await supabase.from("cellar_bottles").select("bottles").eq("user_id", user_id).eq("batch_id", batch.id).maybeSingle();
+        const now = new Date().toISOString();
+        const r1 = await supabase.from("cellar_bottles").upsert({ user_id, batch_id: batch.id, bottles: Math.max(0, Number(row?.bottles ?? 0) + delta), updated_at: now }, { onConflict: "user_id,batch_id" });
+        if (r1.error) { setErr(errMsg(r1.error)); return; }
+        const r2 = await supabase.from("batch_shares").update({ cellar_added: n }).eq("batch_id", batch.id).eq("user_id", user_id);
+        if (r2.error) { setErr(dbMissing(r2.error.message) || /cellar_added/i.test(r2.error.message) ? "Manca un aggiornamento del database: esegui su Supabase il file 0042_quote_in_cantina.sql." : errMsg(r2.error)); return; }
+        inCellar.current[user_id] = n;
       }
     };
     flushers.add(flush);
