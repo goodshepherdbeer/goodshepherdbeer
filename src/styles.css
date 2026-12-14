@@ -2894,14 +2894,12 @@ details > summary { color: var(--teal); }
 .bt-fund > span { color: var(--hop); }
 .bottling .mini-step button:disabled { opacity: .4; }
 
-/* Imbottigliamento: formato delle bottiglie di ogni socio e carbonazione dello stile */
-.bt-person { flex-wrap: nowrap; }
-.bt-person > span { flex: 1; }
-.bt-size { display: inline-grid; grid-auto-flow: column; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; flex: none; }
-.bt-size button { padding: 6px 8px; font-size: .85rem; font-weight: 600; background: var(--surface); color: var(--muted); border: 0; border-radius: 0; min-width: 44px; }
-.bt-size button + button { border-left: 1px dashed var(--line); }
-.bt-size button.on { background: var(--magenta); color: #fff; }
-.bt-size button:disabled { opacity: .6; }
+/* Imbottigliamento: bottiglie di ogni socio (anche dei due formati) e carbonazione dello stile */
+.bt-person { padding: 6px 0 4px; border-bottom: 1px dashed var(--line); }
+.bt-person .bt-name { display: block; font-weight: 700; }
+.bt-person .bt-line { border-bottom: 0; padding: 3px 0 3px 12px; }
+.bt-person .bt-fmt { font-weight: 400; color: var(--muted); }
+.bt-add { display: inline-flex; align-items: center; gap: 4px; margin: 2px 0 2px 12px; padding: 4px 10px; font-size: .85rem; background: var(--surface); color: var(--ink, inherit); border: 1px dashed var(--line); border-radius: var(--r); }
 .bt-fund small { font-weight: 400; }
 .bt-co2 p { margin: 0 0 4px; }
 .bt-total .bt-sugar-row strong { color: var(--teal); }

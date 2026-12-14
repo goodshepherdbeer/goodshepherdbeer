@@ -4,19 +4,18 @@ import { supabase, errMsg, num, primingGrams, type Row } from "../lib";
 import { findStyle, STYLE_CO2 } from "../styleGuide";
 
 const BIG = 0.66, SMALL = 0.33;
-const NEED_DB = "Manca un aggiornamento del database: esegui su Supabase i file 0039_quote_imbottigliamento.sql e 0040_quote_formato.sql.";
-const dbMissing = (m: string) => /batch_shares|bottle_size_l|relation|schema cache|column/i.test(m);
+const NEED_DB = "Manca un aggiornamento del database: esegui su Supabase i file 0039_quote_imbottigliamento.sql, 0040_quote_formato.sql e 0041_quote_due_formati.sql.";
+const dbMissing = (m: string) => /batch_shares|bottles_66|bottles_33|relation|schema cache|column/i.test(m);
 
-type Share = { n: number; size: number };
+type Share = { big: number; small: number };   // bottiglie da 0,66 e da 0,33
 type Person = { id: string; display_name: string };
 
 /** Chi imbottiglia da 0,33 di solito (gli altri da 0,66). */
 const defaultSize = (name: string) => (/roberto/i.test(name) ? SMALL : BIG);
-const fmtL = (s: number) => (s === BIG ? "0,66" : "0,33");
 
 /**
  * Proposta: nel fondo birre metà delle bottiglie (da 0,66) che escono dai litri, arrotondata al multiplo di 3 più vicino;
- * il resto diviso in parti uguali tra i soci, ognuno col suo formato.
+ * il resto diviso in parti uguali tra i soci, ognuno nel suo formato abituale (poi può prenderne anche dell'altro).
  */
 function planFor(liters: number, people: Person[]) {
   const totalBig = Math.floor(liters / BIG + 1e-9);
@@ -60,8 +59,7 @@ export function Bottling({ batch, liters, co2, style, canEdit, people, accept, o
     ]).then(([s, c]) => {
       if (s.error) setErr(dbMissing(s.error.message) ? NEED_DB : errMsg(s.error));
       if (s.data?.length) {
-        const name = (id: string) => people.find((p) => p.id === id)?.display_name ?? "";
-        setShares(Object.fromEntries(s.data.map((r) => [r.user_id, { n: Number(r.bottles), size: r.bottle_size_l != null ? Number(r.bottle_size_l) : defaultSize(name(r.user_id)) }])));
+        setShares(Object.fromEntries(s.data.map((r) => [r.user_id, { big: Number(r.bottles_66 ?? 0), small: Number(r.bottles_33 ?? 0) }])));
       }
       if (c.data) setFund(Number(c.data.bottles));
       setSavedSplit(Boolean(s.data?.length || c.data));
@@ -72,7 +70,7 @@ export function Bottling({ batch, liters, co2, style, canEdit, people, accept, o
   // proposta finché non tocchi niente (si ricalcola se cambi i litri)
   const fundN = fund ?? planFor(L, people).fund;
   const planShares = redistribute(L, fundN, people);
-  const shareOf = (id: string): Share => shares?.[id] ?? planShares[id] ?? { n: 0, size: BIG };
+  const shareOf = (id: string): Share => shares?.[id] ?? planShares[id] ?? { big: 0, small: 0 };
   const splitDirty = useRef(false);
   const freeze = (): Record<string, Share> => Object.fromEntries(people.map((p) => [p.id, shareOf(p.id)]));
   const setShare = (id: string, s: Share) => {
@@ -84,16 +82,17 @@ export function Bottling({ batch, liters, co2, style, canEdit, people, accept, o
     splitDirty.current = true;
     setFund(v);   // finché non tocchi le quote dei soci, si ridividono sui litri che restano
   };
-  const changeSize = (id: string, size: number) => {
-    const s = shareOf(id);
-    if (s.size === size) return;
-    setShare(id, { size, n: Math.round((s.n * s.size) / size) });   // stessi litri nel nuovo formato
+  // formati aggiunti a mano (l'altro formato di un socio, anche se ancora a zero)
+  const [added, setAdded] = useState<Set<string>>(new Set());
+  const shows = (p: Person, size: number) => {
+    const s = shareOf(p.id);
+    return (size === BIG ? s.big : s.small) > 0 || defaultSize(p.display_name) === size || added.has(`${p.id}:${size}`);
   };
 
   // --- totali (somma finale) ---
   const list = people.map((p) => shareOf(p.id));
-  const bigN = fundN + list.filter((s) => s.size === BIG).reduce((t, s) => t + s.n, 0);
-  const smallN = list.filter((s) => s.size === SMALL).reduce((t, s) => t + s.n, 0);
+  const bigN = fundN + list.reduce((t, s) => t + s.big, 0);
+  const smallN = list.reduce((t, s) => t + s.small, 0);
   const total = bigN + smallN;
   const capacity = bigN * BIG + smallN * SMALL;
 
@@ -128,7 +127,7 @@ export function Bottling({ batch, liters, co2, style, canEdit, people, accept, o
       }
       if (writeSplit && c.total > 0) {
         const now = new Date().toISOString();
-        const rows = Object.entries(c.shares).map(([user_id, s]) => ({ batch_id: batch.id, user_id, bottles: s.n, bottle_size_l: s.size, updated_at: now }));
+        const rows = Object.entries(c.shares).map(([user_id, s]) => ({ batch_id: batch.id, user_id, bottles: s.big + s.small, bottles_66: s.big, bottles_33: s.small, bottle_size_l: null, updated_at: now }));
         const r1 = await supabase.from("batch_shares").upsert(rows, { onConflict: "batch_id,user_id" });
         const r2 = await supabase.from("common_bottles").upsert({ batch_id: batch.id, bottles: c.fundN, updated_at: now });
         const e = r1.error ?? r2.error;
@@ -177,15 +176,22 @@ export function Bottling({ batch, liters, co2, style, canEdit, people, accept, o
             {fund == null && !savedSplit && <p className="muted small">Proposta: metà delle bottiglie, a multipli di 3.</p>}
             {people.map((p) => {
               const s = shareOf(p.id);
+              const sizes = [BIG, SMALL].filter((z) => shows(p, z));
+              const other = [BIG, SMALL].find((z) => !shows(p, z));
               return (
-                <div key={p.id} className="bt-line bt-person">
-                  <span>{p.display_name}</span>
-                  <div className="bt-size" role="group" aria-label={`Formato di ${p.display_name}`}>
-                    {[BIG, SMALL].map((z) => (
-                      <button key={z} type="button" disabled={!canEdit} className={s.size === z ? "on" : ""} onClick={() => changeSize(p.id, z)}>{fmtL(z)}</button>
-                    ))}
-                  </div>
-                  <Step value={s.n} onChange={(v) => setShare(p.id, { ...s, n: v })} disabled={!canEdit} />
+                <div key={p.id} className="bt-person">
+                  <span className="bt-name">{p.display_name}</span>
+                  {sizes.map((z) => (
+                    <div key={z} className="bt-line">
+                      <span className="bt-fmt">da {z === BIG ? "0,66" : "0,33"}</span>
+                      <Step value={z === BIG ? s.big : s.small} onChange={(v) => setShare(p.id, z === BIG ? { ...s, big: v } : { ...s, small: v })} disabled={!canEdit} />
+                    </div>
+                  ))}
+                  {canEdit && other != null && (
+                    <button type="button" className="bt-add" onClick={() => setAdded((x) => new Set(x).add(`${p.id}:${other}`))}>
+                      <Plus size={14} /> anche da {other === BIG ? "0,66" : "0,33"}
+                    </button>
+                  )}
                 </div>
               );
             })}
@@ -215,5 +221,5 @@ export function Bottling({ batch, liters, co2, style, canEdit, people, accept, o
 function redistribute(liters: number, fund: number, people: Person[]): Record<string, Share> {
   const rest = Math.max(0, liters - fund * BIG);
   const each = people.length ? rest / people.length : 0;
-  return Object.fromEntries(people.map((p) => { const size = defaultSize(p.display_name); return [p.id, { n: Math.round(each / size), size }]; }));
+  return Object.fromEntries(people.map((p) => { const size = defaultSize(p.display_name); const n = Math.round(each / size); return [p.id, size === BIG ? { big: n, small: 0 } : { big: 0, small: n }]; }));
 }
