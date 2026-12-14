@@ -2893,3 +2893,16 @@ details > summary { color: var(--teal); }
 .bt-line > span { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bt-fund > span { color: var(--hop); }
 .bottling .mini-step button:disabled { opacity: .4; }
+
+/* Imbottigliamento: formato delle bottiglie di ogni socio e carbonazione dello stile */
+.bt-person { flex-wrap: nowrap; }
+.bt-person > span { flex: 1; }
+.bt-size { display: inline-grid; grid-auto-flow: column; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; flex: none; }
+.bt-size button { padding: 6px 8px; font-size: .85rem; font-weight: 600; background: var(--surface); color: var(--muted); border: 0; border-radius: 0; min-width: 44px; }
+.bt-size button + button { border-left: 1px dashed var(--line); }
+.bt-size button.on { background: var(--magenta); color: #fff; }
+.bt-size button:disabled { opacity: .6; }
+.bt-fund small { font-weight: 400; }
+.bt-co2 p { margin: 0 0 4px; }
+.bt-total .bt-sugar-row strong { color: var(--teal); }
+.bottling .qe-abv { margin: 0; }

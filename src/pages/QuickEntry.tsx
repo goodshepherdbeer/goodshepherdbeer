@@ -311,14 +311,14 @@ export function QuickEntry({ batch: rawBatch, recipe, canEdit, onSaved, onDelete
                   {p.fields.map((f) => <BigField key={f.key} f={f} batch={batch} canEdit={canEdit} onSaved={onSaved} suggest={sug[f.key]} accept={reached.has(p.title)} onLive={(v) => setLive((l) => ({ ...l, [f.key]: v }))} />)}
                 </div>
                 {p.title === "Fermentazione" && <QuickEvents batch={batch} canEdit={canEdit} />}
-                {p.title === "Imbottigliamento" && <Bottling batch={batch} liters={liveOr("volume_bottled_l")} co2={liveOr("target_co2_vol")} canEdit={canEdit} people={profiles} accept={reached.has(p.title)} onSaved={onSaved} flushers={flushers} />}
+                {p.title === "Imbottigliamento" && <Bottling batch={batch} liters={liveOr("volume_bottled_l")} co2={liveOr("target_co2_vol")} style={recipe?.style ?? null} canEdit={canEdit} people={profiles} accept={reached.has(p.title)} onSaved={onSaved} flushers={flushers} />}
                 {p.title === "Imbottigliamento" && <CapPicker batch={batch} canEdit={canEdit} onSaved={onSaved} />}
               </>
             )}
           </section>
         );
       })}
-      {batch.abv != null && <p className="qe-abv">🍺 Grado alcolico: <strong>{num(batch.abv, 1)}% vol</strong></p>}
+      {batch.abv != null && !phases.some((p) => p.title === "Imbottigliamento") && <p className="qe-abv">🍺 Grado alcolico: <strong>{num(batch.abv, 1)}% vol</strong></p>}
       {canEdit && (
         <div className="qe-bottom">
           <button className="big-action primary" onClick={saveAll}><Save size={20} /> {saveMsg || "Salva e chiudi"}</button>
