@@ -1,5 +1,5 @@
 {
-  "aggiornato": "2026-12-14",
+  "aggiornato": "2026-12-15",
   "nota": "Eventi a tema birra in Umbria e Centro Italia, aggiornati ogni giorno in automatico.",
   "eventi": [
     {
@@ -124,17 +124,6 @@
       "link": "https://cronachedibirra.it/eventi/94971/prossimi-eventi-birre-sotto-lalbero-a-budoni-ce-fermento-castanea-expo-e-birre-di-natale/"
     },
     {
-      "titolo": "Christmas Beers 2026 – premiazione Unionbirrai",
-      "tipo": "concorso",
-      "dal": "2026-12-12",
-      "al": null,
-      "quando": "sabato 12 dicembre 2026, ore 16:30",
-      "dove": "Piazza Walther, Bolzano (fuori zona)",
-      "regione": "Italia",
-      "descrizione": "Concorso nazionale delle birre di Natale di Unionbirrai: utile per sapere quali birre natalizie italiane assaggiare. Iscrizioni dei birrifici fino al 1° dicembre.",
-      "link": "https://www.birraandsound.it/christmas-beers-2026-unionbirrai/"
-    },
-    {
       "titolo": "I Cammini dei Mastri Birrai – Fabriano",
       "tipo": "birrificio",
       "dal": "2026-12-12",
@@ -199,6 +188,17 @@
       "regione": "Umbria",
       "descrizione": "Cena a tema «lesso o bollito» a cura di Roberto Riuzzi con le birre del birrificio e musica selezionata; su prenotazione (366 4428880).",
       "link": "https://www.instagram.com/p/DgNWsl6DLvA/"
+    },
+    {
+      "titolo": "Live di Natale con The Whips e Birrificio Amerino",
+      "tipo": "birrificio",
+      "dal": "2026-12-18",
+      "al": null,
+      "quando": "venerdì 18 dicembre 2026, sera",
+      "dove": "Casa Amerino (Birrificio Amerino), provincia di Terni",
+      "regione": "Umbria",
+      "descrizione": "Concerto di Natale della band The Whips con le birre del Birrificio Amerino, per farsi gli auguri prima delle feste. Il post indica come luogo @casa_amerino: conferma l’indirizzo sul profilo del birrificio.",
+      "link": "https://www.instagram.com/p/Dg2DlOUIf7p/"
     },
     {
       "titolo": "Birre Sotto l'Albero",
@@ -444,6 +444,16 @@
     }
   ],
   "storico": [
+    {
+      "data": "2026-12-15",
+      "aggiunti": [
+        "Live di Natale con The Whips e Birrificio Amerino"
+      ],
+      "aggiornati": [],
+      "tolti": [
+        "Christmas Beers 2026 – premiazione Unionbirrai (serata del 12 dicembre già passata, fuori zona, per restare entro 40 eventi)"
+      ]
+    },
     {
       "data": "2026-12-14",
       "aggiunti": [
