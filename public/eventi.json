@@ -1,5 +1,5 @@
 {
-  "aggiornato": "2026-12-15",
+  "aggiornato": "2026-12-16",
   "nota": "Eventi a tema birra in Umbria e Centro Italia, aggiornati ogni giorno in automatico.",
   "eventi": [
     {
@@ -12,17 +12,6 @@
       "regione": "Umbria",
       "descrizione": "Corso di degustazione delle birre di Assosommelier: stili, analisi sensoriale e abbinamenti. Iscrizioni e calendario delle serate sulla pagina.",
       "link": "https://www.assosommelier.it/corsi-sommelier/corso-sulle-birre-perugia/"
-    },
-    {
-      "titolo": "Degustazione verticale di Lavinia (La Diana) a Pisa",
-      "tipo": "degustazione",
-      "dal": "2026-12-01",
-      "al": null,
-      "quando": "martedì 1 dicembre 2026, ore 20.45",
-      "dove": "La Torre del Luppolo, via Fucini 13, Pisa",
-      "regione": "Toscana",
-      "descrizione": "Gruppo Puro Malto: verticale di quattro annate della IGA Lavinia del birrificio La Diana; 35 €.",
-      "link": "https://www.pintamedicea.com/birra/2026/degustazioni-verticali-lavinia-stille-nacht-pisa/"
     },
     {
       "titolo": "Jingle Beers 2026 – Birrificio Clandestino",
@@ -232,6 +221,17 @@
       "regione": "Umbria",
       "descrizione": "Visita guidata al birrificio e alla malteria, poi degustazione di 6 birre abbinate ai formaggi dell’azienda agricola La Redola Verde, raccontati dal produttore; 25 €, prenotazione obbligatoria.",
       "link": "https://www.instagram.com/p/Dgw064_m550/"
+    },
+    {
+      "titolo": "Open Day di Natale al Birrificio San Gimignano",
+      "tipo": "birrificio",
+      "dal": "2026-12-19",
+      "al": null,
+      "quando": "sabato 19 dicembre 2026, dalle 11 alle 19",
+      "dove": "Birrificio San Gimignano, via Giacomo Puccini 13, Barberino Tavarnelle (FI)",
+      "regione": "Toscana",
+      "descrizione": "Birrificio aperto al pubblico, ingresso gratuito: visita e degustazione di tutte le birre, a partire dalla Sint Nikulas (tripel maturata 10 mesi in barrique), e le ultime bottiglie della birra di Natale Rustic Mystic di Cantina Errante. In vendita bottiglie, gift card e un nuovo box degustazione con bicchiere.",
+      "link": "https://www.firenzetoday.it/eventi/birrificio-san-gimignano-open-day-natale-19-dicembre-2026.html"
     },
     {
       "titolo": "I Cammini dei Mastri Birrai – birra e biliardino a Montefiore",
@@ -444,6 +444,16 @@
     }
   ],
   "storico": [
+    {
+      "data": "2026-12-16",
+      "aggiunti": [
+        "Open Day di Natale al Birrificio San Gimignano"
+      ],
+      "aggiornati": [],
+      "tolti": [
+        "Degustazione verticale di Lavinia (La Diana) a Pisa (serata del 1° dicembre già passata, per restare entro 40 eventi)"
+      ]
+    },
     {
       "data": "2026-12-15",
       "aggiunti": [
