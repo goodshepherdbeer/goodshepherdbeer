@@ -1,5 +1,5 @@
 {
-  "aggiornato": "2026-12-16",
+  "aggiornato": "2026-12-17",
   "nota": "Eventi a tema birra in Umbria e Centro Italia, aggiornati ogni giorno in automatico.",
   "eventi": [
     {
@@ -78,17 +78,6 @@
       "regione": "Toscana",
       "descrizione": "50 birre di Natale, luppolate, acide e scure scelte da Gianni Capobianco; ingresso libero, si pagano i gettoni (2,50 € l’uno).",
       "link": "https://www.pintamedicea.com/birra/evento/birre-di-natale-2026-2weekend/"
-    },
-    {
-      "titolo": "Archea festeggia il Molise a Firenze",
-      "tipo": "Serata",
-      "dal": "2026-12-11",
-      "al": null,
-      "quando": "11 dicembre",
-      "dove": "Archea Brewery, via dei Serragli 44r, Firenze",
-      "regione": "Toscana",
-      "descrizione": "Festa della birra molisana con Cantaloop, Kashmir e Venafro Brewing Company, dalle Bitter alle Doppel Bock, con specialità regionali in cucina.",
-      "link": "https://www.pintamedicea.com/birra/evento/archea-festa-birra-molise-birrifici-2026/"
     },
     {
       "titolo": "Tap takeover Birra Nursia al Beericcio di Spello",
@@ -243,6 +232,17 @@
       "regione": "Marche",
       "descrizione": "Torneo invernale di biliardino (massimo 24 coppie) con cena a base di prodotti del territorio e birra artigianale; pulmino da Ancona o mezzi propri. Prenotazione sul sito CNA.",
       "link": "https://www.anconatoday.it/eventi/i-cammini-dei-mastri-birrai-appuntamenti-cna-dicembre-2026-marche.html"
+    },
+    {
+      "titolo": "Svuotafusti al Bistrot Altotevere",
+      "tipo": "birrificio",
+      "dal": "2026-12-26",
+      "al": null,
+      "quando": "sabato 26 dicembre 2026, sera",
+      "dove": "Bistrot Altotevere (Birrificio Altotevere), via Enrico Mattei 2, San Giustino (PG)",
+      "regione": "Umbria",
+      "descrizione": "Ultimo brindisi dell’anno per svuotare i fusti: tutte le birre del Birrificio Altotevere a 3 €, con dj in consolle e la presentazione dell’album «Macchine vive» di Collo Orun.",
+      "link": "https://www.instagram.com/p/Dg-XNVRNtUB/"
     },
     {
       "titolo": "Viaggio nel mondo della birra – corso Unionbirrai",
@@ -444,6 +444,16 @@
     }
   ],
   "storico": [
+    {
+      "data": "2026-12-17",
+      "aggiunti": [
+        "Svuotafusti al Bistrot Altotevere"
+      ],
+      "aggiornati": [],
+      "tolti": [
+        "Archea festeggia il Molise a Firenze (serata dell’11 dicembre già passata, per restare entro 40 eventi)"
+      ]
+    },
     {
       "data": "2026-12-16",
       "aggiunti": [
