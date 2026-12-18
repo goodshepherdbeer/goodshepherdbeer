@@ -1,18 +1,7 @@
 {
-  "aggiornato": "2026-12-17",
+  "aggiornato": "2026-12-18",
   "nota": "Eventi a tema birra in Umbria e Centro Italia, aggiornati ogni giorno in automatico.",
   "eventi": [
-    {
-      "titolo": "Corso sulle birre – Assosommelier",
-      "tipo": "corso",
-      "dal": "2026-11-19",
-      "al": null,
-      "quando": "da giovedì 19 novembre 2026, ore 20:30",
-      "dove": "Perugia",
-      "regione": "Umbria",
-      "descrizione": "Corso di degustazione delle birre di Assosommelier: stili, analisi sensoriale e abbinamenti. Iscrizioni e calendario delle serate sulla pagina.",
-      "link": "https://www.assosommelier.it/corsi-sommelier/corso-sulle-birre-perugia/"
-    },
     {
       "titolo": "Jingle Beers 2026 – Birrificio Clandestino",
       "tipo": "festival",
@@ -245,6 +234,17 @@
       "link": "https://www.instagram.com/p/Dg-XNVRNtUB/"
     },
     {
+      "titolo": "Agrilab experience: visita al birrificio e degustazione",
+      "tipo": "birrificio",
+      "dal": "2026-12-27",
+      "al": null,
+      "quando": "Domenica 27 dicembre, 12:00–14:30",
+      "dove": "Birrificio Agrilab, Campagnano di Roma (RM)",
+      "regione": "Lazio",
+      "descrizione": "Visita guidata al birrificio agricolo, racconto della produzione e degustazione di due birre Agrilab e amaro al luppolo con bruschette. 25 €, prenotazione obbligatoria.",
+      "link": "https://www.agrilabcampagnano.it/prodotto/evento-agrilab-experience-visita-degustazione-27-dicembre-2026/"
+    },
+    {
       "titolo": "Viaggio nel mondo della birra – corso Unionbirrai",
       "tipo": "corso",
       "dal": "2027-01-11",
@@ -444,6 +444,16 @@
     }
   ],
   "storico": [
+    {
+      "data": "2026-12-18",
+      "aggiunti": [
+        "Agrilab experience: visita al birrificio e degustazione"
+      ],
+      "aggiornati": [],
+      "tolti": [
+        "Corso sulle birre – Assosommelier"
+      ]
+    },
     {
       "data": "2026-12-17",
       "aggiunti": [
