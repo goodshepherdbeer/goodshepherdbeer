@@ -1,18 +1,7 @@
 {
-  "aggiornato": "2026-12-20",
+  "aggiornato": "2026-12-21",
   "nota": "Eventi a tema birra in Umbria e Centro Italia, aggiornati ogni giorno in automatico.",
   "eventi": [
-    {
-      "titolo": "Jingle Beers 2026 – Birrificio Clandestino",
-      "tipo": "festival",
-      "dal": "2026-12-04",
-      "al": "2026-12-06",
-      "quando": "da venerdì 4 a domenica 6 dicembre 2026",
-      "dove": "Birrificio Clandestino, Livorno",
-      "regione": "Toscana",
-      "descrizione": "Festa di Natale nel birrificio: birre della casa e di molti ospiti italiani e stranieri, street food, musica e giochi.",
-      "link": "https://cronachedibirra.it/eventi/94637/prossimi-eventi-artigiano-in-fiera-jingle-beers-a-beer-carol-16-anni-di-bluebeat-e-altri/"
-    },
     {
       "titolo": "Weekend francone: birre della Franconia a Firenze",
       "tipo": "Festival",
@@ -245,6 +234,17 @@
       "link": "https://www.agrilabcampagnano.it/prodotto/evento-agrilab-experience-visita-degustazione-27-dicembre-2026/"
     },
     {
+      "titolo": "Capodanno del Catria – tra sentieri e birre artigianali",
+      "tipo": "birrificio",
+      "dal": "2026-12-31",
+      "al": "2027-01-02",
+      "quando": "Dal 31 dicembre al 2 gennaio (pernotto extra fino al 3)",
+      "dove": "Rifugio-birrificio Birrificio del Catria, Monte Catria (PU)",
+      "regione": "Marche",
+      "descrizione": "Capodanno in un rifugio-birrificio con escursioni guidate (Monte Catria, Gola del Furlo), cenone con birre artigianali e visita al birrificio. Da 390 a 440 €, 10–20 posti.",
+      "link": "https://www.vetteebaite.it/shop/trekking-e-cammini/capodanno-del-catria-tra-sentieri-e-birre-artigianali-nellappennino-marchigiano/"
+    },
+    {
       "titolo": "Viaggio nel mondo della birra – corso Unionbirrai",
       "tipo": "corso",
       "dal": "2027-01-11",
@@ -444,6 +444,16 @@
     }
   ],
   "storico": [
+    {
+      "data": "2026-12-21",
+      "aggiunti": [
+        "Capodanno del Catria – tra sentieri e birre artigianali"
+      ],
+      "aggiornati": [],
+      "tolti": [
+        "Jingle Beers 2026 – Birrificio Clandestino"
+      ]
+    },
     {
       "data": "2026-12-20",
       "aggiunti": [],
