@@ -2904,3 +2904,6 @@ details > summary { color: var(--teal); }
 .bt-co2 p { margin: 0 0 4px; }
 .bt-total .bt-sugar-row strong { color: var(--teal); }
 .bottling .qe-abv { margin: 0; }
+
+/* descrizione della spesa (cosa è stato comprato) */
+.xp-note { font-family: "Caveat", cursive; font-size: 1.15rem; line-height: 1.2; color: var(--text); margin: 2px 0; white-space: pre-wrap; }

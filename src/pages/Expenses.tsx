@@ -75,6 +75,7 @@ export function Expenses() {
         <div className="xp-head">
           <div>
             <strong>{e.description}</strong>
+            {e.notes && <div className="xp-note">{e.notes}</div>}
             <div className="muted small">{date(e.expense_date)} · pagata da <b>{nameOf(e.paid_by)}{e.paid_by === me ? " (tu)" : ""}</b></div>
           </div>
           <strong className="xp-amount">{eur(e.amount)}</strong>
@@ -119,6 +120,7 @@ export function Expenses() {
               <div key={e.id} className="xp-due-row">
                 <div>
                   <strong>{e.description}</strong>
+                  {e.notes && <div className="xp-note">{e.notes}</div>}
                   <div className="muted small">a {nameOf(e.paid_by)} · {date(e.expense_date)}</div>
                 </div>
                 <strong className="xp-amount">{eur(s.amount)}</strong>
@@ -150,6 +152,7 @@ export function Expenses() {
 function NewExpense({ profiles, me, isAdmin, onClose, onSaved }: { profiles: Row[]; me: string; isAdmin: boolean; onClose: () => void; onSaved: () => void }) {
   const [type, setType] = useState(TYPES[0]);
   const [other, setOther] = useState("");
+  const [note, setNote] = useState("");
   const [amount, setAmount] = useState("");
   const [day, setDay] = useState(new Date().toISOString().slice(0, 10));
   const [paidBy, setPaidBy] = useState(me);
@@ -172,10 +175,12 @@ function NewExpense({ profiles, me, isAdmin, onClose, onSaved }: { profiles: Row
     const description = type === "Altro" ? other.trim() : type;
     if (!description) return setError("Scrivi cos'è la spesa");
     if (!whole) return setError("Inserisci l'importo");
+    const notes = note.trim() || null;
+    const cashText = notes ? `${description} – ${notes}` : description;
     // tutta dal fondo cassa: niente da dividere, solo l'uscita dal fondo
     if (!total && fund) {
       setBusy(true);
-      try { await addCash({ amount: -fund, kind: "spesa", description, day }); onSaved(); onClose(); }
+      try { await addCash({ amount: -fund, kind: "spesa", description: cashText, day }); onSaved(); onClose(); }
       catch (x) { setError(errMsg(x)); }
       setBusy(false);
       return;
@@ -188,9 +193,9 @@ function NewExpense({ profiles, me, isAdmin, onClose, onSaved }: { profiles: Row
     setBusy(true);
     try {
       const receipt_path = receipt ? await uploadFile(`expenses/${me}`, receipt) : null;
-      const { data, error } = await supabase.from("expenses").insert({ description: fund ? `${description} (+ ${eur(fund)} dal fondo cassa)` : description, amount: total, expense_date: day, paid_by: paidBy, receipt_path }).select().single();
+      const { data, error } = await supabase.from("expenses").insert({ description: fund ? `${description} (+ ${eur(fund)} dal fondo cassa)` : description, amount: total, expense_date: day, paid_by: paidBy, receipt_path, notes }).select().single();
       if (error) throw error;
-      if (fund) await setLinkedCash({ expense_id: data.id }, { amount: -fund, kind: "spesa", description, day });
+      if (fund) await setLinkedCash({ expense_id: data.id }, { amount: -fund, kind: "spesa", description: cashText, day });
       // parti uguali (i centesimi di resto li prende chi ha pagato) oppure divisione personalizzata
       const rest = Math.round((total - each * n) * 100) / 100;
       const restTo = participants.includes(paidBy) ? paidBy : participants[0];
@@ -213,6 +218,7 @@ function NewExpense({ profiles, me, isAdmin, onClose, onSaved }: { profiles: Row
           {TYPES.map((t) => <button key={t} type="button" className={"pay-method" + (type === t ? " on" : "")} onClick={() => setType(t)}>{t}</button>)}
         </div>
         {type === "Altro" && <label className="block"><span>Cosa?</span><input autoFocus value={other} onChange={(e) => setOther(e.target.value)} placeholder="es. tappi, detergenti, pentola…" /></label>}
+        <label className="block"><span>Descrizione</span><textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Cosa hai comprato? es. 2 kg di malto Pils e 100 g di luppolo Saaz" /></label>
         <div className="form-grid">
           <label><span>Importo €</span><input required inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0,00" /></label>
           <label><span>💰 Di cui dal fondo cassa €</span><input inputMode="decimal" value={fundTxt} onChange={(e) => setFundTxt(e.target.value)} placeholder="0,00" /></label>
