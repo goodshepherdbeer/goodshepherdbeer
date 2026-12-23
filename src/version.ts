@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.405", date: "23/12/2026 12:27", text: "Preventivi impianto: ogni oggetto ora ha tre passi, Confermato → Ordinato → Arrivato, con i contatori in alto e i filtri «Da confermare», «Da ordinare», «In arrivo», «Arrivati», «Già in casa». Ci sono anche il prezzo finale accanto a quello previsto e «Segna tutto ordinato/arrivato» per sezione o fornitore. L'import da Excel legge le sezioni del foglio (Cottura, Fermentazione…), la colonna Stato e il Prezzo finale." },
   { version: "0.404", date: "22/12/2026 08:29", text: "Spese: nella nuova spesa c'è il campo «Descrizione» per scrivere cosa hai comprato; si vede sotto il titolo della spesa." },
   { version: "0.403", date: "14/12/2026 17:21", text: "Imbottigliamento e cantina collegati: quando dividi le bottiglie, quelle di ogni socio entrano nella sua cantina e quelle del fondo nel Fondo; il batch passa a «Imbottigliata» con la data di oggi se mancava. Se poi cambi la divisione, in cantina si aggiunge o toglie solo la differenza." },
   { version: "0.402", date: "14/12/2026 11:08", text: "Imbottigliamento: ogni socio può prendere sia bottiglie da 0,66 sia da 0,33. Di base Luppolo e Michele da 0,66 e Roberto da 0,33; con «+ anche da …» aggiungi l'altro formato." },

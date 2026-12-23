@@ -2907,3 +2907,33 @@ details > summary { color: var(--teal); }
 
 /* descrizione della spesa (cosa è stato comprato) */
 .xp-note { font-family: "Caveat", cursive; font-size: 1.15rem; line-height: 1.2; color: var(--text); margin: 2px 0; white-space: pre-wrap; }
+
+/* preventivi: avanzamento confermato → ordinato → arrivato */
+.qp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
+.qp-step { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 12px; border: 1.5px solid var(--line-strong); border-radius: var(--r); background: var(--surface-2); }
+.qp-step span { font-size: .78rem; color: var(--muted); }
+.qp-step strong { font: 400 1.25rem "Bree Serif", var(--sans); }
+.qp-step i { position: absolute; left: 0; bottom: 0; height: 5px; background: var(--gold); }
+.qp-ordered i { background: var(--teal); }
+.qp-arrived i { background: var(--magenta); }
+.qi-stage { display: inline-block !important; margin-top: 3px !important; font-size: .74rem !important; font-weight: 700 !important; padding: 1px 7px; border-radius: 6px; border: 1px dashed currentColor; }
+.qi-stage.st-valutazione { color: var(--muted) !important; }
+.qi-stage.st-confermato { color: var(--gold-2, var(--gold)) !important; }
+.qi-stage.st-ordinato { color: var(--teal) !important; }
+.qi-stage.st-arrivato { color: var(--magenta) !important; }
+.qi-stage.st-casa { color: var(--hop) !important; }
+.qi.house .qi-name { opacity: .75; }
+.qi-price s { display: block; font-weight: 400; font-size: .75rem; color: var(--muted); }
+.qi-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 4px 0 12px; }
+.qi-step { min-height: 42px; border-radius: var(--r); border: 1.5px solid var(--line-strong); background: var(--surface-2); color: var(--muted); font: 700 .88rem var(--sans); cursor: pointer; padding: 4px 6px; }
+.qi-step:disabled { cursor: default; }
+.qi-step.on.qs-confirmed { border-color: var(--gold); color: var(--gold-2, var(--gold)); background: color-mix(in srgb, var(--gold) 16%, transparent); }
+.qi-step.on.qs-ordered { border-color: var(--teal); color: var(--teal); background: color-mix(in srgb, var(--teal) 14%, transparent); }
+.qi-step.on.qs-arrived { border-color: var(--magenta); color: var(--magenta); background: color-mix(in srgb, var(--magenta) 14%, transparent); }
+.pv-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pv-filter { min-height: 34px; border: 1.5px solid var(--line-strong); border-radius: var(--r); background: var(--surface-2); color: var(--muted); font: 600 .82rem var(--sans); cursor: pointer; padding: 4px 10px; }
+.pv-filter small { opacity: .7; margin-left: 2px; }
+.pv-filter.on { border-color: var(--teal); color: var(--teal); background: color-mix(in srgb, var(--teal) 12%, transparent); }
+.pv-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 4px 8px; font-size: .82rem; color: var(--muted); }
+.qi-house { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px; }
+.qi-house input { width: auto; min-height: 0; }

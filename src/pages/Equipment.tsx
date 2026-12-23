@@ -20,7 +20,26 @@ const QUOTE_STATUS: Record<string, string> = { ...Object.fromEntries(STATES), sc
 const NEED_0017 = "Per gli stati e la conferma degli oggetti esegui prima 0017_preventivi_stati_conferma.sql su Supabase";
 
 /** I prezzi dei preventivi sono sempre IVA inclusa, senza sconti: riga = quantità × prezzo. */
-const lineTotal = (i: Row) => Number(i.quantity) * Number(i.unit_price);
+const hasFinal = (i: Row) => i.final_price != null && i.final_price !== "";
+const priceOf = (i: Row) => (hasFinal(i) ? Number(i.final_price) : Number(i.unit_price));
+const lineTotal = (i: Row) => (i.in_house ? 0 : Number(i.quantity) * priceOf(i));
+/** Totale previsto dal preventivo (senza il prezzo finale). */
+const prevTotal = (i: Row) => (i.in_house ? 0 : Number(i.quantity) * Number(i.unit_price));
+
+/** Avanzamento di un oggetto: confermato → ordinato → arrivato (oppure già in casa). */
+type Step = "confirmed" | "ordered" | "arrived";
+const STEPS: [Step, string][] = [["confirmed", "Confermato"], ["ordered", "Ordinato"], ["arrived", "Arrivato"]];
+const stageOf = (i: Row) => (i.in_house ? "casa" : i.arrived ? "arrivato" : i.ordered ? "ordinato" : i.confirmed ? "confermato" : "valutazione");
+const STAGE_LABEL: Record<string, string> = { casa: "🏠 già in casa", arrivato: "📦 arrivato", ordinato: "🚚 ordinato", confermato: "✓ confermato", valutazione: "da confermare" };
+const FILTERS: [string, string, (i: Row) => boolean][] = [
+  ["tutti", "Tutti", () => true],
+  ["da_confermare", "Da confermare", (i) => !i.in_house && !i.confirmed],
+  ["da_ordinare", "Da ordinare", (i) => !i.in_house && i.confirmed && !i.ordered],
+  ["in_arrivo", "In arrivo", (i) => !i.in_house && i.ordered && !i.arrived],
+  ["arrivati", "Arrivati", (i) => !i.in_house && i.arrived],
+  ["casa", "Già in casa", (i) => !!i.in_house],
+];
+const NEED_0043 = "Per ordinato, arrivato e prezzo finale esegui prima 0043_preventivi_avanzamento.sql su Supabase";
 
 /** Totali dei preventivi calcolati qui (quantità × prezzo, il trasporto non conta), stessa forma della vista equipment_quote_totals. */
 async function loadTotals(projectId?: string): Promise<Row[]> {
@@ -28,7 +47,7 @@ async function loadTotals(projectId?: string): Promise<Row[]> {
   if (projectId) qq = qq.eq("project_id", projectId);
   const { data: qs } = await qq;
   if (!qs?.length) return [];
-  const { data: its } = await supabase.from("equipment_quote_items").select("quote_id, quantity, unit_price").in("quote_id", qs.map((q) => q.id));
+  const { data: its } = await supabase.from("equipment_quote_items").select("quote_id, quantity, unit_price, final_price, in_house").in("quote_id", qs.map((q) => q.id));
   return qs.map((q) => {
     const mine = (its ?? []).filter((i) => i.quote_id === q.id);
     return { quote_id: q.id, project_id: q.project_id, supplier: q.supplier, version: q.version, status: q.status, items_count: mine.length,
@@ -384,12 +403,13 @@ export function EquipmentQuote() {
         })}
       </div>
       <div className="kpis qv-kpis">
-        <div className="kpi"><span>Oggetti</span><strong>{num(items.reduce((t, i) => t + Number(i.quantity), 0))}</strong></div>
-        <div className="kpi main"><span>Totale</span><strong>{eur(goods)}</strong>
+        <div className="kpi"><span>Previsto</span><strong>{eur(items.reduce((t, i) => t + prevTotal(i), 0))}</strong></div>
+        <div className="kpi main"><span>Totale{items.some(hasFinal) ? " (con prezzi finali)" : ""}</span><strong>{eur(goods)}</strong>
           <small className="qv-each">{eur(goods / soci)} a testa ({soci} soci)</small>
           {items.some((i) => i.confirmed) && <small className="qv-conf">confermato {eur(items.filter((i) => i.confirmed).reduce((t, i) => t + lineTotal(i), 0))} · {eur(items.filter((i) => i.confirmed).reduce((t, i) => t + lineTotal(i), 0) / soci)} a testa</small>}
         </div>
       </div>
+      <QuoteProgress items={items} />
       <QuoteItems quoteId={q.id} canEdit={isAdmin} onChange={setItems} />
 
       <details className="panel qv-more">
@@ -423,6 +443,26 @@ export function EquipmentQuote() {
   );
 }
 
+/** Barra di avanzamento: quanti oggetti confermati, ordinati, arrivati (esclusi quelli già in casa). */
+function QuoteProgress({ items }: { items: Row[] }) {
+  const buy = items.filter((i) => !i.in_house);
+  if (!buy.length) return null;
+  const n = buy.length;
+  return (
+    <div className="qp">
+      {STEPS.map(([k, l]) => {
+        const c = buy.filter((i) => i[k]).length;
+        return (
+          <div key={k} className={"qp-step qp-" + k}>
+            <span>{l}</span><strong>{c}/{n}</strong>
+            <i style={{ width: `${(c / n) * 100}%` }} />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 // ------------------------------------------------------------------ oggetti del preventivo
 const ITEM_FIELDS: [string, string][] = [["category", "Categoria"], ["supplier", "Fornitore"], ["brand", "Marca"], ["model", "Modello"], ["code", "Codice"]];
 
@@ -436,6 +476,7 @@ function QuoteItems({ quoteId, canEdit, onChange }: { quoteId: string; canEdit: 
   const [openSup, setOpenSup] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState<string | null>(null);
   const [edit, setEdit] = useState<Row | null>(null);
+  const [filter, setFilter] = useState("tutti");
 
   const load = () => supabase.from("equipment_quote_items").select("*").eq("quote_id", quoteId).order("sort_order")
     .then(({ data }) => { setItems(data ?? []); onChange(data ?? []); });
@@ -447,20 +488,28 @@ function QuoteItems({ quoteId, canEdit, onChange }: { quoteId: string; canEdit: 
 
   const save = async () => {
     if (!edit || !String(edit.description ?? "").trim()) return alert("Scrivi l'oggetto");
-    const row: Row = { description: edit.description.trim(), quantity: Number(edit.quantity) || 1, unit_price: Number(edit.unit_price) || 0, notes: edit.notes || null };
+    const row: Row = { description: edit.description.trim(), quantity: Number(edit.quantity) || 1, unit_price: Number(edit.unit_price) || 0, notes: edit.notes || null,
+      final_price: edit.final_price === "" || edit.final_price == null ? null : Number(edit.final_price), in_house: !!edit.in_house };
     for (const [k] of ITEM_FIELDS) if (k in edit || edit.id == null) row[k] = (edit[k] ?? "").trim() || null;
     const q = edit.id
       ? supabase.from("equipment_quote_items").update(row).eq("id", edit.id)
       : supabase.from("equipment_quote_items").insert({ ...row, quote_id: quoteId, sort_order: items.length });
     const { error } = await q;
-    if (error) return alert(/brand|model|supplier/i.test(error.message) ? "Per Fornitore, Marca e Modello esegui prima 0016_preventivi_marca_modello.sql su Supabase" : errMsg(error));
+    if (error) return alert(/final_price|in_house/i.test(error.message) ? NEED_0043 : /brand|model|supplier/i.test(error.message) ? "Per Fornitore, Marca e Modello esegui prima 0016_preventivi_marca_modello.sql su Supabase" : errMsg(error));
     setEdit(null); load();
   };
-  const setConfirmed = async (rows: Row[], v: boolean) => {
-    const { error } = await supabase.from("equipment_quote_items").update({ confirmed: v }).in("id", rows.map((r) => r.id));
-    if (error) return alert(/confirmed/i.test(error.message) ? NEED_0017 : errMsg(error));
+  /** Segna un passo: arrivato implica ordinato e confermato; togliere un passo toglie anche quelli dopo. */
+  const setStep = async (rows: Row[], step: Step, v: boolean) => {
+    if (!rows.length) return;
+    const patch: Row = v
+      ? (step === "arrived" ? { confirmed: true, ordered: true, arrived: true } : step === "ordered" ? { confirmed: true, ordered: true } : { confirmed: true })
+      : (step === "confirmed" ? { confirmed: false, ordered: false, arrived: false } : step === "ordered" ? { ordered: false, arrived: false } : { arrived: false });
+    if (!v && step === "confirmed" && rows.some((r) => r.ordered) && !confirm("Alcuni oggetti risultano già ordinati: rimetterli in valutazione toglie anche «ordinato» e «arrivato». Continuo?")) return;
+    const { error } = await supabase.from("equipment_quote_items").update(patch).in("id", rows.map((r) => r.id));
+    if (error) return alert(/ordered|arrived/i.test(error.message) ? NEED_0043 : /confirmed/i.test(error.message) ? NEED_0017 : errMsg(error));
     load();
   };
+  const setConfirmed = (rows: Row[], v: boolean) => setStep(rows, "confirmed", v);
   const remove = async (i: Row) => {
     if (!confirm(`Togliere «${i.description}» dal preventivo?`)) return;
     const { error } = await supabase.from("equipment_quote_items").delete().eq("id", i.id);
@@ -473,7 +522,9 @@ function QuoteItems({ quoteId, canEdit, onChange }: { quoteId: string; canEdit: 
       <div className="form-grid">
         <label className="wide"><span>Oggetto</span><input value={edit.description ?? ""} onChange={(e) => setEdit({ ...edit, description: e.target.value })} /></label>
         <label><span>Quantità</span><input type="number" step="any" inputMode="decimal" value={edit.quantity ?? 1} onChange={(e) => setEdit({ ...edit, quantity: e.target.value })} /></label>
-        <label><span>Prezzo cad. €</span><input type="number" step="any" inputMode="decimal" value={edit.unit_price ?? 0} onChange={(e) => setEdit({ ...edit, unit_price: e.target.value })} /></label>
+        <label><span>Prezzo previsto cad. €</span><input type="number" step="any" inputMode="decimal" value={edit.unit_price ?? 0} onChange={(e) => setEdit({ ...edit, unit_price: e.target.value })} /></label>
+        <label><span>Prezzo finale cad. €</span><input type="number" step="any" inputMode="decimal" value={edit.final_price ?? ""} placeholder="quando lo sai" onChange={(e) => setEdit({ ...edit, final_price: e.target.value })} /></label>
+        <label className="qi-house"><input type="checkbox" checked={!!edit.in_house} onChange={(e) => setEdit({ ...edit, in_house: e.target.checked })} /> <span>Già in casa (non si compra)</span></label>
         {ITEM_FIELDS.map(([k, l]) => (
           <label key={k}><span>{l}</span><input list={k === "category" ? "qi-cats" : undefined} value={edit[k] ?? ""} onChange={(e) => setEdit({ ...edit, [k]: e.target.value })} /></label>
         ))}
@@ -490,11 +541,16 @@ function QuoteItems({ quoteId, canEdit, onChange }: { quoteId: string; canEdit: 
   const supOf = (i: Row) => (i.supplier ?? "").trim() || "Fornitore non indicato";
   // un solo livello: per tipologia oppure per fornitore
   const groupOf = view === "fornitore" ? supOf : catOf;
+  const fl = FILTERS.find(([k]) => k === filter) ?? FILTERS[0];
+  const shown = items.filter(fl[2]);
   const groupMap = new Map<string, Row[]>();
-  for (const i of items) groupMap.set(groupOf(i), [...(groupMap.get(groupOf(i)) ?? []), i]);
+  for (const i of shown) groupMap.set(groupOf(i), [...(groupMap.get(groupOf(i)) ?? []), i]);
   const rank = (g: string) => view === "fornitore" ? (g === "Fornitore non indicato" ? 99 : 50)
     : /^(boil|cott|bollit)/i.test(g) ? 0 : /^ferm/i.test(g) ? 1 : /^(bott|imbott)/i.test(g) ? 2 : /^(tool|attrezz|utensil)/i.test(g) ? 3 : g === "Senza categoria" ? 99 : 50;
-  const groups = [...groupMap.keys()].sort((x, y) => rank(x) - rank(y) || sum(groupMap.get(y)!) - sum(groupMap.get(x)!));
+  // per tipologia: l'ordine delle sezioni del foglio (come sono state importate); per fornitore: dal più caro
+  const groups = [...groupMap.keys()].sort((x, y) => view === "fornitore"
+    ? rank(x) - rank(y) || sum(groupMap.get(y)!) - sum(groupMap.get(x)!)
+    : (x === "Senza categoria" ? 1 : 0) - (y === "Senza categoria" ? 1 : 0));
   const toggle = (set: Set<string>, k: string, fn: (s: Set<string>) => void) => { const n = new Set(set); n.has(k) ? n.delete(k) : n.add(k); fn(n); };
   const allOpen = groups.length > 0 && groups.every((g) => openSup.has(view + "|" + g));
 
@@ -502,21 +558,33 @@ function QuoteItems({ quoteId, canEdit, onChange }: { quoteId: string; canEdit: 
     const isOpen = open === i.id;
     const sub = [view !== "fornitore" ? i.supplier : null, i.brand, i.model].filter(Boolean).join(" · ");
     return (
-      <div key={i.id} className={"qi" + (isOpen ? " open" : "") + (Number(i.unit_price) ? "" : " zero") + (i.confirmed ? " conf" : "")}>
+      <div key={i.id} className={"qi" + (isOpen ? " open" : "") + (Number(i.unit_price) || hasFinal(i) ? "" : " zero") + (i.confirmed ? " conf" : "") + (i.in_house ? " house" : "")}>
         <div className="qi-line">
         <button className="qi-check" disabled={!canEdit} title={i.confirmed ? "Confermato: tocca per rimetterlo in valutazione" : "In valutazione: tocca per confermarlo"}
           onClick={() => setConfirmed([i], !i.confirmed)}>{i.confirmed ? <CircleCheck size={22} /> : <Circle size={22} />}</button>
         <button className="qi-row" onClick={() => { setOpen(isOpen ? null : i.id); setEdit(null); }}>
-          <span className="qi-name">{i.description}{sub && <small>{sub}</small>}</span>
+          <span className="qi-name">{i.description}{sub && <small>{sub}</small>}
+            <small className={"qi-stage st-" + stageOf(i)}>{STAGE_LABEL[stageOf(i)]}</small></span>
           <span className="qi-qty">×{num(i.quantity)}</span>
-          <span className="qi-price">{Number(i.unit_price) ? eur(lineTotal(i)) : "—"}</span>
+          <span className="qi-price">{i.in_house ? "—" : Number(i.unit_price) || hasFinal(i) ? eur(lineTotal(i)) : "—"}
+            {hasFinal(i) && Number(i.final_price) !== Number(i.unit_price) && Number(i.unit_price) > 0 && <s>{eur(prevTotal(i))}</s>}</span>
         </button>
         </div>
         {isOpen && (edit?.id === i.id ? form : (
           <div className="qi-detail">
+            {!i.in_house && (
+              <div className="qi-steps">
+                {STEPS.map(([k, l]) => (
+                  <button key={k} className={"qi-step qs-" + k + (i[k] ? " on" : "")} disabled={!canEdit}
+                    onClick={() => setStep([i], k, !i[k])}>{i[k] ? "✓ " : ""}{l}</button>
+                ))}
+              </div>
+            )}
             <dl>
-              <dt>Stato</dt><dd>{i.confirmed ? <span className="qi-ok">✓ Confermato</span> : "In valutazione"}</dd>
-              <dt>Prezzo cad.</dt><dd>{eur(i.unit_price)}</dd>
+              <dt>Stato</dt><dd>{STAGE_LABEL[stageOf(i)]}</dd>
+              {i.sheet_status && <><dt>Nel foglio</dt><dd>{i.sheet_status}</dd></>}
+              <dt>Prezzo previsto</dt><dd>{eur(i.unit_price)} cad.</dd>
+              <dt>Prezzo finale</dt><dd>{hasFinal(i) ? `${eur(i.final_price)} cad.` : <span className="muted">non ancora</span>}</dd>
               {ITEM_FIELDS.map(([k, l]) => i[k] ? <Fragment key={k}><dt>{l}</dt><dd>{i[k]}</dd></Fragment> : null)}
               {i.notes && <><dt>Note</dt><dd className="pre">{i.notes}</dd></>}
             </dl>
@@ -557,12 +625,21 @@ function QuoteItems({ quoteId, canEdit, onChange }: { quoteId: string; canEdit: 
           ))}
         </div>
       )}
+      {items.length > 0 && (
+        <div className="pv-filters">
+          {FILTERS.map(([k, l, f]) => {
+            const c = items.filter(f).length;
+            if (k !== "tutti" && !c && filter !== k) return null;
+            return <button key={k} className={"pv-filter" + (filter === k ? " on" : "")} onClick={() => setFilter(k)}>{l} <small>{c}</small></button>;
+          })}
+        </div>
+      )}
       {view === "lista" && items.length > 0 && (
         <div className="pv">
           <div className="pv-sup open pv-flat">
-            <div className="pv-items">{items.map(itemRow)}</div>
+            <div className="pv-items">{shown.map(itemRow)}</div>
           </div>
-          <div className="qi-total"><span>Totale · {items.length} oggetti</span><strong>{eur(sum(items))}</strong></div>
+          <div className="qi-total"><span>Totale · {shown.length} oggetti</span><strong>{eur(sum(shown))}</strong></div>
         </div>
       )}
       {view !== "lista" && <div className="pv">
@@ -590,19 +667,28 @@ function QuoteItems({ quoteId, canEdit, onChange }: { quoteId: string; canEdit: 
                   <span className="pv-tot">{eur(sum(its))}<small>{eur(sum(its) / soci)} a testa</small></span>
                 </button>
               </div>
+              {so && canEdit && its.some((i) => !i.in_house) && (
+                <div className="pv-bulk">
+                  <span>Segna tutto {g}:</span>
+                  <button className="mini-btn" disabled={its.every((i) => i.in_house || i.ordered)} onClick={() => setStep(its.filter((i) => !i.in_house && !i.ordered), "ordered", true)}>🚚 Ordinato</button>
+                  <button className="mini-btn" disabled={its.every((i) => i.in_house || i.arrived)} onClick={() => setStep(its.filter((i) => !i.in_house && !i.arrived), "arrived", true)}>📦 Arrivato</button>
+                </div>
+              )}
               {so && <div className="pv-items">{its.map(itemRow)}</div>}
             </div>
           );
         })}
       </div>}
       {!items.length && <p className="muted">Nessun oggetto.</p>}
+      {items.length > 0 && !shown.length && <p className="muted">Nessun oggetto «{fl[1].toLowerCase()}».</p>}
       {canEdit && (edit && !edit.id ? form : <button className="btn full-w" style={{ marginTop: 12 }} onClick={() => { setOpen(null); setEdit({ quantity: 1, unit_price: 0 }); }}>+ Aggiungi oggetto</button>)}
     </div>
   );
 }
 
 // ------------------------------------------------------------------ import
-interface DraftItem { code: string; description: string; category: string; supplier: string; brand: string; model: string; notes: string; quantity: number; unit_price: number }
+interface DraftItem { code: string; description: string; category: string; supplier: string; brand: string; model: string; notes: string; quantity: number; unit_price: number;
+  final_price?: number | null; sheet_status?: string; in_house?: boolean; confirmed?: boolean; ordered?: boolean; arrived?: boolean }
 const FIELDS: { key: keyof DraftItem | "total"; label: string; match: RegExp }[] = [
   { key: "code", label: "Codice", match: /^(cod|codice|art\.?|sku|rif)/i },
   { key: "description", label: "Descrizione *", match: /(descr|articolo|prodotto|oggetto|voce|item|denominaz)/i },
@@ -611,7 +697,9 @@ const FIELDS: { key: keyof DraftItem | "total"; label: string; match: RegExp }[]
   { key: "brand", label: "Marca", match: /^(marca|brand|produttore)/i },
   { key: "model", label: "Modello", match: /^(modell|model)/i },
   { key: "quantity", label: "Quantità", match: /(q\.?\s?t[aà]|quant|qty|pz|n\.|^nr\.?$|^num)/i },
-  { key: "unit_price", label: "Prezzo unitario", match: /(prezzo\s*unit|p\.?\s*unit|unitario|€\s*\/|listino|prezzo$|prezzo)/i },
+  { key: "sheet_status", label: "Stato", match: /^(stato|status)/i },
+  { key: "final_price", label: "Prezzo finale", match: /prezzo.*(final|definitiv|effettiv|pagat)/i },
+  { key: "unit_price", label: "Prezzo previsto", match: /(prezzo\s*unit|p\.?\s*unit|unitario|€\s*\/|listino|prezzo$|prezzo)/i },
   { key: "total", label: "Totale riga (se manca il prezzo unit.)", match: /(totale|importo|subtot)/i },
   { key: "notes", label: "Note", match: /^note/i },
 ];
@@ -675,6 +763,9 @@ function ImportQuote({ projectId, quotes, mode, onClose, onDone }: { projectId: 
     const h = guessHeader(rows);
     setHeaderRow(h); setFromRow(h + 1); setToRow(rows.length - 1);
     setMapping(guessMapping(rows[h] ?? []));
+    // titolo in cima al foglio (es. «IMPIANTO BRASSICOLO 60 L – Preventivo acquisti») come nome del preventivo
+    const title = h > 0 ? rows.slice(0, h).map((x) => x.find((c) => typeof c === "string" && /[a-zà-ú]{3}/i.test(c))).find(Boolean) : null;
+    if (title) setSupplier(String(title).trim().slice(0, 80));
   };
 
   const pick = async (files: FileList | null) => {
@@ -687,7 +778,7 @@ function ImportQuote({ projectId, quotes, mode, onClose, onDone }: { projectId: 
         const names = /\.xlsx$/i.test(f.name) ? await readSheetNames(f) : [f.name.replace(/\.[^.]+$/, "")];
         setSheets(names); setSheet(names[0]);
         await loadSheet(f, names[0]);
-        setSupplier(f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " "));
+        setSupplier((s) => s || f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " "));
         setStep("map");
       } catch (e) { setError(errMsg(e)); }
     }
@@ -730,11 +821,19 @@ function ImportQuote({ projectId, quotes, mode, onClose, onDone }: { projectId: 
     const out: DraftItem[] = [];
     // se c'è un «Prezzo finale» compilato vale quello al posto del prezzo del preventivo
     const used = Object.values(mapping);
-    const finalCol = header.findIndex((h, i) => /prezzo.*(final|definitiv|effettiv)/i.test(String(h ?? "")) && i !== mapping.unit_price);
     let grandTotal = 0;
+    let section = "";
     for (const r of grid.slice(Math.max(fromRow, headerRow + 1), toRow + 1)) {
       const get = (k: string) => (mapping[k] != null ? r[mapping[k]] : null);
       const base = String(get("description") ?? "").trim();
+      // riga di sezione («3. FERMENTAZIONE»): un solo testo, senza quantità né prezzi → categoria delle righe sotto
+      const filled = r.filter((c) => c != null && String(c).trim() !== "");
+      const only = filled.length === 1 ? String(filled[0]).trim() : "";
+      if (only && /[a-zà-ú]{3}/i.test(only) && (!base || /^\d+[.)]\s/.test(only) || only === only.toUpperCase())) {
+        const t = only.replace(/^\d+[.)]\s*/, "").trim();
+        section = t === t.toUpperCase() ? t.charAt(0) + t.slice(1).toLowerCase() : t;
+        continue;
+      }
       if (!base) {   // riga senza descrizione: di solito il totale del foglio
         const t = toNum(get("total") ?? get("unit_price"));
         if (t) grandTotal = t;
@@ -745,12 +844,16 @@ function ImportQuote({ projectId, quotes, mode, onClose, onDone }: { projectId: 
       const quantity = mapping.quantity != null ? toNum(get("quantity")) || 1 : 1;
       let unit_price = mapping.unit_price != null ? toNum(get("unit_price")) : 0;
       if (!unit_price && mapping.total != null && toNum(get("total"))) unit_price = toNum(get("total")) / quantity;
-      if (finalCol >= 0 && toNum(r[finalCol])) unit_price = toNum(r[finalCol]);
+      const final_price = mapping.final_price != null && toNum(get("final_price")) ? toNum(get("final_price")) : null;
+      const sheet_status = txt("sheet_status");
+      const arrived = /arrivat|ricevut|consegnat/i.test(sheet_status);
+      const ordered = arrived || /ordinat|acquistat|comprat|pagat/i.test(sheet_status);
+      const confirmed = ordered || /confermat/i.test(sheet_status);
       // salta righe di riepilogo (Totale, Imponibile, IVA...) senza quantità
       if (/^(totale|subtotale|sub-totale|imponibile|iva|total|sconto|trasporto)\b/i.test(description) && (mapping.quantity == null || get("quantity") == null)) continue;
       out.push({
-        code: txt("code"), description, category: txt("category"), supplier: txt("supplier"), brand: txt("brand"), model: txt("model"), notes: txt("notes"),
-        quantity, unit_price,
+        code: txt("code"), description, category: txt("category") || section, supplier: txt("supplier"), brand: txt("brand"), model: txt("model"), notes: txt("notes"),
+        quantity, unit_price, final_price, sheet_status, in_house: /gi[aà]\s+in\s+casa|gi[aà]\s+presente|ce l'abbiamo/i.test(sheet_status), confirmed, ordered, arrived,
       });
     }
     void grandTotal;
@@ -778,6 +881,8 @@ function ImportQuote({ projectId, quotes, mode, onClose, onDone }: { projectId: 
           ...i, code: i.code || null, category: i.category || null, supplier: i.supplier || null, brand: i.brand || null, model: i.model || null,
           notes: i.notes || null, quote_id: q.id, sort_order: n,
           quantity: Number(i.quantity), unit_price: Number(i.unit_price), discount_pct: 0, vat_pct: 22,
+          final_price: i.final_price ?? null, sheet_status: i.sheet_status || null, in_house: !!i.in_house,
+          confirmed: !!i.confirmed, ordered: !!i.ordered, arrived: !!i.arrived,
         }));
         let { error: e2 } = await supabase.from("equipment_quote_items").insert(rows);
         const missingCols = !!e2 && /brand|model|supplier/i.test(e2.message);
@@ -884,7 +989,7 @@ function ImportQuote({ projectId, quotes, mode, onClose, onDone }: { projectId: 
             </div>
             <div className="table-wrap">
               <table>
-                <thead><tr><th>Codice</th><th>Descrizione</th><th>Fornitore</th><th>Marca</th><th>Modello</th><th>Categoria</th><th>Note</th><th>Q.tà</th><th>Prezzo unit.</th><th>Totale</th><th /></tr></thead>
+                <thead><tr><th>Codice</th><th>Descrizione</th><th>Fornitore</th><th>Marca</th><th>Modello</th><th>Categoria</th><th>Note</th><th>Stato</th><th>Q.tà</th><th>Prezzo prev.</th><th>Prezzo finale</th><th>Totale</th><th /></tr></thead>
                 <tbody>
                   {items.map((it, i) => (
                     <tr key={i}>
@@ -895,9 +1000,11 @@ function ImportQuote({ projectId, quotes, mode, onClose, onDone }: { projectId: 
                       <td><input style={{ width: 90 }} value={it.model} onChange={(e) => setItem(i, { model: e.target.value })} /></td>
                       <td><input style={{ width: 110 }} value={it.category} onChange={(e) => setItem(i, { category: e.target.value })} /></td>
                       <td><input style={{ width: 130 }} value={it.notes} onChange={(e) => setItem(i, { notes: e.target.value })} /></td>
+                      <td><input style={{ width: 110 }} value={it.sheet_status ?? ""} onChange={(e) => setItem(i, { sheet_status: e.target.value, in_house: /gi[aà]\s+in\s+casa/i.test(e.target.value) })} /></td>
                       <td><input type="number" step="any" style={{ width: 60 }} value={it.quantity} onChange={(e) => setItem(i, { quantity: Number(e.target.value) })} /></td>
                       <td><input type="number" step="any" style={{ width: 90 }} value={it.unit_price} onChange={(e) => setItem(i, { unit_price: Number(e.target.value) })} /></td>
-                      <td className="nowrap">{eur(lineTotal(it))}</td>
+                      <td><input type="number" step="any" style={{ width: 90 }} value={it.final_price ?? ""} onChange={(e) => setItem(i, { final_price: e.target.value === "" ? null : Number(e.target.value) })} /></td>
+                      <td className="nowrap">{it.in_house ? "in casa" : eur(lineTotal(it))}</td>
                       <td><button className="icon" onClick={() => setItems(items.filter((_, j) => j !== i))}>🗑️</button></td>
                     </tr>
                   ))}
