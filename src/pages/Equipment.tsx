@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ChevronRight, Circle, CircleCheck, ShoppingCart, TriangleAlert } from "lucide-react";
+import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Circle, CircleCheck, TriangleAlert } from "lucide-react";
 import { analyze, type CmpItem } from "../quoteCompare";
 import readXlsxFile, { readSheetNames } from "read-excel-file";
 import { supabase, uploadFile, parseQuote, openFile, errMsg, eur, date, num, type Row } from "../lib";
@@ -615,18 +615,13 @@ function QuoteItems({ quoteId, canEdit, onChange }: { quoteId: string; canEdit: 
     <div className="panel">
       <div className="pv-head">
         <h2>Oggetti</h2>
-        {items.length > 0 && canEdit && (
+        {items.length > 0 && view !== "lista" && (
           <span className="pv-sel">
-            <button className="pv-sel-btn" title="Conferma tutti gli oggetti" aria-label="Seleziona tutto"
-              disabled={items.every((i) => i.confirmed)} onClick={() => setConfirmed(items.filter((i) => !i.confirmed), true)}><CircleCheck size={18} /></button>
-            <button className="pv-sel-btn" title="Rimetti tutti in valutazione" aria-label="Deseleziona tutto"
-              disabled={!items.some((i) => i.confirmed)} onClick={() => { if (confirm("Rimettere tutti gli oggetti in valutazione?")) setConfirmed(items.filter((i) => i.confirmed), false); }}><Circle size={18} /></button>
+            <button className="pv-sel-btn" title="Espandi tutto" aria-label="Espandi tutto" disabled={allOpen}
+              onClick={() => setOpenSup(new Set(groups.map((g) => view + "|" + g)))}><ChevronsUpDown size={20} /></button>
+            <button className="pv-sel-btn" title="Comprimi tutto" aria-label="Comprimi tutto" disabled={!groups.some((g) => openSup.has(view + "|" + g))}
+              onClick={() => setOpenSup(new Set())}><ChevronsDownUp size={20} /></button>
           </span>
-        )}
-        {items.length > 0 && (
-          <button className="btn small" style={view === "lista" ? { visibility: "hidden" } : undefined} tabIndex={view === "lista" ? -1 : undefined} onClick={() => {
-            setOpenSup(allOpen ? new Set() : new Set(groups.map((g) => view + "|" + g)));
-          }}>{allOpen ? "Chiudi tutto" : "Espandi tutto"}</button>
         )}
       </div>
       {items.length > 0 && (
