@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.410", date: "23/12/2026 19:03", text: "Preventivi: i filtri (Tutti, Da confermare, In arrivo, Già in casa…) stanno tutti su una riga, con il numero sotto." },
   { version: "0.409", date: "23/12/2026 18:34", text: "Preventivi: elenco più compatto sul telefono. Gli oggetti usano tutta la larghezza, lo stato è una scritta breve (🛒 da acquistare, 🚚 in arrivo, 📦 arrivato) e i pulsanti «Tutto ordinato / Tutto arrivato» stanno su una riga e spariscono quando non servono." },
   { version: "0.408", date: "23/12/2026 18:10", text: "Preventivi: le scritte seguono l'avanzamento vero. Confermato = da acquistare, ordinato = in arrivo, arrivato = da usare; un fornitore già tutto ordinato non risulta più «pronto da acquistare». Il filtro «Da ordinare» si chiama «Da acquistare»." },
   { version: "0.407", date: "23/12/2026 18:00", text: "Preventivi: in fondo agli oggetti c'è il totale di quello che stai guardando (tutti o il filtro scelto, es. «In arrivo») con la quota a testa." },

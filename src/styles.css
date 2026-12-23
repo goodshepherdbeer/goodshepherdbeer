@@ -2950,3 +2950,7 @@ details > summary { color: var(--teal); }
 .pv-bulk { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; padding: 10px 10px 4px; }
 .pv-bulk .mini-btn { justify-content: center; font-size: .85rem; padding: 6px 8px; min-height: 36px; }
 .pv-bulk:empty { display: none; }
+/* filtri dei preventivi: tutti su una riga, numero sotto */
+.pv-filters { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; flex-wrap: nowrap; }
+.pv-filter { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 5px 3px; min-height: 46px; font-size: .74rem; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.pv-filter small { display: block; margin: 0; font-size: .9rem; font-weight: 700; opacity: 1; color: inherit; }
