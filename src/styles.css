@@ -2940,3 +2940,13 @@ details > summary { color: var(--teal); }
 .qi-total { gap: 10px; border-top: 1.5px dashed var(--line-strong); margin-top: 10px; }
 .qi-total strong { text-align: right; white-space: nowrap; }
 .qi-total strong small { display: block; font-size: .8rem; font-weight: 400; color: var(--muted); }
+/* preventivi: impaginazione più compatta sul telefono */
+.pv-items { padding: 0 10px 6px 10px; }
+.pv-items .qi-row { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; padding: 10px 2px; }
+.pv-items .qi-price { min-width: 64px; }
+.qi-name { line-height: 1.25; }
+.qi-stage { display: inline-block !important; white-space: nowrap; border: 0 !important; padding: 0 !important; margin-top: 2px !important; font-size: .76rem !important; }
+.pv-name small { display: block; white-space: normal; line-height: 1.3; }
+.pv-bulk { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; padding: 10px 10px 4px; }
+.pv-bulk .mini-btn { justify-content: center; font-size: .85rem; padding: 6px 8px; min-height: 36px; }
+.pv-bulk:empty { display: none; }

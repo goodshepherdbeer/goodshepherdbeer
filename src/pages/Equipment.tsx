@@ -31,15 +31,15 @@ const prevTotal = (i: Row) => (i.in_house ? 0 : Number(i.quantity) * Number(i.un
 type Step = "confirmed" | "ordered" | "arrived";
 const STEPS: [Step, string][] = [["confirmed", "Confermato"], ["ordered", "Ordinato"], ["arrived", "Arrivato"]];
 const stageOf = (i: Row) => (i.in_house ? "casa" : i.arrived ? "arrivato" : i.ordered ? "ordinato" : i.confirmed ? "confermato" : "valutazione");
-const STAGE_LABEL: Record<string, string> = { casa: "🏠 già in casa", arrivato: "📦 arrivato · da usare", ordinato: "🚚 ordinato · in arrivo", confermato: "🛒 confermato · da acquistare", valutazione: "da confermare" };
+const STAGE_LABEL: Record<string, string> = { casa: "🏠 già in casa", arrivato: "📦 arrivato", ordinato: "🚚 in arrivo", confermato: "🛒 da acquistare", valutazione: "da confermare" };
 /** Riassunto di un gruppo: a che punto sono gli oggetti da comprare (quelli già in casa non contano). */
 function groupStage(its: Row[]): { cls: string; text: string } {
   const buy = its.filter((i) => !i.in_house);
   if (!buy.length) return { cls: "pv-ready", text: "🏠 già tutto in casa" };
   const n = buy.length, c = (f: (i: Row) => boolean) => buy.filter(f).length;
-  if (c((i) => i.arrived) === n) return { cls: "pv-ready", text: "📦 tutto arrivato · da usare" };
-  if (c((i) => i.ordered) === n) return { cls: "pv-ready", text: `🚚 tutto ordinato · ${c((i) => i.arrived)}/${n} arrivati` };
-  if (c((i) => i.confirmed) === n) return { cls: "pv-ready", text: c((i) => i.ordered) ? `🛒 da acquistare ${n - c((i) => i.ordered)} · ${c((i) => i.ordered)} ordinati` : "🛒 tutto confermato · da acquistare" };
+  if (c((i) => i.arrived) === n) return { cls: "pv-ready", text: "📦 tutto arrivato" };
+  if (c((i) => i.ordered) === n) return { cls: "pv-ready", text: `🚚 ordinato · ${c((i) => i.arrived)}/${n} arrivati` };
+  if (c((i) => i.confirmed) === n) return { cls: "pv-ready", text: c((i) => i.ordered) ? `🛒 ${n - c((i) => i.ordered)} da acquistare · ${c((i) => i.ordered)} ordinati` : "🛒 da acquistare" };
   return { cls: "pv-wait", text: `${c((i) => i.confirmed)}/${n} confermati` + (c((i) => i.ordered) ? ` · ${c((i) => i.ordered)} ordinati` : "") };
 }
 const FILTERS: [string, string, (i: Row) => boolean][] = [
@@ -677,9 +677,8 @@ function QuoteItems({ quoteId, canEdit, onChange }: { quoteId: string; canEdit: 
               </div>
               {so && canEdit && its.some((i) => !i.in_house) && (
                 <div className="pv-bulk">
-                  <span>Segna tutto {g}:</span>
-                  <button className="mini-btn" disabled={its.every((i) => i.in_house || i.ordered)} onClick={() => setStep(its.filter((i) => !i.in_house && !i.ordered), "ordered", true)}>🚚 Ordinato</button>
-                  <button className="mini-btn" disabled={its.every((i) => i.in_house || i.arrived)} onClick={() => setStep(its.filter((i) => !i.in_house && !i.arrived), "arrived", true)}>📦 Arrivato</button>
+                  {!its.every((i) => i.in_house || i.ordered) && <button className="mini-btn" onClick={() => setStep(its.filter((i) => !i.in_house && !i.ordered), "ordered", true)}>🚚 Tutto ordinato</button>}
+                  {!its.every((i) => i.in_house || i.arrived) && <button className="mini-btn" onClick={() => setStep(its.filter((i) => !i.in_house && !i.arrived), "arrived", true)}>📦 Tutto arrivato</button>}
                 </div>
               )}
               {so && <div className="pv-items">{its.map(itemRow)}</div>}
