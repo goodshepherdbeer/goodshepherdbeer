@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.407", date: "23/12/2026 18:00", text: "Preventivi: in fondo agli oggetti c'è il totale di quello che stai guardando (tutti o il filtro scelto, es. «In arrivo») con la quota a testa." },
   { version: "0.406", date: "23/12/2026 14:43", text: "Preventivi: l'import da Excel ora legge anche i file con celle di testo «inline» (come quelli generati automaticamente), che prima davano l'errore «Unsupported inline string»." },
   { version: "0.405", date: "23/12/2026 12:27", text: "Preventivi impianto: ogni oggetto ora ha tre passi, Confermato → Ordinato → Arrivato, con i contatori in alto e i filtri «Da confermare», «Da ordinare», «In arrivo», «Arrivati», «Già in casa». Ci sono anche il prezzo finale accanto a quello previsto e «Segna tutto ordinato/arrivato» per sezione o fornitore. L'import da Excel legge le sezioni del foglio (Cottura, Fermentazione…), la colonna Stato e il Prezzo finale." },
   { version: "0.404", date: "22/12/2026 08:29", text: "Spese: nella nuova spesa c'è il campo «Descrizione» per scrivere cosa hai comprato; si vede sotto il titolo della spesa." },

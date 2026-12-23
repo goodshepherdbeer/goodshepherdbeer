@@ -2937,3 +2937,6 @@ details > summary { color: var(--teal); }
 .pv-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 4px 8px; font-size: .82rem; color: var(--muted); }
 .qi-house { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px; }
 .qi-house input { width: auto; min-height: 0; }
+.qi-total { gap: 10px; border-top: 1.5px dashed var(--line-strong); margin-top: 10px; }
+.qi-total strong { text-align: right; white-space: nowrap; }
+.qi-total strong small { display: block; font-size: .8rem; font-weight: 400; color: var(--muted); }

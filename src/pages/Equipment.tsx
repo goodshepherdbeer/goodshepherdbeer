@@ -640,7 +640,6 @@ function QuoteItems({ quoteId, canEdit, onChange }: { quoteId: string; canEdit: 
           <div className="pv-sup open pv-flat">
             <div className="pv-items">{shown.map(itemRow)}</div>
           </div>
-          <div className="qi-total"><span>Totale · {shown.length} oggetti</span><strong>{eur(sum(shown))}</strong></div>
         </div>
       )}
       {view !== "lista" && <div className="pv">
@@ -680,6 +679,12 @@ function QuoteItems({ quoteId, canEdit, onChange }: { quoteId: string; canEdit: 
           );
         })}
       </div>}
+      {shown.length > 0 && (
+        <div className="qi-total">
+          <span>{filter === "tutti" ? "Totale" : `Totale «${fl[1]}»`} · {shown.length} oggetti</span>
+          <strong>{eur(sum(shown))}<small>{eur(sum(shown) / soci)} a testa ({soci} soci)</small></strong>
+        </div>
+      )}
       {!items.length && <p className="muted">Nessun oggetto.</p>}
       {items.length > 0 && !shown.length && <p className="muted">Nessun oggetto «{fl[1].toLowerCase()}».</p>}
       {canEdit && (edit && !edit.id ? form : <button className="btn full-w" style={{ marginTop: 12 }} onClick={() => { setOpen(null); setEdit({ quantity: 1, unit_price: 0 }); }}>+ Aggiungi oggetto</button>)}
