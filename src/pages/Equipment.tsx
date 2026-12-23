@@ -11,6 +11,7 @@ import { FilePicker } from "../components/FilePicker";
 import { PickedList } from "./ImportRecipe";
 import { textOf } from "../ocr";
 import { parseQuoteText, parseCsv } from "../quoteParser";
+import { fixXlsx } from "../xlsxFix";
 
 const PROJECT_STATUS: Record<string, string> = { in_valutazione: "In valutazione", approvato: "Approvato", acquistato: "Acquistato", scartato: "Scartato" };
 /** Stati del preventivo: i primi tre sono quelli che si scelgono. */
@@ -769,8 +770,9 @@ function ImportQuote({ projectId, quotes, mode, onClose, onDone }: { projectId: 
   };
 
   const pick = async (files: FileList | null) => {
-    const f = files?.[0];
-    if (!f) return;
+    const f0 = files?.[0];
+    if (!f0) return;
+    const f = /\.xlsx$/i.test(f0.name) ? await fixXlsx(f0) : f0;
     setFile(f); setError("");
     if (mode === "excel") {
       try {
