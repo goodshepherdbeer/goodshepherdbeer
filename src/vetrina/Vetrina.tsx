@@ -14,7 +14,7 @@ import { CHOICES, Choice, MultiChoice, Scale, Stars, joinFields } from "../tasti
 const ACC = ["var(--gold)", "var(--teal)", "var(--magenta)", "var(--violet)", "var(--hop)"];
 const COURSE_ACC = ["var(--gold)", "var(--teal)", "var(--magenta)", "var(--violet)"];
 const IMG = (f: string) => `../${f}`;
-const PHOTO_BASE = "https://yfinekpfymzpfhrlfpkz.supabase.co/storage/v1/object/public/vetrina/";
+const PHOTO_BASE = "https://fjyqyahinttpqbnztqhr.supabase.co/storage/v1/object/public/vetrina/";
 
 const storyOf = (style?: string | null) => (style && (STYLE_STORY[style] ?? STYLE_STORY[findStyle(style)?.name ?? ""])) || "";
 const firstSentence = (t: string) => (t.match(/^.*?[.!?](\s|$)/)?.[0] ?? t).trim();

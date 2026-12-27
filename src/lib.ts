@@ -3,8 +3,8 @@ import type { ClipboardEvent as ReactClipboardEvent } from "react";
 
 // URL e chiave "publishable" sono pubblici per design: la sicurezza è nelle policy del database (RLS).
 // In sviluppo locale si possono sovrascrivere con VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY in .env.local.
-const PROD_URL = "https://yfinekpfymzpfhrlfpkz.supabase.co";
-const PROD_KEY = "sb_publishable_7sKoSMI-AYzOWKgDx6nz4w_ko447jxG";
+const PROD_URL = "https://fjyqyahinttpqbnztqhr.supabase.co";
+const PROD_KEY = "sb_publishable_Hh6zaGfJMW9D0WI4OQ79cQ_PQr3m9HL";
 const env = import.meta.env;
 const rawUrl = (env.DEV && (env.VITE_SUPABASE_URL as string | undefined)?.trim()) || PROD_URL;
 const url = rawUrl.replace(/\/(rest|auth)\/v1\/?$/, "").replace(/\/+$/, "");
