@@ -1,18 +1,7 @@
 {
-  "aggiornato": "2026-12-27",
+  "aggiornato": "2026-12-28",
   "nota": "Eventi a tema birra in Umbria e Centro Italia, aggiornati ogni giorno in automatico.",
   "eventi": [
-    {
-      "titolo": "Weekend francone: birre della Franconia a Firenze",
-      "tipo": "Festival",
-      "dal": "2026-12-04",
-      "al": "2026-12-06",
-      "quando": "4–6 dicembre",
-      "dove": "Chianti Brew Fighters Pub, via Pisana 78r, Firenze",
-      "regione": "Toscana",
-      "descrizione": "Tre giorni di basse fermentazioni franconi con Bierkultur: Landbier, Bock, Ungspunds, Hell e Pils alla spina e in bottiglia, più una Kellerbier a caduta.",
-      "link": "https://www.pintamedicea.com/birra/evento/weekend-francone-birre-franconia-firenze-2026/"
-    },
     {
       "titolo": "Natale alla Rocca",
       "tipo": "mercatino",
@@ -210,6 +199,17 @@
       "regione": "Marche",
       "descrizione": "Torneo invernale di biliardino (massimo 24 coppie) con cena a base di prodotti del territorio e birra artigianale; pulmino da Ancona o mezzi propri. Prenotazione sul sito CNA.",
       "link": "https://www.anconatoday.it/eventi/i-cammini-dei-mastri-birrai-appuntamenti-cna-dicembre-2026-marche.html"
+    },
+    {
+      "titolo": "Natale al pub con i Chianti Brew Fighters",
+      "tipo": "degustazione",
+      "dal": "2026-12-24",
+      "al": "2026-12-30",
+      "quando": "dal 24 al 30 dicembre 2026, serate diverse",
+      "dove": "Chianti Brew Fighters Pub, via Pisana 78r, Firenze",
+      "regione": "Toscana",
+      "descrizione": "Fino a mercoledì 30 dicembre serate diverse al pub del birrificio per condividere una pinta nei giorni di Natale.",
+      "link": "https://www.pintamedicea.com/birra/evento/natale-al-pub-2026/"
     },
     {
       "titolo": "Svuotafusti al Bistrot Altotevere",
@@ -444,6 +444,16 @@
     }
   ],
   "storico": [
+    {
+      "data": "2026-12-28",
+      "aggiunti": [
+        "Natale al pub con i Chianti Brew Fighters"
+      ],
+      "aggiornati": [],
+      "tolti": [
+        "Weekend francone: birre della Franconia a Firenze"
+      ]
+    },
     {
       "data": "2026-12-27",
       "aggiunti": [],
