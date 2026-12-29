@@ -97,7 +97,8 @@ export function Dashboard() {
         const inProgress = ["cotta", "fermentazione", "imbottigliato"];
         setActive(Object.values(latest).filter((b) => inProgress.includes(normStatus(b.status))).sort((a, b) => key(b).localeCompare(key(a))));
       });
-    supabase.from("messages").select("*").order("created_at", { ascending: false }).limit(5).then(({ data }) => setRecent(data ?? []));
+    // chat nascosta per ora: niente «Ultimi messaggi» in Home
+    // supabase.from("messages").select("*").order("created_at", { ascending: false }).limit(5).then(({ data }) => setRecent(data ?? []));
     if (profile) {
       supabase.from("member_balances").select("balance").eq("user_id", profile.id).single().then(({ data }) => setMyBalance(data?.balance ?? null));
       supabase.from("settlements").select("id", { count: "exact", head: true }).eq("to_user", profile.id).eq("confirmed", false)

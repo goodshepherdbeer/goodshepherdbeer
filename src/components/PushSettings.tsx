@@ -25,7 +25,7 @@ export function PushSettings() {
   return (
     <div className="push-box">
       <h3><Bell size={18} /> Notifiche</h3>
-      <p className="muted small">Task, bottiglie richieste, chat, batch, eventi, spese, vendite e degustazioni.</p>
+      <p className="muted small">Task, bottiglie richieste, batch, eventi, spese, vendite e degustazioni.</p>
       {iosHome || (!pushSupported() && isIOS()) ? (
         <p className="push-hint">📱 Su iPhone le notifiche funzionano solo dall'app sulla schermata Home: in Safari tocca <b>Condividi</b> → <b>Aggiungi alla schermata Home</b>, poi apri GoodShepherdBeer da lì e torna qui.</p>
       ) : state === "no" ? (

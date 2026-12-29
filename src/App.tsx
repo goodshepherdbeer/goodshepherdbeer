@@ -21,7 +21,6 @@ const Events = lazy(() => import("./pages/Events").then((m) => ({ default: m.Eve
 const EquipmentProjects = lazy(() => import("./pages/Equipment").then((m) => ({ default: m.EquipmentProjects })));
 const EquipmentProject = lazy(() => import("./pages/Equipment").then((m) => ({ default: m.EquipmentProject })));
 const EquipmentQuote = lazy(() => import("./pages/Equipment").then((m) => ({ default: m.EquipmentQuote })));
-const ChatPage = lazy(() => import("./pages/Misc").then((m) => ({ default: m.ChatPage })));
 const Dashboard = lazy(() => import("./pages/Misc").then((m) => ({ default: m.Dashboard })));
 const HistoryPage = lazy(() => import("./pages/Misc").then((m) => ({ default: m.HistoryPage })));
 const Login = lazy(() => import("./pages/Misc").then((m) => ({ default: m.Login })));
@@ -51,7 +50,7 @@ export default function App() {
           <Route path="impianto" element={<EquipmentProjects />} />
           <Route path="impianto/:id" element={<EquipmentProject />} />
           <Route path="impianto/preventivo/:id" element={<EquipmentQuote />} />
-          <Route path="chat" element={<ChatPage />} />
+          <Route path="chat" element={<Navigate to="/task" replace />} />
           <Route path="task" element={<Tasks />} />
           <Route path="eventi" element={<Events />} />
           <Route path="storico" element={<HistoryPage />} />

@@ -27,7 +27,6 @@ export const SEARCH_INDEX: SearchEntry[] = [
   // Attività
   E("📋", "Task", "Attività", "/task", "cose da fare compiti importante"),
   E("💶", "Spese condivise", "Attività", "/spese", "spesa dividere soldi saldare scontrino"),
-  E("💬", "Chat", "Attività", "/chat", "messaggi foto sondaggi"),
   E("📅", "Eventi a tema birra", "Attività", "/eventi", "festival corsi degustazioni umbria"),
   E("🔄", "Storico inserimenti degli eventi", "Attività → Eventi → icona dello storico", "/eventi?vista=storico", "aggiornamenti eventi aggiunti"),
   // Utilità

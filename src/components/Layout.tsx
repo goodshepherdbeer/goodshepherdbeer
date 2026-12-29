@@ -54,8 +54,8 @@ export const GROUPS: Group[] = [
     tabs: [
       { to: "/task", label: "Task", short: "Task", icon: ClipboardList, color: "var(--gold)" },
       { to: "/spese", label: "Spese condivise", short: "Spese", icon: Wallet, color: "var(--teal)" },
-      { to: "/chat", label: "Chat", icon: MessageCircle, color: "var(--magenta)" },
-      { to: "/eventi", label: "Eventi", icon: CalendarDays, color: "var(--violet)" },
+      // chat nascosta per ora: la pagina /chat riporta alle Task
+      { to: "/eventi", label: "Eventi", icon: CalendarDays, color: "var(--magenta)" },
     ],
   },
   {
