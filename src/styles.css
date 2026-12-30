@@ -565,6 +565,9 @@ label.block { display: block; margin-bottom: 12px; }
 .hop-time strong { font-size: 1.2rem; color: var(--orange); line-height: 1.1; }
 .panel-sub { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 @media (max-width: 600px) { .hop-slot { grid-template-columns: 70px 1fr; } }
+/* soste del mash e temperature di fermentazione: colonna più larga, numeri su una riga */
+.hop-timeline.temps .hop-slot { grid-template-columns: 96px 1fr; }
+.hop-timeline.temps .hop-time strong { font-size: 1.05rem; white-space: nowrap; }
 
 /* ---------------- valori chimici ---------------- */
 .chem { margin-bottom: 18px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }

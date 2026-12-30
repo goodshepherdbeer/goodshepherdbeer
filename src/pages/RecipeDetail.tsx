@@ -247,7 +247,7 @@ function RecipeBrewDay({ recipe }: { recipe: Row }) {
   }, [recipe.id]);
   return (
     <BrewDay ingredients={ings} mashTemp={recipe.mash_temp_c} mashTime={recipe.mash_time_min} boilTime={recipe.boil_time_min}
-      mashWater={recipe.mash_water_l} spargeWater={recipe.sparge_water_l} volume={recipe.batch_size_l} procedure={recipe.procedure} />
+      mashWater={recipe.mash_water_l} spargeWater={recipe.sparge_water_l} volume={recipe.batch_size_l} procedure={recipe.procedure} notes={recipe.notes} />
   );
 }
 

@@ -13,7 +13,17 @@ interface Props {
   volume?: number | null;
   waterAdjustments?: Row[];
   procedure?: string | null;
+  notes?: string | null;
 }
+
+/** A cosa serve una sosta del mash, dalla temperatura. */
+const restRole = (t: number, out: boolean) =>
+  out || t >= 75 ? "mash-out: ferma gli enzimi"
+  : t < 45 ? "sosta acida"
+  : t < 58 ? "sosta proteica"
+  : t < 65 ? "beta-amilasi: birra più secca"
+  : t < 70 ? "saccarificazione"
+  : "alfa-amilasi: più corpo";
 
 const qty = (i: Row) => `${num(Number(i.quantity), 3)} ${i.unit}`;
 const minutesOf = (step?: string | null) => {
@@ -65,14 +75,21 @@ export function BrewDay(p: Props) {
   const procLines = String(p.procedure ?? "").split(/\n+/).map((l) => l.replace(/^\s*\d+[.)]\s*/, "").trim());
   const procLine = (rx: RegExp) => procLines.find((l) => rx.test(l)) ?? "";
   // soste del mash: «51 °C × 5' → 66 °C × 20' → … → mash-out 77 °C × 5'»
-  const mashSteps = (() => {
+  const mashRests = (() => {
     const m = procLine(/^mash\s*:/i).match(/^mash\s*:\s*(.+?)(?:\s+con\s+.*)?\.?$/i);
-    if (!m || !m[1].includes("→")) return null;
-    return m[1].replace(/\bSosta\s+/gi, "").replace(/Mash-out/gi, "mash-out").replace(/\s*min\b/g, "'");
+    if (!m || !m[1].includes("→")) return [];
+    return m[1].split("→").map((s) => {
+      const r = s.match(/(\d{2}(?:[.,]\d)?)\s*°\s*C\s*(?:×|x|per)?\s*(\d{1,3})?/i);
+      return r ? { t: Number(r[1].replace(",", ".")), min: r[2] ? Number(r[2]) : null, out: /mash[\s-]*out/i.test(s) } : null;
+    }).filter((x): x is { t: number; min: number | null; out: boolean } => !!x);
   })();
+  const restMin = mashRests.filter((r) => !r.out).reduce((s, r) => s + (r.min ?? 0), 0);
+  // acqua d'impasto scritta nelle note: «Scaldare 20 litri d'acqua a 54°C»
+  const strike = String(p.notes ?? "").match(/scald[a-z]*\s+(\d{1,3}(?:[.,]\d)?)\s*(?:l|lt|litri)\b[^\n]*?a\s+(\d{2})\s*°\s*C/i);
   const spargeT = procLine(/^sparge\b/i).match(/a\s+(\d{2}(?:\s*[–—-]\s*\d{2})?)\s*°\s*C/i)?.[1].replace(/\s*[–—-]\s*/, "–") ?? "76–78";
   const coolT = procLine(/^raffredd/i).match(/(\d{2}(?:\s*[–—-]\s*\d{2})?)\s*°\s*C/i)?.[1];
-  const fermTxt = procLine(/^fermentazione\s*:/i).replace(/^fermentazione\s*:\s*/i, "").replace(/\.$/, "");
+  const fermTemps = procLine(/^fermentazione\s*:/i).replace(/^fermentazione\s*:\s*/i, "").replace(/\.$/, "").split("→").map((x) => x.trim()).filter(Boolean);
+  const fermRole = (i: number, n: number) => (i === 0 ? "all'inoculo" : i === n - 1 ? "fine fermentazione" : "poi, piano piano");
 
   const waterSalts = ing.filter((i) => i.category === "sali_acqua" && !isMash(i.step) && minutesOf(i.step) == null);
   const mashItems = ing.filter((i) => (i.category === "malto" || isMash(i.step)) && !isDryHop(i.step) && !isWhirlpool(i.step) && minutesOf(i.step) == null);
@@ -112,8 +129,22 @@ export function BrewDay(p: Props) {
           <Items list={waterSalts} />
         </Step>
         <Step icon={<Wheat size={18} />} color="var(--gold)" title="Ammostamento (mash)"
-          sub={mashSteps ?? (p.mashTemp ? `${num(p.mashTemp, 1)} °C per ${p.mashTime ?? "?"} min${mashOut ? ` (${mashOut})` : ""}` : undefined)}>
+          sub={mashRests.length ? `${mashRests.length} soste · ${restMin} min${mashRests.some((r) => r.out) ? " + mash-out" : ""}` : (p.mashTemp ? `${num(p.mashTemp, 1)} °C per ${p.mashTime ?? "?"} min${mashOut ? ` (${mashOut})` : ""}` : undefined)}>
+          {strike && <p className="small">Scalda {strike[1].replace(".", ",")} L d'acqua a <strong>{strike[2]} °C</strong>, poi aggiungi i malti mescolando:</p>}
           <Items list={mashItems} />
+          {mashRests.length > 0 && (
+            <div className="hop-timeline temps">
+              {mashRests.map((r, i) => (
+                <div key={i} className="hop-slot">
+                  <div className="hop-time">
+                    <strong>{num(r.t, 1)} °C</strong>
+                    <span className="muted small">{r.min ? `${r.min} min` : ""}</span>
+                  </div>
+                  <ul className="bd-items"><li>{i === 0 ? "Sosta" : r.out ? "Porta" : "Sali"} a {num(r.t, 1)} °C{r.min ? ` e tieni ${r.min} min` : ""} <span className="muted small">· {restRole(r.t, r.out)}</span></li></ul>
+                </div>
+              ))}
+            </div>
+          )}
         </Step>
         <Step icon={<ShowerHead size={18} />} color="var(--teal)" title="Mash out e sparge" sub={p.spargeWater ? `${num(p.spargeWater, 1)} L a ${spargeT} °C` : `risciacquo a ${spargeT} °C`}>
           <Items list={firstWort} showStep />
@@ -141,7 +172,17 @@ export function BrewDay(p: Props) {
         <Step icon={<Snowflake size={18} />} color="#7fd9c8" title="Raffreddamento e inoculo" sub={coolT ? `a ${coolT} °C` : undefined}>
           <Items list={yeast} />
         </Step>
-        <Step icon={<FlaskConical size={18} />} color="var(--magenta)" title="Fermentazione" sub={[fermTxt, dry.length ? "con dry hop" : ""].filter(Boolean).join(" · ") || undefined}>
+        <Step icon={<FlaskConical size={18} />} color="var(--magenta)" title="Fermentazione" sub={dry.length ? "con dry hop" : undefined}>
+          {fermTemps.length > 0 && (
+            <div className="hop-timeline temps">
+              {fermTemps.map((t, i) => (
+                <div key={i} className="hop-slot">
+                  <div className="hop-time"><strong>{t}</strong></div>
+                  <ul className="bd-items"><li>{fermRole(i, fermTemps.length)}</li></ul>
+                </div>
+              ))}
+            </div>
+          )}
           <Items list={dry} showStep />
         </Step>
         {others.length > 0 && (
