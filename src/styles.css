@@ -2962,3 +2962,10 @@ details > summary { color: var(--teal); }
 .qi-detail .qi-steps { flex: 0 0 100%; }
 .qi-step { font-size: .8rem; padding: 4px 3px; line-height: 1.15; overflow-wrap: anywhere; }
 .pv-head .pv-sel { margin-left: auto; }
+
+/* cantina: bottiglie da 0,66 e da 0,33 separate */
+.cel-sizes { flex: none; display: flex; flex-direction: column; gap: 4px; }
+.cel-size { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.cel-size > small { color: var(--muted); font-size: .74rem; white-space: nowrap; }
+.cel-sz-txt { white-space: nowrap; }
+.cel-sum { margin: 4px 2px 0; }

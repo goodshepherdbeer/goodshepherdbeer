@@ -52,7 +52,7 @@ export function Bottling({ batch, liters, co2, style, canEdit, people, accept, o
   const [loaded, setLoaded] = useState(false);
   const [err, setErr] = useState("");
   const [savedSplit, setSavedSplit] = useState(false);   // divisione già segnata per questo batch
-  const inCellar = useRef<Record<string, number>>({});    // bottiglie della quota già messe nella cantina di ognuno
+  const inCellar = useRef<Record<string, { n: number; s33: number }>>({});    // bottiglie della quota già messe nella cantina di ognuno (di cui da 0,33)
   useEffect(() => {
     Promise.all([
       supabase.from("batch_shares").select("*").eq("batch_id", batch.id),
@@ -61,7 +61,7 @@ export function Bottling({ batch, liters, co2, style, canEdit, people, accept, o
       if (s.error) setErr(dbMissing(s.error.message) ? NEED_DB : errMsg(s.error));
       if (s.data?.length) {
         setShares(Object.fromEntries(s.data.map((r) => [r.user_id, { big: Number(r.bottles_66 ?? 0), small: Number(r.bottles_33 ?? 0) }])));
-        inCellar.current = Object.fromEntries(s.data.map((r) => [r.user_id, Number(r.cellar_added ?? 0)]));
+        inCellar.current = Object.fromEntries(s.data.map((r) => [r.user_id, { n: Number(r.cellar_added ?? 0), s33: Number(r.cellar_added_33 ?? 0) }]));
       }
       if (c.data) { setFund(Number(c.data.bottles)); if (c.data.size_l != null) setFundSize(Number(c.data.size_l)); }
       setSavedSplit(Boolean(s.data?.length || c.data));
@@ -136,7 +136,7 @@ export function Bottling({ batch, liters, co2, style, canEdit, people, accept, o
         const now = new Date().toISOString();
         const rows = Object.entries(c.shares).map(([user_id, s]) => ({ batch_id: batch.id, user_id, bottles: s.big + s.small, bottles_66: s.big, bottles_33: s.small, bottle_size_l: null, updated_at: now }));
         const r1 = await supabase.from("batch_shares").upsert(rows, { onConflict: "batch_id,user_id" });
-        const r2 = await supabase.from("common_bottles").upsert({ batch_id: batch.id, bottles: c.fundN, size_l: c.fundSize, updated_at: now });
+        const r2 = await supabase.from("common_bottles").upsert({ batch_id: batch.id, bottles: c.fundN, bottles_33: c.fundSize === BIG ? 0 : c.fundN, size_l: c.fundSize, updated_at: now });
         const e = r1.error ?? r2.error;
         if (e) setErr(dbMissing(e.message) ? NEED_DB : errMsg(e)); else { splitDirty.current = false; setSavedSplit(true); }
       }
@@ -145,15 +145,17 @@ export function Bottling({ batch, liters, co2, style, canEdit, people, accept, o
     /** Cantina di ognuno: aggiungo (o tolgo) solo la differenza rispetto a quello che era già stato messo. */
     const toCellar = async (sh: Record<string, Share>) => {
       for (const [user_id, x] of Object.entries(sh)) {
-        const n = x.big + x.small, delta = n - (inCellar.current[user_id] ?? 0);
-        if (!delta) continue;
-        const { data: row } = await supabase.from("cellar_bottles").select("bottles").eq("user_id", user_id).eq("batch_id", batch.id).maybeSingle();
+        const was = inCellar.current[user_id] ?? { n: 0, s33: 0 };
+        const n = x.big + x.small, delta = n - was.n, d33 = x.small - was.s33;
+        if (!delta && !d33) continue;
+        const { data: row } = await supabase.from("cellar_bottles").select("bottles, bottles_33").eq("user_id", user_id).eq("batch_id", batch.id).maybeSingle();
         const now = new Date().toISOString();
-        const r1 = await supabase.from("cellar_bottles").upsert({ user_id, batch_id: batch.id, bottles: Math.max(0, Number(row?.bottles ?? 0) + delta), updated_at: now }, { onConflict: "user_id,batch_id" });
+        const tot = Math.max(0, Number(row?.bottles ?? 0) + delta);
+        const r1 = await supabase.from("cellar_bottles").upsert({ user_id, batch_id: batch.id, bottles: tot, bottles_33: Math.min(tot, Math.max(0, Number(row?.bottles_33 ?? 0) + d33)), updated_at: now }, { onConflict: "user_id,batch_id" });
         if (r1.error) { setErr(errMsg(r1.error)); return; }
-        const r2 = await supabase.from("batch_shares").update({ cellar_added: n }).eq("batch_id", batch.id).eq("user_id", user_id);
+        const r2 = await supabase.from("batch_shares").update({ cellar_added: n, cellar_added_33: x.small }).eq("batch_id", batch.id).eq("user_id", user_id);
         if (r2.error) { setErr(dbMissing(r2.error.message) || /cellar_added/i.test(r2.error.message) ? "Manca un aggiornamento del database: esegui su Supabase il file 0042_quote_in_cantina.sql." : errMsg(r2.error)); return; }
-        inCellar.current[user_id] = n;
+        inCellar.current[user_id] = { n, s33: x.small };
       }
     };
     flushers.add(flush);

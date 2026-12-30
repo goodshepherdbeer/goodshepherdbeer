@@ -6,7 +6,8 @@ export const FONDO = "fondo";
 export const NEED_0032 = "Per il fondo birre e le proposte di vendita esegui 0032_fondo_birre_proposte.sql nello SQL Editor di Supabase.";
 export const isBottlesMissing = (m: string) => /common_bottles|sale_proposal|from_fund/i.test(m);
 
-/** Aggiunge (delta > 0) o toglie (delta < 0) bottiglie, dalla cantina di un socio o dal fondo; mai sotto zero. */
+/** Aggiunge (delta > 0) o toglie (delta < 0) bottiglie, dalla cantina di un socio o dal fondo; mai sotto zero.
+ *  Le vendite non dicono il formato: ai soci tolgo (e rimetto) prima le 0,66, al fondo prima le 0,33. */
 export async function moveBottles(changes: { user: string; batch: string; delta: number }[]) {
   const sum = new Map<string, { user: string; batch: string; delta: number }>();
   for (const c of changes) {
@@ -18,14 +19,16 @@ export async function moveBottles(changes: { user: string; batch: string; delta:
   for (const c of sum.values()) {
     if (!c.delta) continue;
     if (c.user === FONDO) {
-      const { data } = await supabase.from("common_bottles").select("bottles").eq("batch_id", c.batch).maybeSingle();
+      const { data } = await supabase.from("common_bottles").select("bottles, bottles_33").eq("batch_id", c.batch).maybeSingle();
       const next = Math.max(0, Number(data?.bottles ?? 0) + c.delta);
-      const { error } = await supabase.from("common_bottles").upsert({ batch_id: c.batch, bottles: next, updated_at: new Date().toISOString() });
+      const b33 = Math.min(next, Math.max(0, Number(data?.bottles_33 ?? 0) + c.delta));
+      const { error } = await supabase.from("common_bottles").upsert({ batch_id: c.batch, bottles: next, bottles_33: b33, updated_at: new Date().toISOString() });
       if (error) throw error;
     } else {
-      const { data } = await supabase.from("cellar_bottles").select("bottles").eq("user_id", c.user).eq("batch_id", c.batch).maybeSingle();
+      const { data } = await supabase.from("cellar_bottles").select("bottles, bottles_33").eq("user_id", c.user).eq("batch_id", c.batch).maybeSingle();
       const next = Math.max(0, Number(data?.bottles ?? 0) + c.delta);
-      const { error } = await supabase.from("cellar_bottles").upsert({ user_id: c.user, batch_id: c.batch, bottles: next, updated_at: new Date().toISOString() });
+      const b33 = Math.min(next, Number(data?.bottles_33 ?? 0));
+      const { error } = await supabase.from("cellar_bottles").upsert({ user_id: c.user, batch_id: c.batch, bottles: next, bottles_33: b33, updated_at: new Date().toISOString() });
       if (error) throw error;
     }
   }

@@ -1,5 +1,5 @@
 import { loadReserved, isBottlesMissing, NEED_0032 } from "../bottles";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Beer, Camera, Check, Minus, Plus, RotateCcw, Trash2, User, Users, X } from "lucide-react";
 import { detectCaps, type CapResult } from "../capDetect";
 import { supabase, errMsg, type Row } from "../lib";
@@ -7,6 +7,37 @@ import { useAuth } from "../auth";
 import { CapDot, capInfo, useCapColors, useCapsEnabled } from "../components/CapColor";
 import { UserAvatar } from "../components/UserAvatar";
 import { loadCellar, loadProduced, NEED_0018 } from "../cellar";
+
+/** Bottiglie da 0,66 e da 0,33 di una riga (cantina o fondo): bottles è il totale, bottles_33 quelle da 0,33. */
+const sumSizes = (rows: Row[]) => rows.map((c) => sizesOf(c)).reduce((t, x) => ({ big: t.big + x.big, small: t.small + x.small }), { big: 0, small: 0 });
+const sizesOf = (c?: Row | null) => { const tot = Number(c?.bottles ?? 0), small = Math.min(tot, Number(c?.bottles_33 ?? 0)); return { big: tot - small, small }; };
+
+/** Le due righe «da 0,66» e «da 0,33», ognuna col suo − e +. */
+function SizeSteps({ row, onChange }: { row: Row; onChange: (big: number, small: number) => void }) {
+  const { big, small } = sizesOf(row);
+  const line = (label: string, v: number, set: (n: number) => void) => (
+    <div className="cel-size">
+      <small>{label}</small>
+      <div className="cel-step">
+        <button aria-label="Una in meno" disabled={!v} onClick={() => set(v - 1)}><Minus size={18} /></button>
+        <input type="number" inputMode="numeric" min={0} value={v} onChange={(e) => set(Math.max(0, Number(e.target.value) || 0))} />
+        <button aria-label="Una in più" onClick={() => set(v + 1)}><Plus size={18} /></button>
+      </div>
+    </div>
+  );
+  return (
+    <div className="cel-sizes">
+      {line("da 0,66", big, (n) => onChange(n, small))}
+      {line("da 0,33", small, (n) => onChange(big, n))}
+    </div>
+  );
+}
+
+/** «6 da 0,66 · 4 da 0,33» (solo i formati che ci sono). */
+function SizeText({ big, small }: { big: number; small: number }) {
+  const parts = [big > 0 && <span key="b"><b>{big}</b> da 0,66</span>, small > 0 && <span key="s"><b>{small}</b> da 0,33</span>].filter(Boolean);
+  return <span className="cel-sz-txt">{parts.length ? parts.reduce((a: ReactNode[], p, i) => (i ? [...a, " · ", p] : [p]), []) : <b>0</b>}</span>;
+}
 
 /** Cantina: quante bottiglie di ogni birra ha ciascuno di noi. */
 export function Cellar() {
@@ -42,21 +73,21 @@ export function Cellar() {
   const fund = common.filter((c) => beer(c.batch_id))
     .sort((a, b) => String(beer(b.batch_id)?.created_at ?? "").localeCompare(String(beer(a.batch_id)?.created_at ?? "")));
   const fundTotal = fund.reduce((t, c) => t + Number(c.bottles), 0);
-  const saveFund = async (batch_id: string, bottles: number) => {
-    const n = Math.max(0, Math.round(bottles));
-    setCommon((cs) => [...cs.filter((c) => c.batch_id !== batch_id), { batch_id, bottles: n }]);
-    const { error } = await supabase.from("common_bottles").upsert({ batch_id, bottles: n, updated_at: new Date().toISOString() });
+  const saveFund = async (batch_id: string, big: number, small: number) => {
+    const b = Math.max(0, Math.round(big)), s = Math.max(0, Math.round(small)), n = b + s;
+    setCommon((cs) => [...cs.filter((c) => c.batch_id !== batch_id), { ...cs.find((c) => c.batch_id === batch_id), batch_id, bottles: n, bottles_33: s }]);
+    const { error } = await supabase.from("common_bottles").upsert({ batch_id, bottles: n, bottles_33: s, updated_at: new Date().toISOString() });
     if (error) { alert(isBottlesMissing(error.message) ? NEED_0032 : errMsg(error)); load(); }
   };
   const notMine = beers.filter((b) => !mine.some((c) => c.batch_id === b.id));
 
-  const save = async (batch_id: string, bottles: number) => {
-    const n = Math.max(0, Math.round(bottles));
+  const save = async (batch_id: string, big: number, small: number) => {
+    const b = Math.max(0, Math.round(big)), s = Math.max(0, Math.round(small)), n = b + s;
     setCellar((cs) => {
       const rest = (cs ?? []).filter((c) => !(c.user_id === me && c.batch_id === batch_id));
-      return [...rest, { user_id: me, batch_id, bottles: n }];
+      return [...rest, { user_id: me, batch_id, bottles: n, bottles_33: s }];
     });
-    const { error } = await supabase.from("cellar_bottles").upsert({ user_id: me, batch_id, bottles: n, updated_at: new Date().toISOString() }, { onConflict: "user_id,batch_id" });
+    const { error } = await supabase.from("cellar_bottles").upsert({ user_id: me, batch_id, bottles: n, bottles_33: s, updated_at: new Date().toISOString() }, { onConflict: "user_id,batch_id" });
     if (error) { alert(/cellar_bottles/i.test(error.message) ? NEED_0018 : errMsg(error)); load(); }
   };
   const remove = async (batch_id: string) => {
@@ -69,7 +100,7 @@ export function Cellar() {
 
   const zeroAll = async () => {
     if (!mine.some((c) => c.bottles > 0) || !confirm("Azzerare tutte le tue bottiglie? Le birre restano in elenco con 0.")) return;
-    const { error } = await supabase.from("cellar_bottles").update({ bottles: 0, updated_at: new Date().toISOString() }).eq("user_id", me!);
+    const { error } = await supabase.from("cellar_bottles").update({ bottles: 0, bottles_33: 0, updated_at: new Date().toISOString() }).eq("user_id", me!);
     if (error) return alert(errMsg(error));
     load();
   };
@@ -100,7 +131,8 @@ export function Cellar() {
     // stessa birra scelta per più colori: si sommano
     const tot = new Map<string, number>();
     for (const [k, id] of rows) tot.set(id, (tot.get(id) ?? 0) + scan.n[k]);
-    for (const [id, v] of tot) await save(id, v);
+    // i tappi non dicono il formato: tengo le 0,33 che c'erano (fino al nuovo totale), il resto da 0,66
+    for (const [id, v] of tot) { const small = Math.min(v, sizesOf(mine.find((c) => c.batch_id === id)).small); await save(id, v - small, small); }
     setScan(null);
   };
 
@@ -129,16 +161,13 @@ export function Cellar() {
                     <small>{[b.recipes?.style, b.code].filter(Boolean).join(" · ")}</small>
                     {reserved[`${me}|${c.batch_id}`] > 0 && <small className="cel-res">di cui {reserved[`${me}|${c.batch_id}`]} prenotate per una vendita</small>}
                   </div>
-                  <div className="cel-step">
-                    <button aria-label="Una in meno" disabled={!c.bottles} onClick={() => save(c.batch_id, c.bottles - 1)}><Minus size={18} /></button>
-                    <input type="number" inputMode="numeric" min={0} value={c.bottles} onChange={(e) => save(c.batch_id, Number(e.target.value) || 0)} />
-                    <button aria-label="Una in più" onClick={() => save(c.batch_id, c.bottles + 1)}><Plus size={18} /></button>
-                  </div>
+                  <SizeSteps row={c} onChange={(big, small) => save(c.batch_id, big, small)} />
                   <button className="cel-del" title="Togli dalla cantina" onClick={() => remove(c.batch_id)}><Trash2 size={16} /></button>
                 </div>
               );
             })}
             {!mine.length && <p className="muted">La tua cantina è vuota: aggiungi le birre che hai a casa.</p>}
+            {mine.length > 0 && <p className="muted small cel-sum">In tutto: <SizeText {...sumSizes(mine)} /></p>}
           </div>
 
           {notMine.length > 0 && (adding ? (
@@ -146,7 +175,7 @@ export function Cellar() {
               <p className="muted small">Quale birra hai? Toccala per aggiungerla.</p>
               <div className="cel-pick">
                 {notMine.map((b) => (
-                  <button key={b.id} className="cel-opt" onClick={() => { save(b.id, 1); setAdding(false); }}>
+                  <button key={b.id} className="cel-opt" onClick={() => { save(b.id, 1, 0); setAdding(false); }}>
                     <CapDot batchId={b.id} color={b.cap_color} size={22} />
                     <span><strong>{nameOfBeer(b)}</strong><small>{[b.recipes?.style, b.code].filter(Boolean).join(" · ")}</small></span>
                   </button>
@@ -212,22 +241,19 @@ export function Cellar() {
                     <small>{[b.recipes?.style, b.code].filter(Boolean).join(" · ")}</small>
                     {res > 0 && <small className="cel-res">di cui {res} prenotate per una vendita</small>}
                   </div>
-                  <div className="cel-step">
-                    <button aria-label="Una in meno" disabled={!c.bottles} onClick={() => saveFund(c.batch_id, Number(c.bottles) - 1)}><Minus size={18} /></button>
-                    <input type="number" inputMode="numeric" min={0} value={c.bottles} onChange={(e) => saveFund(c.batch_id, Number(e.target.value) || 0)} />
-                    <button aria-label="Una in più" onClick={() => saveFund(c.batch_id, Number(c.bottles) + 1)}><Plus size={18} /></button>
-                  </div>
+                  <SizeSteps row={c} onChange={(big, small) => saveFund(c.batch_id, big, small)} />
                 </div>
               );
             })}
             {!fund.length && !commonErr && <p className="muted">Il fondo birre è vuoto.</p>}
+            {fund.length > 0 && <p className="muted small cel-sum">In tutto: <SizeText {...sumSizes(fund)} /></p>}
           </div>
           {!commonErr && (addingFund ? (
             <div className="cel-add">
               <p className="muted small">Quale birra mettete nel fondo?</p>
               <div className="cel-pick">
                 {beers.filter((b) => !fund.some((c) => c.batch_id === b.id)).map((b) => (
-                  <button key={b.id} className="cel-opt" onClick={() => { saveFund(b.id, 1); setAddingFund(false); }}>
+                  <button key={b.id} className="cel-opt" onClick={() => { saveFund(b.id, 0, 1); setAddingFund(false); }}>
                     <CapDot batchId={b.id} color={b.cap_color} size={22} />
                     <span><strong>{nameOfBeer(b)}</strong><small>{[b.recipes?.style, b.code].filter(Boolean).join(" · ")}</small></span>
                   </button>
@@ -249,13 +275,13 @@ export function Cellar() {
                 <div className="cel-person-head">
                   <UserAvatar id={p.id} size={34} />
                   <strong>{nameOf(p.id)}</strong>
-                  <span className="cel-tot">{tot} {tot === 1 ? "bottiglia" : "bottiglie"}</span>
+                  <span className="cel-tot">{tot} {tot === 1 ? "bottiglia" : "bottiglie"} · <SizeText {...sumSizes(rows)} /></span>
                 </div>
                 {rows.length ? (
                   <div className="cel-chips">
                     {rows.sort((a, b) => b.bottles - a.bottles).map((c) => {
                       const b = beer(c.batch_id)!;
-                      return <span key={c.batch_id} className="cel-chip"><CapDot batchId={b.id} color={b.cap_color} size={16} /> {nameOfBeer(b)} <b>{c.bottles}</b></span>;
+                      return <span key={c.batch_id} className="cel-chip"><CapDot batchId={b.id} color={b.cap_color} size={16} /> {nameOfBeer(b)} <SizeText {...sizesOf(c)} /></span>;
                     })}
                   </div>
                 ) : <p className="muted small">Nessuna bottiglia segnata.</p>}
@@ -264,9 +290,9 @@ export function Cellar() {
           })}
           {fund.some((c) => c.bottles > 0) && (
             <div className="cel-person">
-              <div className="cel-person-head"><span className="cel-fund-ico">🍺</span><strong>Fondo birre</strong><span className="cel-tot">{fundTotal} {fundTotal === 1 ? "bottiglia" : "bottiglie"}</span></div>
+              <div className="cel-person-head"><span className="cel-fund-ico">🍺</span><strong>Fondo birre</strong><span className="cel-tot">{fundTotal} {fundTotal === 1 ? "bottiglia" : "bottiglie"} · <SizeText {...sumSizes(fund)} /></span></div>
               <div className="cel-chips">
-                {fund.filter((c) => c.bottles > 0).map((c) => { const b = beer(c.batch_id)!; return <span key={c.batch_id} className="cel-chip"><CapDot batchId={b.id} color={b.cap_color} size={16} /> {nameOfBeer(b)} <b>{c.bottles}</b></span>; })}
+                {fund.filter((c) => c.bottles > 0).map((c) => { const b = beer(c.batch_id)!; return <span key={c.batch_id} className="cel-chip"><CapDot batchId={b.id} color={b.cap_color} size={16} /> {nameOfBeer(b)} <SizeText {...sizesOf(c)} /></span>; })}
               </div>
             </div>
           )}
@@ -275,8 +301,9 @@ export function Cellar() {
               <div className="cel-person-head"><strong>Per birra</strong></div>
               <div className="cel-chips">
                 {beers.map((b) => {
-                  const n = (cellar ?? []).filter((c) => c.batch_id === b.id).reduce((t, c) => t + c.bottles, 0) + Number(common.find((c) => c.batch_id === b.id)?.bottles ?? 0);
-                  return n > 0 ? <span key={b.id} className="cel-chip"><CapDot batchId={b.id} color={b.cap_color} size={16} /> {nameOfBeer(b)} <b>{n}</b></span> : null;
+                  const all = [...(cellar ?? []).filter((c) => c.batch_id === b.id), ...common.filter((c) => c.batch_id === b.id)].map(sizesOf);
+                  const big = all.reduce((t, x) => t + x.big, 0), small = all.reduce((t, x) => t + x.small, 0);
+                  return big + small > 0 ? <span key={b.id} className="cel-chip"><CapDot batchId={b.id} color={b.cap_color} size={16} /> {nameOfBeer(b)} <SizeText big={big} small={small} /></span> : null;
                 })}
               </div>
             </div>
