@@ -4,27 +4,38 @@ import { useAuth } from "./auth";
 import { Layout } from "./components/Layout";
 
 // ogni pagina si scarica solo quando la si apre: l'app parte più veloce sul telefono
-const BeerCosts = lazy(() => import("./pages/BeerCosts").then((m) => ({ default: m.BeerCosts })));
-const Utilities = lazy(() => import("./pages/Utilities").then((m) => ({ default: m.Utilities })));
-const Tasks = lazy(() => import("./pages/Tasks").then((m) => ({ default: m.Tasks })));
-const Recipes = lazy(() => import("./pages/Recipes").then((m) => ({ default: m.Recipes })));
-const RecipeDetail = lazy(() => import("./pages/RecipeDetail").then((m) => ({ default: m.RecipeDetail })));
-const Batches = lazy(() => import("./pages/Batches").then((m) => ({ default: m.Batches })));
-const BatchDetail = lazy(() => import("./pages/BatchDetail").then((m) => ({ default: m.BatchDetail })));
-const PurchaseDetail = lazy(() => import("./pages/Purchases").then((m) => ({ default: m.PurchaseDetail })));
-const MaterialsHub = lazy(() => import("./pages/MaterialsHub").then((m) => ({ default: m.MaterialsHub })));
-const Expenses = lazy(() => import("./pages/Expenses").then((m) => ({ default: m.Expenses })));
-const Tastings = lazy(() => import("./pages/Tastings").then((m) => ({ default: m.Tastings })));
-const Cellar = lazy(() => import("./pages/Cellar").then((m) => ({ default: m.Cellar })));
-const RevenuePage = lazy(() => import("./pages/Sales").then((m) => ({ default: m.RevenuePage })));
-const Events = lazy(() => import("./pages/Events").then((m) => ({ default: m.Events })));
-const EquipmentProjects = lazy(() => import("./pages/Equipment").then((m) => ({ default: m.EquipmentProjects })));
-const EquipmentProject = lazy(() => import("./pages/Equipment").then((m) => ({ default: m.EquipmentProject })));
-const EquipmentQuote = lazy(() => import("./pages/Equipment").then((m) => ({ default: m.EquipmentQuote })));
-const Dashboard = lazy(() => import("./pages/Misc").then((m) => ({ default: m.Dashboard })));
-const HistoryPage = lazy(() => import("./pages/Misc").then((m) => ({ default: m.HistoryPage })));
-const Login = lazy(() => import("./pages/Misc").then((m) => ({ default: m.Login })));
-const Settings = lazy(() => import("./pages/Misc").then((m) => ({ default: m.Settings })));
+// Dopo un aggiornamento i pezzi vecchi dell'app spariscono: se il telefono ha ancora la pagina vecchia in memoria,
+// il pezzo non si trova e la pagina resta bianca. In quel caso ricarico una volta l'app aggiornata.
+function reloadFresh() {
+  const k = "gs-reload-at";
+  if (Date.now() - Number(sessionStorage.getItem(k) ?? 0) < 30000) return false;
+  sessionStorage.setItem(k, String(Date.now()));
+  location.replace(location.pathname.replace(/[^/]*$/, "") + "?v=" + Date.now() + location.hash);
+  return true;
+}
+window.addEventListener("vite:preloadError", (e) => { if (reloadFresh()) e.preventDefault(); });
+const page: typeof lazy = (f) => lazy(() => f().catch((err) => { if (reloadFresh()) return new Promise(() => {}); throw err; }));
+const BeerCosts = page(() => import("./pages/BeerCosts").then((m) => ({ default: m.BeerCosts })));
+const Utilities = page(() => import("./pages/Utilities").then((m) => ({ default: m.Utilities })));
+const Tasks = page(() => import("./pages/Tasks").then((m) => ({ default: m.Tasks })));
+const Recipes = page(() => import("./pages/Recipes").then((m) => ({ default: m.Recipes })));
+const RecipeDetail = page(() => import("./pages/RecipeDetail").then((m) => ({ default: m.RecipeDetail })));
+const Batches = page(() => import("./pages/Batches").then((m) => ({ default: m.Batches })));
+const BatchDetail = page(() => import("./pages/BatchDetail").then((m) => ({ default: m.BatchDetail })));
+const PurchaseDetail = page(() => import("./pages/Purchases").then((m) => ({ default: m.PurchaseDetail })));
+const MaterialsHub = page(() => import("./pages/MaterialsHub").then((m) => ({ default: m.MaterialsHub })));
+const Expenses = page(() => import("./pages/Expenses").then((m) => ({ default: m.Expenses })));
+const Tastings = page(() => import("./pages/Tastings").then((m) => ({ default: m.Tastings })));
+const Cellar = page(() => import("./pages/Cellar").then((m) => ({ default: m.Cellar })));
+const RevenuePage = page(() => import("./pages/Sales").then((m) => ({ default: m.RevenuePage })));
+const Events = page(() => import("./pages/Events").then((m) => ({ default: m.Events })));
+const EquipmentProjects = page(() => import("./pages/Equipment").then((m) => ({ default: m.EquipmentProjects })));
+const EquipmentProject = page(() => import("./pages/Equipment").then((m) => ({ default: m.EquipmentProject })));
+const EquipmentQuote = page(() => import("./pages/Equipment").then((m) => ({ default: m.EquipmentQuote })));
+const Dashboard = page(() => import("./pages/Misc").then((m) => ({ default: m.Dashboard })));
+const HistoryPage = page(() => import("./pages/Misc").then((m) => ({ default: m.HistoryPage })));
+const Login = page(() => import("./pages/Misc").then((m) => ({ default: m.Login })));
+const Settings = page(() => import("./pages/Misc").then((m) => ({ default: m.Settings })));
 
 export default function App() {
   const { session, loading } = useAuth();

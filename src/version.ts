@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.417", date: "30/12/2026 09:43", text: "Niente più pagina bianca dopo un aggiornamento: se il telefono ha ancora la versione vecchia in memoria, l'app si ricarica da sola con quella nuova." },
   { version: "0.416", date: "30/12/2026 09:32", text: "Piano di cotta più chiaro: le soste del mash sono in colonna, una per riga, con temperatura, minuti e a cosa servono; anche le temperature di fermentazione sono una per riga." },
   { version: "0.415", date: "30/12/2026 09:28", text: "Piano di cotta: mostra tutte le soste del mash, la temperatura dello sparge, del whirlpool e del raffreddamento e il profilo di fermentazione della ricetta (non più valori fissi)." },
   { version: "0.414", date: "30/12/2026 09:18", text: "Import ricette dal testo: legge le soste del mash scritte a parole («salire a 66°C e mantenere 20 minuti»), il luppolo a fine bollitura, lo sparge e le temperature di fermentazione; il procedimento scritto nella ricetta viene copiato per intero nelle note." },
