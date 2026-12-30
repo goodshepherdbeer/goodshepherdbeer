@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.415", date: "30/12/2026 09:28", text: "Piano di cotta: mostra tutte le soste del mash, la temperatura dello sparge, del whirlpool e del raffreddamento e il profilo di fermentazione della ricetta (non più valori fissi)." },
   { version: "0.414", date: "30/12/2026 09:18", text: "Import ricette dal testo: legge le soste del mash scritte a parole («salire a 66°C e mantenere 20 minuti»), il luppolo a fine bollitura, lo sparge e le temperature di fermentazione; il procedimento scritto nella ricetta viene copiato per intero nelle note." },
   { version: "0.413", date: "29/12/2026 14:46", text: "Chat nascosta per ora: non compare più nel menu Attività, nella ricerca e in Home (i messaggi restano salvati)." },
   { version: "0.412", date: "27/12/2026 11:35", text: "L'app passa a un nuovo database (stessi dati, foto e file): resta attiva anche dopo il blocco del vecchio. Dopo l'aggiornamento bisogna rientrare una volta con la propria email e password." },

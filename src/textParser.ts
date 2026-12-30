@@ -266,7 +266,7 @@ function tidyName(name: string, category: string): string {
 
 /** Sezioni del procedimento scritte nel testo (es. «6. AMMOSTAMENTO», «Bollitura – 100 minuti», «Dry hopping:»),
  *  copiate parola per parola, e le temperature di fermentazione che contengono. */
-function sourceSections(raw: string): { text: string | null; ferm: string[] } {
+function sourceSections(raw: string): { text: string | null; ferm: string[]; whirlT: string | null } {
   const PROC = /ammost|\bmash|filtraz|sparge|risciacq|bollit|whirlpool|hop\s?stand|raffredd|ferment|dry|matura|imbottigl|confezion|procediment|istruzion|volumi|densit|lievit/i;
   const NOT_PROC = /ingredient|^malt|^luppol|caratteristic|parametri|profilo/i;
   const CAPS = /^\s*(?:#+\s*)?(?:\d{1,2}[.)]\s*)?([A-ZÀ-Ú][A-ZÀ-Ú0-9'’ &–—\-,.°/()]{2,60}?)\s*:?\s*$/;
@@ -293,9 +293,11 @@ function sourceSections(raw: string): { text: string | null; ferm: string[] } {
     .filter((l) => !/raffredd|reidrat|ossigen/i.test(l))
     .map((l) => l.match(/(\d{2}(?:\s*[–—-]\s*\d{2})?)\s*°\s*C/i)).filter((m): m is RegExpMatchArray => !!m)
     .map((m) => `${m[1].replace(/\s*[–—-]\s*/, "–")} °C`);
-  if (used.reduce((n, s) => n + s.lines.length, 0) < 4) return { text: null, ferm };
+  const wl = used.filter((s) => /whirlpool|hop\s?stand/i.test(s.head)).flatMap((s) => s.lines).map((l) => l.match(/(\d{2})\s*°\s*C/i)).find(Boolean);
+  const whirlT = wl ? wl[1] : null;
+  if (used.reduce((n, s) => n + s.lines.length, 0) < 4) return { text: null, ferm, whirlT };
   const nice = (h: string) => (h === h.toUpperCase() ? h.charAt(0) + h.slice(1).toLowerCase() : h);
-  return { text: used.map((s) => `${nice(s.head)}\n${s.lines.join("\n")}`).join("\n\n"), ferm };
+  return { text: used.map((s) => `${nice(s.head)}\n${s.lines.join("\n")}`).join("\n\n"), ferm, whirlT };
 }
 
 export function parseRecipeText(text: string, knownStyles: string[] = []): TextRecipe {
@@ -524,6 +526,7 @@ export function parseRecipeText(text: string, knownStyles: string[] = []): TextR
   // sezioni del procedimento scritte nel testo (Ammostamento, Bollitura, Whirlpool, Fermentazione…): le tengo così come sono
   const src = sourceSections(raw);
   if (!fermProfile.length) fermProfile.push(...src.ferm);
+  if (src.whirlT) for (const i of ingredients) if (i.step === "whirlpool") i.step = `whirlpool ${src.whirlT}°C`;
   const carb = raw.match(/carbonazione[^\n\d]{0,30}(\d[,.]?\d?\s*(?:[–—-]\s*\d[,.]?\d?)?\s*vol[a-z]*(?:\s*(?:di\s*)?CO[2₂])?)/i);
   // descrizione della birra dal profilo organolettico (Colore, Corpo, Aroma, Finale…)
   const PROFILE = /^(colore|schiuma|corpo|aroma|gusto|luppolo|amaro|finale|aspetto|carbonazione percepita)\s*[:\t ]\s*(.+)$/i;
