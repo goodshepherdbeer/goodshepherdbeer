@@ -6,7 +6,7 @@ export interface ProcInput {
   boil?: number | null;
   mashWater?: number | null;
   spargeWater?: number | null;
-  spargeTemp?: number | null;
+  spargeTemp?: number | string | null;
   coolTemp?: number | null;
   fermProfile?: string[];           // es. "Inizio fermentazione 20 °C"
   carbonation?: string | null;      // es. "2,5–3,0 volumi di CO₂"
@@ -33,10 +33,10 @@ export function buildProcedure(p: ProcInput): string {
   const mashTxt = p.mashSteps && p.mashSteps.length > 1 ? p.mashSteps.join(" → ") : p.mashTemp ? `${n(p.mashTemp)} °C per ${p.mashTime ?? "?"} min` : null;
   if (mashTxt || malts.length) out.push(`Mash${mashTxt ? `: ${mashTxt}` : ""}${malts.length ? ` con ${malts.map((m) => `${m.name} ${q(m)}`).join(", ")}` : ""}.`);
 
-  if (p.spargeWater || p.spargeTemp) out.push(`Sparge${p.spargeWater ? ` con ${n(p.spargeWater)} L` : ""} a ${p.spargeTemp ? n(p.spargeTemp) : "76–78"} °C.`);
+  if (p.spargeWater || p.spargeTemp) out.push(`Sparge${p.spargeWater ? ` con ${n(p.spargeWater)} L` : ""} a ${p.spargeTemp ? (typeof p.spargeTemp === "number" ? n(p.spargeTemp) : p.spargeTemp) : "76–78"} °C.`);
 
   if (p.boil || boilAdd.length) {
-    const adds = boilAdd.map((i) => `${i.name} ${q(i)} a ${minOf(i.step)}'`);
+    const adds = boilAdd.map((i) => `${i.name} ${q(i)} ${minOf(i.step) === 0 ? "a fine bollitura" : `a ${minOf(i.step)}'`}`);
     out.push(`Bollitura${p.boil ? ` ${p.boil} min` : ""}${adds.length ? `: ${adds.join(", ")}` : ""}.`);
   }
   if (whirl.length) {

@@ -209,7 +209,7 @@ export function ImportRecipe({ onClose, recipeId, onDone, initialFiles, complete
               </table>
             </div>
             <button className="btn small" style={{ marginTop: 8 }} onClick={() => setData({ ...data, ingredients: [...data.ingredients, { name: "", category: "malto", quantity: 0, unit: "kg", step: null }] })}>+ Aggiungi ingrediente</button>
-            {data.notes && !/^Lett[ao] direttamente dal testo/i.test(data.notes) && <p className="note">📝 {data.notes}</p>}
+            {data.notes && !/^Lett[ao] direttamente dal testo/i.test(data.notes) && <p className="note pre">📝 {data.notes}</p>}
           </>
         )}
         {error && <p className="error">{error}</p>}

@@ -195,7 +195,7 @@ function normUnit(u: string): string {
 const num = (s: string) => Number(s.replace(/\s/g, "").replace(",", "."));
 /** Quantità di un ingrediente: in grammi/millilitri «5.250» è 5250 (punto delle migliaia), non 5,25. */
 const qtyNum = (s: string, unit: string) => (/^(g|ml)$/.test(unit) && /^\d{1,3}(?:\.\d{3})+$/.test(s.trim()) ? Number(s.replace(/\./g, "")) : num(s));
-const SKIP_LINE = /^(volume|batch|lotto|litri|acqua\b|og\b|fg\b|ibu\b|ebc\b|srm\b|abv\b|efficien|mash\b.*°|ammostamento\b.*°|bollitura\b|temperatura|ph\b|densit|gravity|resa|colore|amaro\b|totale)/i;
+const SKIP_LINE = /^(quantit[aà]\s+total[ei]|volume|batch|lotto|litri|acqua\b|og\b|fg\b|ibu\b|ebc\b|srm\b|abv\b|efficien|mash\b.*°|ammostamento\b.*°|bollitura\b|temperatura|ph\b|densit|gravity|resa|colore|amaro\b|totale)/i;
 
 /** Ricava lo step di aggiunta (mash, 60 min, whirlpool, dry hop…) dal testo della riga. */
 function stepOf(line: string, category: string): string | null {
@@ -204,7 +204,9 @@ function stepOf(line: string, category: string): string | null {
     const d = l.match(/giorno\s*(\d+)|(\d+)\s*(?:°|º)?\s*giorno|day\s*(\d+)/);
     return d ? `dry hop giorno ${d[1] ?? d[2] ?? d[3]}` : "dry hop";
   }
-  if (/whirlpool|flame\s?out|fine bollitura|a fuoco spento|hop stand/.test(l)) {
+  // «fine bollitura», «flame out», «a fuoco spento» senza whirlpool: aggiunta a 0 minuti
+  if (/fine bollitura|flame\s?out|a fuoco spento/.test(l) && !/whirlpool|hop\s?stand/.test(l)) return "0 min";
+  if (/whirlpool|hop stand/.test(l)) {
     const t = l.match(/(\d{2})\s*°\s*c/);
     return t ? `whirlpool ${t[1]}°C` : "whirlpool";
   }
@@ -247,6 +249,7 @@ function tidyName(name: string, category: string): string {
   if (category === "luppolo") {
     n = n
       .replace(/\b(?:per|da|come|in)\s+(?:l['’]\s*)?(?:amaro|amaricante|amaricare|aroma|aromatizzazione|aromatico|aromatica|profumo|gusto|sapore|amaricatura)\b.*$/i, "")
+      .replace(/\s+(?:amaro|amaricante|aroma|aromatico|aromatica|aromatizzazione|bittering|sapore|gusto|profumo)(?:\s+(?:e|ed|\/|&)\s+(?:amaro|aroma|sapore|gusto|profumo))*\s*$/i, "")
       .replace(/\b(?:amaro|amaricante|aroma|aromatico|aromatica|aromatizzazione|bittering)\s*$/i, "")
       .replace(/\b(?:luppolo|luppoli)\b\s*(?=\S)/i, "");
   }
@@ -259,6 +262,40 @@ function tidyName(name: string, category: string): string {
     .replace(/\s+da\s+\d+(?:[.,]\d+)?\s*(?:g|gr|ml)?\s*$/i, "")
     .replace(/\s+(?:da|di|a|per|in)\s*$/i, "");
   return n.replace(/\s{2,}/g, " ").replace(/^[\s,.-]+|[\s,.-]+$/g, "").trim();
+}
+
+/** Sezioni del procedimento scritte nel testo (es. «6. AMMOSTAMENTO», «Bollitura – 100 minuti», «Dry hopping:»),
+ *  copiate parola per parola, e le temperature di fermentazione che contengono. */
+function sourceSections(raw: string): { text: string | null; ferm: string[] } {
+  const PROC = /ammost|\bmash|filtraz|sparge|risciacq|bollit|whirlpool|hop\s?stand|raffredd|ferment|dry|matura|imbottigl|confezion|procediment|istruzion|volumi|densit|lievit/i;
+  const NOT_PROC = /ingredient|^malt|^luppol|caratteristic|parametri|profilo/i;
+  const CAPS = /^\s*(?:#+\s*)?(?:\d{1,2}[.)]\s*)?([A-ZÀ-Ú][A-ZÀ-Ú0-9'’ &–—\-,.°/()]{2,60}?)\s*:?\s*$/;
+  const WORD = /^\s*(?:#+\s*)?(?:\d{1,2}[.)]\s*)?((?:procedimento|ammostamento|mash|filtrazione|sparge|bollitura|whirlpool|raffreddamento|fermentazione|dry[\s-]?hop(?:ping)?|maturazione|imbottigliamento|confezionamento)\b[^:\n\d]{0,40}):\s*$/i;
+  const secs: { head: string; lines: string[] }[] = [];
+  let cur: { head: string; lines: string[] } | null = null;
+  for (const l0 of raw.split(/\r?\n/)) {
+    const l = l0.replace(/\*\*|__|`/g, "").trim();
+    if (!l) continue;
+    const h = l.match(CAPS) ?? l.match(WORD);
+    if (h && /[A-Za-zÀ-ú]{3}/.test(h[1]) && (CAPS.test(l) || WORD.test(l))) {
+      const head = h[1].trim();
+      cur = PROC.test(head) && !NOT_PROC.test(head) ? { head, lines: [] } : null;
+      if (cur) secs.push(cur);
+      continue;
+    }
+    if (!cur) continue;
+    const line = l.replace(/^[*•+-]\s+/, "• ").replace(/\s*\t+\s*/g, " · ");
+    if (/ · /.test(line) && !/\d/.test(line)) continue;   // intestazioni delle tabelle («Luppolo · Quantità»)
+    cur.lines.push(line);
+  }
+  const used = secs.filter((s) => s.lines.length);
+  const ferm = used.filter((s) => /ferment/i.test(s.head)).flatMap((s) => s.lines)
+    .filter((l) => !/raffredd|reidrat|ossigen/i.test(l))
+    .map((l) => l.match(/(\d{2}(?:\s*[–—-]\s*\d{2})?)\s*°\s*C/i)).filter((m): m is RegExpMatchArray => !!m)
+    .map((m) => `${m[1].replace(/\s*[–—-]\s*/, "–")} °C`);
+  if (used.reduce((n, s) => n + s.lines.length, 0) < 4) return { text: null, ferm };
+  const nice = (h: string) => (h === h.toUpperCase() ? h.charAt(0) + h.slice(1).toLowerCase() : h);
+  return { text: used.map((s) => `${nice(s.head)}\n${s.lines.join("\n")}`).join("\n\n"), ferm };
 }
 
 export function parseRecipeText(text: string, knownStyles: string[] = []): TextRecipe {
@@ -304,6 +341,8 @@ export function parseRecipeText(text: string, knownStyles: string[] = []): TextR
     const before = steps.length;
     // «66 °C 60 min», «66°C - 60 min», «66 °C da 60 minuti», «66 gradi per 60 minuti»
     for (const m of l.matchAll(/(\d{2}(?:[.,]\d)?)\s*(?:°\s*C?|gradi)\s*(?:[-–—|:,x×]|per|for|da|di)?\s*(\d{1,3})\s*(?:min|minuti|mins|')/gi)) if (!near(l, m.index ?? 0)) steps.push({ t: num(m[1]), min: Number(m[2]), out: isOut(l, m.index ?? 0) });
+    // «Salire a 66°C e mantenere 20 minuti», «portare a 72 °C e tenere per 15 min», «sosta a 52°C per circa 10 minuti»
+    for (const m of l.matchAll(/(\d{2}(?:[.,]\d)?)\s*(?:°\s*C?|gradi)\s*,?\s*(?:e\s+)?(?:mantenere|mantieni|tenere|tieni|sostare|lasciare|stare)\s*(?:per\s*)?(?:circa\s*)?(\d{1,3})\s*(?:min|minuti|mins|')/gi)) if (!near(l, m.index ?? 0)) steps.push({ t: num(m[1]), min: Number(m[2]), out: isOut(l, m.index ?? 0) });
     // «60 min a 66 °C», «da 60 minuti a 66 gradi»
     for (const m of l.matchAll(/(\d{1,3})\s*(?:min|minuti|mins|')\s*(?:a|at|@)\s*(\d{2}(?:[.,]\d)?)\s*(?:°|gradi)/gi)) if (!near(l, m.index ?? 0)) steps.push({ t: num(m[2]), min: Number(m[1]), out: isOut(l, m.index ?? 0) });
     // riga del mash scritta in altro ordine: «Mash out 10 minuti 78°C», «Mash out (78°C) 10 min», «Mash-out a 78°C (10 minuti)»,
@@ -480,8 +519,11 @@ export function parseRecipeText(text: string, knownStyles: string[] = []): TextR
     .map((l) => l.match(/^((?:inizio|fase|fine|prima|seconda|terza|ultima)[A-Za-zÀ-ú ]{0,25}?)\s+(\d{2}(?:\s*[–—-]\s*\d{2})?)\s*°\s*C\s*$/i))
     .filter((m): m is RegExpMatchArray => !!m && !/mash|ammost|bollit/i.test(m[1]))
     .map((m) => `${m[1].trim().toLowerCase()} ${m[2].replace(/\s*[–—-]\s*/, "–")} °C`);
-  const cool = raw.match(/raffredda[a-z]*[^\n\d]{0,40}?(\d{2})\s*°\s*C/i);
-  const spT = raw.match(/sparge[^\n]{0,60}?(\d{2})\s*°\s*C/i) ?? raw.match(/(\d{2})\s*°\s*C[^\n]{0,30}sparge/i);
+  const cool = [...raw.matchAll(/raffredda[a-z]*[^\n\d]{0,40}?(\d{2})\s*°\s*C/gi)].find((m) => Number(m[1]) <= 30) ?? null;
+  const spT = raw.match(/(?:sparge|risciacqu)[^\n]{0,60}?(\d{2}(?:\s*[–—-]\s*\d{2})?)\s*°\s*C/i) ?? raw.match(/(\d{2}(?:\s*[–—-]\s*\d{2})?)\s*°\s*C[^\n]{0,30}(?:sparge|risciacqu)/i);
+  // sezioni del procedimento scritte nel testo (Ammostamento, Bollitura, Whirlpool, Fermentazione…): le tengo così come sono
+  const src = sourceSections(raw);
+  if (!fermProfile.length) fermProfile.push(...src.ferm);
   const carb = raw.match(/carbonazione[^\n\d]{0,30}(\d[,.]?\d?\s*(?:[–—-]\s*\d[,.]?\d?)?\s*vol[a-z]*(?:\s*(?:di\s*)?CO[2₂])?)/i);
   // descrizione della birra dal profilo organolettico (Colore, Corpo, Aroma, Finale…)
   const PROFILE = /^(colore|schiuma|corpo|aroma|gusto|luppolo|amaro|finale|aspetto|carbonazione percepita)\s*[:\t ]\s*(.+)$/i;
@@ -490,7 +532,7 @@ export function parseRecipeText(text: string, knownStyles: string[] = []): TextR
     .filter((p, i, a) => a.findIndex((q) => q.split(":")[0] === p.split(":")[0]) === i);   // una sola voce per tipo
   const procedure = ingredients.length ? buildProcedure({
     mashTemp: mashFromSteps?.temp ?? (mash ? num(mash[1]) : null), mashTime: mashFromSteps?.time ?? (mash ? num(mash[2]) : null), mashSteps,
-    boil: g(boil), mashWater: g(mashW), spargeWater: g(spargeW), spargeTemp: spT ? num(spT[1]) : null,
+    boil: g(boil), mashWater: g(mashW), spargeWater: g(spargeW), spargeTemp: spT ? (/[–—-]/.test(spT[1]) ? spT[1].replace(/\s*[–—-]\s*/, "–") : num(spT[1])) : null,
     coolTemp: cool ? num(cool[1]) : null, fermProfile, carbonation: carb ? carb[1].replace(/\s+/g, " ").replace(/vol[a-z]*/i, "volumi").replace(/CO2/, "CO₂") : null,
     ingredients,
   }) : null;
@@ -507,7 +549,7 @@ export function parseRecipeText(text: string, knownStyles: string[] = []): TextR
     efficiency_pct: g(eff),
     mash_water_l: g(mashW), sparge_water_l: g(spargeW),
     procedure,
-    notes: ingredients.length ? "Letta direttamente dal testo (senza AI): controlla quantità e momenti di aggiunta." : null,
+    notes: src.text ?? (ingredients.length ? "Letta direttamente dal testo (senza AI): controlla quantità e momenti di aggiunta." : null),
     ingredients,
   };
 }
