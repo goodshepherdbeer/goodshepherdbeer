@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.418", date: "30/12/2026 09:45", text: "Ricette: una ricetta appena inserita compare in cima alla lista, non più in fondo; poi le altre dalla più recente (creazione o ultima cotta)." },
   { version: "0.417", date: "30/12/2026 09:43", text: "Niente più pagina bianca dopo un aggiornamento: se il telefono ha ancora la versione vecchia in memoria, l'app si ricarica da sola con quella nuova." },
   { version: "0.416", date: "30/12/2026 09:32", text: "Piano di cotta più chiaro: le soste del mash sono in colonna, una per riga, con temperatura, minuti e a cosa servono; anche le temperature di fermentazione sono una per riga." },
   { version: "0.415", date: "30/12/2026 09:28", text: "Piano di cotta: mostra tutte le soste del mash, la temperatura dello sparge, del whirlpool e del raffreddamento e il profilo di fermentazione della ricetta (non più valori fissi)." },

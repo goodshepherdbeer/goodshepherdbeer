@@ -43,15 +43,11 @@ export function Recipes() {
   const match = (r: Row) => (!style || r.style === style) && (r.name + " " + (r.style ?? "")).toLowerCase().includes(q.toLowerCase());
   // le archiviate, se mostrate, vanno in fondo all'elenco
   const archivedCount = rows.filter((r) => r.archived && match(r)).length;
-  // ordine: dall'ultimo batch, cioè la data più recente tra cotta, fermentazione, imbottigliamento e degustazione;
-  // in fondo quelle mai cotte (dall'ultima ricetta inserita)
-  const lastBatch = (r: Row) => ((r.batches ?? []) as Row[]).filter((b) => b.status !== "pianificato" || b.brew_date)
-    .flatMap((b) => [b.first_tasting_date, b.bottling_date, b.fermentation_start, b.brew_date]).filter(Boolean).map((d) => String(d).slice(0, 10)).sort().pop() ?? "";
-  const neverBrewed = (r: Row) => !((r.batches ?? []) as Row[]).some((b) => b.status !== "pianificato" || b.brew_date);
-  const byLast = (a: Row, b: Row) => { const x = lastBatch(a), y = lastBatch(b);
-    return (x && y ? y.localeCompare(x) : Number(Boolean(y)) - Number(Boolean(x)))
-      || Number(neverBrewed(a)) - Number(neverBrewed(b))
-      || String(b.created_at ?? "").localeCompare(String(a.created_at ?? "")); };
+  // ordine: dalla più recente, cioè la data più recente tra creazione della ricetta, cotta, fermentazione,
+  // imbottigliamento e degustazione (una ricetta appena inserita va in cima)
+  const lastDate = (r: Row) => [String(r.created_at ?? "").slice(0, 10), ...((r.batches ?? []) as Row[]).filter((b) => b.status !== "pianificato" || b.brew_date)
+    .flatMap((b) => [b.first_tasting_date, b.bottling_date, b.fermentation_start, b.brew_date]).filter(Boolean).map((d) => String(d).slice(0, 10))].sort().pop() ?? "";
+  const byLast = (a: Row, b: Row) => lastDate(b).localeCompare(lastDate(a)) || String(b.created_at ?? "").localeCompare(String(a.created_at ?? ""));
   const list = [...rows.filter((r) => !r.archived && match(r)).sort(byLast), ...(showArchived ? rows.filter((r) => r.archived && match(r)).sort(byLast) : [])];
   const usedStyles = [...new Set(rows.map((r) => r.style).filter(Boolean))] as string[];
   const styleChoices = [...STYLE_OPTIONS.filter((o) => !o.disabled && usedStyles.includes(o.value)).map((o) => o.value), ...usedStyles.filter((s) => !STYLE_OPTIONS.some((o) => o.value === s))];
