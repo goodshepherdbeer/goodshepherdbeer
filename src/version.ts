@@ -6,6 +6,7 @@
 export interface Release { version: string; date: string; text: string }
 
 export const CHANGELOG: Release[] = [
+  { version: "0.419", date: "30/12/2026 16:51", text: "Imbottigliamento: il fondo birre ora è in bottiglie da 0,33 (proposta: metà della birra, a multipli di 3); per i soci si parte da quelle da 0,66, con «anche da 0,33» se servono. I batch già imbottigliati restano come erano." },
   { version: "0.418", date: "30/12/2026 09:45", text: "Ricette: una ricetta appena inserita compare in cima alla lista, non più in fondo; poi le altre dalla più recente (creazione o ultima cotta)." },
   { version: "0.417", date: "30/12/2026 09:43", text: "Niente più pagina bianca dopo un aggiornamento: se il telefono ha ancora la versione vecchia in memoria, l'app si ricarica da sola con quella nuova." },
   { version: "0.416", date: "30/12/2026 09:32", text: "Piano di cotta più chiaro: le soste del mash sono in colonna, una per riga, con temperatura, minuti e a cosa servono; anche le temperature di fermentazione sono una per riga." },
