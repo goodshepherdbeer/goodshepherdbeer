@@ -9,12 +9,17 @@ import { ingredientCost, neededTotals } from "../costs";
 import { useCostData, beersOf } from "./BeerCosts";
 
 const NEED_0022 = "Per salvare il prezzo di vendita esegui 0022_prezzo_vendita.sql su Supabase (intanto lo ricordo su questo telefono)";
-const LKEY = "pastorizia-prezzi-vendita";
+const LKEY = "goodshep-prezzi-vendita-033";      // prezzi della bottiglia da 0,33
+const LKEY66 = "pastorizia-prezzi-vendita";       // prezzi della bottiglia da 0,66 (quelli salvati finora)
 const KKEY = "pastorizia-bottiglie-tenute";
-/** Prezzo di partenza di una bottiglia, finché non lo cambiate. */
-export const DEFAULT_PRICE = 5;
+const FKEY = "goodshep-ricavi-formato";
+const SMALL = 0.33, BIG = 0.66;
+/** Prezzo di partenza di una bottiglia da 0,33 (quella che vendiamo), finché non lo cambiate. */
+export const DEFAULT_PRICE = 3;
+/** Prezzo di partenza di una bottiglia da 0,66. */
+const DEFAULT_PRICE_66 = 5;
 
-/** Prezzo tipico di vendita di una bottiglia da 66 cl di birra artigianale, per famiglia di stile. */
+/** Prezzo tipico di vendita di una bottiglia da 66 cl di birra artigianale, per famiglia di stile (per la 0,33 circa il 60%). */
 const STYLE_PRICES: { rx: RegExp; label: string; min: number; max: number }[] = [
   { rx: /tripel|quadrupel|dubbel|strong|barley|imperial|doppel|eisbock|belgian/i, label: "birre forti e belghe", min: 5, max: 7 },
   { rx: /ipa|pale ale|apa|neipa|hazy/i, label: "IPA e pale ale", min: 4.5, max: 6 },
@@ -34,6 +39,10 @@ export function Revenue() {
   const [tasted, setTasted] = useState<Set<string> | null>(null);
   const [pick, setPick] = useState<string | null>(null);
   const [prices, setPrices] = useState<Record<string, number>>(() => { try { return JSON.parse(localStorage.getItem(LKEY) ?? "{}"); } catch { return {}; } });
+  const [prices66, setPrices66] = useState<Record<string, number>>(() => { try { return JSON.parse(localStorage.getItem(LKEY66) ?? "{}"); } catch { return {}; } });
+  // formato che vendete: di base la 0,33; la 0,66 come opzione
+  const [size, setSizeState] = useState<number>(() => (localStorage.getItem(FKEY) === "0.66" ? BIG : SMALL));
+  const setSize = (v: number) => { setSizeState(v); setSold(null); try { localStorage.setItem(FKEY, String(v)); } catch { /* niente */ } };
   const [keeps, setKeeps] = useState<Record<string, number>>(() => { try { return JSON.parse(localStorage.getItem(KKEY) ?? "{}"); } catch { return {}; } });
   const [sold, setSold] = useState<number | null>(null);
   const [note, setNote] = useState("");
@@ -56,14 +65,22 @@ export function Revenue() {
   if (!data || !tasted) return <div><h1>Ricavi</h1><p className="muted">Caricamento…</p></div>;
   if (!beers.length) return <div><h1>Ricavi</h1><p className="note">Non ci sono birre imbottigliate o degustate da mettere in vendita.</p></div>;
 
-  const perBottle = beer?.sum.perBottle ?? 0;
-  const bottles = Math.max(0, Math.round(beer?.sum.bottles ?? 0));
   const totalCost = beer?.sum.total ?? 0;
-  const saved = beer ? (prices[beer.recipe.id] ?? (beer.recipe.sale_price != null ? Number(beer.recipe.sale_price) : null)) : null;
-  const price = saved ?? DEFAULT_PRICE;    // di partenza 5 €, poi lo cambiate voi
-  const keepEach = beer ? (keeps[beer.recipe.id] ?? Math.min(6, Math.floor(bottles / soci / 2))) : 0;
-  const kept = Math.min(bottles, keepEach * soci);
-  const sellable = Math.max(0, bottles - kept);
+  const producedBottles = Math.max(0, Math.round(beer?.sum.bottles ?? 0));
+  // tutto si conta sui litri: le bottiglie da vendere sono nel formato scelto, quelle che vi tenete da 0,66
+  const liters = beer ? (beer.sum.liters || producedBottles * BIG) : 0;
+  const perLiter = liters ? totalCost / liters : 0;
+  const perBottle = perLiter * size;
+  const bottles = Math.floor(liters / size + 1e-9);   // bottiglie del formato scelto, se le imbottigliaste tutte così
+  const maxKeep = Math.floor(liters / BIG / soci + 1e-9);
+  const saved = beer ? (size === SMALL
+    ? (prices[beer.recipe.id] ?? (beer.recipe.sale_price != null ? Number(beer.recipe.sale_price) : null))
+    : (prices66[beer.recipe.id] ?? (beer.recipe.sale_price_66 != null ? Number(beer.recipe.sale_price_66) : null))) : null;
+  const price = saved ?? (size === SMALL ? DEFAULT_PRICE : DEFAULT_PRICE_66);    // di partenza 3 € la 0,33 e 5 € la 0,66, poi lo cambiate voi
+  const keepEach = beer ? Math.min(maxKeep, keeps[beer.recipe.id] ?? Math.min(6, Math.floor(maxKeep / 2))) : 0;
+  const keptL = keepEach * soci * BIG;
+  const kept = keepEach * soci;
+  const sellable = Math.max(0, Math.floor((liters - keptL) / size + 1e-9));
   const n = Math.min(sold ?? sellable, sellable);
   const margin = price - perBottle;
   const breakEven = price > 0 ? Math.ceil(totalCost / price) : Infinity;
@@ -77,11 +94,12 @@ export function Revenue() {
 
   const setPrice = async (v: number) => {
     if (!beer) return;
-    const next = { ...prices, [beer.recipe.id]: v };
-    setPrices(next);
-    try { localStorage.setItem(LKEY, JSON.stringify(next)); } catch { /* niente */ }
+    const small = size === SMALL;
+    const next = { ...(small ? prices : prices66), [beer.recipe.id]: v };
+    if (small) setPrices(next); else setPrices66(next);
+    try { localStorage.setItem(small ? LKEY : LKEY66, JSON.stringify(next)); } catch { /* niente */ }
     if (!isAdmin) return;
-    const { error } = await supabase.from("recipes").update({ sale_price: v }).eq("id", beer.recipe.id);
+    const { error } = await supabase.from("recipes").update(small ? { sale_price: v } : { sale_price_66: v }).eq("id", beer.recipe.id);
     setNote(error ? (/sale_price/i.test(error.message) ? NEED_0022 : errMsg(error)) : "");
   };
   const setKeep = (v: number) => {
@@ -108,12 +126,15 @@ export function Revenue() {
       const t = ingCosts[0], pct = Math.round((t.cost / beer.sum.ingredients) * 100);
       analysis.push({ label: "Ingrediente più caro", value: `${t.name} · ${eur(t.cost)}`, note: `${pct}% delle materie prime${pct >= 40 ? ": vale la pena cercarlo a meno" : ""}`, tone: pct >= 40 ? "warn" : "info" });
     }
-    // costo a bottiglia (66 cl fatta in casa: di solito 0,8–1,5 €)
-    analysis.push({ label: "Costo a bottiglia", value: eur(perBottle),
-      note: perBottle > 1.6 ? "alto per una birra fatta in casa (di solito 0,80–1,50 €)" : perBottle < 0.6 ? "molto basso: controlla che ci siano tutti i costi" : "nella norma per una birra fatta in casa",
-      tone: perBottle > 1.6 ? "bad" : perBottle < 0.6 ? "warn" : "ok" });
+    // costo a bottiglia fatta in casa: di solito 0,50–0,90 € la 0,33, 0,80–1,50 € la 0,66
+    const [lo, hi, txt] = size === SMALL ? [0.35, 1, "0,50–0,90 €"] : [0.6, 1.6, "0,80–1,50 €"];
+    analysis.push({ label: `Costo a bottiglia da ${size === SMALL ? "0,33" : "0,66"}`, value: eur(perBottle),
+      note: perBottle > hi ? `alto per una birra fatta in casa (di solito ${txt})` : perBottle < lo ? "molto basso: controlla che ci siano tutti i costi" : "nella norma per una birra fatta in casa",
+      tone: perBottle > hi ? "bad" : perBottle < lo ? "warn" : "ok" });
     // prezzo tipico per lo stile
-    const st = STYLE_PRICES.find((x) => x.rx.test(`${beer.recipe.style ?? ""} ${beer.recipe.name ?? ""}`));
+    const st0 = STYLE_PRICES.find((x) => x.rx.test(`${beer.recipe.style ?? ""} ${beer.recipe.name ?? ""}`));
+    const r5 = (x: number) => Math.round(x * 2) / 2;
+    const st = st0 && (size === SMALL ? { ...st0, min: r5(st0.min * 0.6), max: r5(st0.max * 0.6) } : st0);
     if (st) {
       const tone = price < st.min ? "warn" : price > st.max ? "warn" : "ok";
       analysis.push({ label: "Prezzo tipico dello stile", value: `${eur(st.min)} – ${eur(st.max)}`, note: `per le ${st.label}: ${price < st.min ? "state chiedendo poco, potete alzarlo" : price > st.max ? "il vostro prezzo è sopra la media" : "il vostro prezzo è in linea"}`, tone });
@@ -125,8 +146,8 @@ export function Revenue() {
       if (need <= sellable) analysis.push({ label: "Per guadagnare 50 € a testa", value: `vendere ${need} bottiglie`, note: `su ${sellable} che avete da vendere`, tone: "ok" });
       else {
         // producendo di più: il costo cresce con le bottiglie, il guadagno arriva dal margine
-        const more = Math.ceil(goal / margin) + kept;
-        analysis.push({ label: "Per guadagnare 50 € a testa", value: `servono ${more} bottiglie`, note: `producendone di più (circa ${num(more * 0.66, 0)} L), oppure alzando il prezzo`, tone: "warn" });
+        const more = Math.ceil(goal / margin);
+        analysis.push({ label: "Per guadagnare 50 € a testa", value: `vendere ${more} bottiglie`, note: `producendo di più (circa ${num(more * size + keptL, 0)} L in tutto, con quelle che vi tenete), oppure alzando il prezzo`, tone: "warn" });
       }
     } else analysis.push({ label: "Margine", value: eur(margin), note: "il prezzo non copre il costo della bottiglia: va alzato", tone: "bad" });
     if (!beer.sum.complete) analysis.push({ label: "Dati", value: "in parte stimati", note: "completa i dati in Costi birre per numeri più precisi", tone: "warn" });
@@ -147,9 +168,13 @@ export function Revenue() {
 
       {beer && (
         <>
+          <div className="pv-views rv-size">
+            <button className={"pv-view" + (size === SMALL ? " on" : "")} onClick={() => setSize(SMALL)}>Vendiamo da 0,33</button>
+            <button className={"pv-view" + (size === BIG ? " on" : "")} onClick={() => setSize(BIG)}>Vendiamo da 0,66</button>
+          </div>
           <div className="ut-steppers">
-            <Stepper label="Prezzo di vendita a bottiglia" value={price} step={0.5} digits={2} onChange={setPrice} unit="€" />
-            <Stepper label={`Bottiglie che si tiene ognuno (${soci} soci)`} value={keepEach} step={1} digits={0} onChange={setKeep} max={Math.floor(bottles / soci)} />
+            <Stepper label={`Prezzo di vendita della bottiglia da ${size === SMALL ? "0,33" : "0,66"}`} value={price} step={0.5} digits={2} onChange={setPrice} unit="€" />
+            <Stepper label={`Bottiglie da 0,66 che si tiene ognuno (${soci} soci)`} value={keepEach} step={1} digits={0} onChange={setKeep} max={maxKeep} />
           </div>
           {note && <p className="muted small">{note}</p>}
 
@@ -157,10 +182,10 @@ export function Revenue() {
           <table className="rv-table">
             <tbody>
               <tr><td>Costo totale della birra{!beer.sum.complete && <Hourglass size={13} className="rv-hg" />}</td><td>{eur(totalCost)}</td></tr>
-              <tr><td>Costo a bottiglia</td><td>{eur(perBottle)}</td></tr>
-              <tr><td>Bottiglie prodotte</td><td>{bottles || "—"}</td></tr>
-              <tr><td>Bottiglie che vi tenete</td><td>{kept} <small>({keepEach} a testa)</small></td></tr>
-              <tr><td>Bottiglie da vendere</td><td><strong>{sellable}</strong></td></tr>
+              <tr><td>Birra prodotta</td><td>{liters ? `${num(liters, 1)} L` : "—"} <small>· {eur(perLiter)} al litro</small></td></tr>
+              <tr><td>Costo a bottiglia da {size === SMALL ? "0,33" : "0,66"}</td><td>{eur(perBottle)}</td></tr>
+              <tr><td>Bottiglie che vi tenete</td><td>{kept} da 0,66 <small>({keepEach} a testa · {num(keptL, 1)} L)</small></td></tr>
+              <tr><td>Bottiglie da vendere</td><td><strong>{sellable}</strong> da {size === SMALL ? "0,33" : "0,66"} <small>(su {bottles} se fosse tutta così)</small></td></tr>
               <tr><td>Prezzo di vendita</td><td>{eur(price)}</td></tr>
               <tr><td>Margine a bottiglia</td><td className={margin >= 0 ? "pos" : "neg"}>{margin >= 0 ? "+" : "−"}{eur(Math.abs(margin))}</td></tr>
               <tr className="rv-key"><td>Da vendere per andare in pari</td><td className={evenOk ? "pos" : "neg"}>{isFinite(breakEven) ? <>{breakEven} <small>{sellable ? `(${Math.round((breakEven / sellable) * 100)}% di quelle da vendere)` : ""}</small></> : "—"}</td></tr>
@@ -179,7 +204,7 @@ export function Revenue() {
           <h3 className="rv-h">Netto</h3>
           <table className="rv-table">
             <tbody>
-              <tr><td>Incasso ({n} bottiglie)</td><td>{eur(revenue)}</td></tr>
+              <tr><td>Incasso ({n} bottiglie da {size === SMALL ? "0,33" : "0,66"})</td><td>{eur(revenue)}</td></tr>
               <tr><td>Costo di tutta la birra</td><td>−{eur(totalCost)}</td></tr>
               <tr className="rv-key"><td>{profit >= 0 ? "Guadagno" : "Ancora da recuperare"}</td><td className={profit >= 0 ? "pos" : "neg"}>{eur(Math.abs(profit))}</td></tr>
               <tr><td>A testa ({soci} soci)</td><td className={profit >= 0 ? "pos" : "neg"}>{profit >= 0 ? "+" : "−"}{eur(Math.abs(each))}</td></tr>

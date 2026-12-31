@@ -16,7 +16,7 @@ const NEED_0026 = "Per segnare come hanno pagato esegui 0026_vendite_pagamento.s
 const PAYMENTS: { key: string; label: string }[] = [{ key: "contanti", label: "💶 Contanti" }, { key: "paypal", label: "🅿️ PayPal" }, { key: "bonifico", label: "🏦 Bonifico" }];
 const payLabel = (k?: string | null) => PAYMENTS.find((p) => p.key === k)?.label ?? null;
 const NEED_0025 = "Per vendere più birre insieme esegui 0025_vendite_righe.sql nello SQL Editor di Supabase.";
-const LKEY = "pastorizia-prezzi-vendita";
+const LKEY = "goodshep-prezzi-vendita-033";   // prezzi della bottiglia da 0,33 (Ricavi)
 
 /** Economia → Ricavi: due viste, il calcolo (a quanto vendere) e le vendite fatte (a chi e quanto abbiamo incassato). */
 export function RevenuePage() {
@@ -422,7 +422,7 @@ function SaleForm({ sale, me, soci, batches, buyers, items, onClose, onSaved, mo
       setSuggested(out);
     });
   }, [beers]);
-  // prezzo di partenza: quello salvato in Calcolo per la birra, altrimenti 5 €
+  // prezzo di partenza: quello della 0,33 salvato in Ricavi per la birra, altrimenti 3 €
   const addOne = (l: Line) => setLine(l.key, { qty: l.qty + 1, price: l.price || (l.batch_id ? suggested[l.batch_id] ?? DEFAULT_PRICE : DEFAULT_PRICE) });
 
   const chosen = lines.filter((l) => l.qty > 0);

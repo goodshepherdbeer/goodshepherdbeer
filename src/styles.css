@@ -2969,3 +2969,4 @@ details > summary { color: var(--teal); }
 .cel-size > small { color: var(--muted); font-size: .74rem; white-space: nowrap; }
 .cel-sz-txt { white-space: nowrap; }
 .cel-sum { margin: 4px 2px 0; }
+.rv-size { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 10px; }
